@@ -17,7 +17,7 @@ class TestPrWatchPluginFiles < Minitest::Test
 
   def test_skill_never_allows_writing_to_github
     allowed = File.read(File.join(PLUGIN, "skills/pr-watch/SKILL.md"))[/^allowed-tools: (.*)$/, 1]
-    refute_match(/gh pr (comment|review|merge|close|edit)|gh run rerun|Bash\(gh \*\)|Write|Edit/, allowed)
+    refute_match(/gh api|gh pr (comment|review|merge|close|edit)|gh run rerun|Bash\(gh \*\)|Write|Edit/, allowed)
   end
 
   def test_marketplaces_list_the_plugin

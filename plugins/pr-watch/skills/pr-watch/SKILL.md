@@ -2,7 +2,7 @@
 name: pr-watch
 description: Use when the user wants to know what happened on their open pull requests — "watch my PRs", "anything new on my PRs", "did CI fail anywhere", "who commented", "check my PRs every 10 minutes". Runs a script that compares your open PRs with the last run and reports new comments, reviews and review-thread replies from other people, CI turning red or green, merge conflicts, review decisions, commits pushed by someone else, and PRs merged or closed; then reads each event and says what it needs from you. Read-only on GitHub. NOT for reviewing a PR's code (coherence_reviewer, security_reviewer) and NOT for checking whether other people's PRs are ready to merge (pr_readiness_checker).
 argument-hint: "[--search \"org:acme\"] — limit to some repositories"
-allowed-tools: [Read, Grep, Glob, "Bash(ruby *)", "Bash(gh pr view *)", "Bash(gh pr checks *)", "Bash(gh run view *)", "Bash(gh api *)"]
+allowed-tools: [Read, Grep, Glob, "Bash(ruby *)", "Bash(gh pr view *)", "Bash(gh pr checks *)", "Bash(gh run view *)"]
 ---
 
 # pr-watch — what changed on your open pull requests
@@ -27,7 +27,7 @@ Your own comments, reviews and pushes are never events.
 
 Group the events by PR. For each PR, one line on what happened, then what it needs from you:
 
-- `comments`, `replies`, `review`: read the new text (`gh pr view <pr> --comments`, or `gh api` on the event `url`). Say whether it asks a question, requests a change, or only acknowledges. A `changes requested` review lists what to change.
+- `comments`, `replies`, `review`: read the new text (`gh pr view <pr> --comments`; the event `url` links to it). Say whether it asks a question, requests a change, or only acknowledges. A `changes requested` review lists what to change.
 - `ci` failing: find the failed run and its first real error (`gh pr checks <pr>`, then `gh run view <run-id> --log-failed`). Name the job, the failing test or step, and the error line. Do not guess a cause the log does not show.
 - `conflict`: say which base branch moved, if `gh pr view <pr> --json baseRefName` makes it clear.
 - `push`: someone else pushed to your branch; say who, and to pull before you push again.

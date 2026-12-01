@@ -49,7 +49,7 @@ module PrWatch
     module_function
 
     def pages(search)
-      query = "is:pr is:open author:@me archived:false #{search}".strip
+      query = "is:pr is:open author:@me archived:false sort:created-asc #{search}".strip
       result = [page(query, nil)]
       while result.size < MAX_PAGES && result.last.dig("search", "pageInfo", "hasNextPage")
         result << page(query, result.last.dig("search", "pageInfo", "endCursor"))
@@ -128,8 +128,12 @@ module PrWatch
   module Diff
     module_function
 
-    def events(old, now)
+    # complete is false when the page cap cut the list short; a PR missing
+    # from a partial list is not reported as closed.
+    def events(old, now, complete: true)
       changed = now.flat_map { |url, pull| old.key?(url) ? changes(url, old[url], pull) : [] }
+      return changed unless complete
+
       closed = (old.keys - now.keys).map { |url| event(url, old[url], "closed", "no longer open (merged or closed)") }
       changed + closed
     end
@@ -236,8 +240,8 @@ module PrWatch
     Snapshot.build(pages)
   end
 
-  def diff(old, now)
-    Diff.events(old, now)
+  def diff(old, now, complete: true)
+    Diff.events(old, now, complete: complete)
   end
 
   def carry_known(old, now)
@@ -280,19 +284,30 @@ module PrWatch
   end
 
   def current(opts)
-    snapshot(opts[:input] ? read_json(opts[:input]) : Fetch.pages(opts[:search]))
+    opts[:input] ? read_json(opts[:input]) : Fetch.pages(opts[:search])
+  end
+
+  # False when the page cap stopped the fetch before the last page.
+  def complete?(pages)
+    !pages.last.dig("search", "pageInfo", "hasNextPage")
   end
 
   def previous(path)
     File.exist?(path) ? read_json(path) : nil
   end
 
+  # No events on the first run (old is nil): it only records the baseline.
+  def events_since(old, now, pages)
+    carry_known(old || {}, now)
+    old ? diff(old, now, complete: complete?(pages)) : []
+  end
+
   def run(argv)
     opts = options(argv)
-    now = current(opts)
+    pages = current(opts)
+    now = snapshot(pages)
     old = previous(opts[:state])
-    carry_known(old || {}, now)
-    events = old ? diff(old, now) : []
+    events = events_since(old, now, pages)
     save(opts[:state], now)
     Report.show(events, now, old.nil?, json: opts[:json])
     notify(events) if opts[:notify] && !events.empty?

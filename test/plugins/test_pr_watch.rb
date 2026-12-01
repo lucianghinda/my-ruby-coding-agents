@@ -7,8 +7,10 @@ require_relative "../../plugins/pr-watch/skills/pr-watch/scripts/pr_watch"
 
 # Drives the PR watcher with GraphQL pages built here, never with gh.
 class TestPrWatch < Minitest::Test
+  include PrWatchFixtures
+
   SCRIPT = File.expand_path("../../plugins/pr-watch/skills/pr-watch/scripts/pr_watch.rb", __dir__)
-  URL = "https://github.com/acme/app/pull/1"
+  URL = PrWatchFixtures::URL
 
   def test_first_run_records_a_baseline_and_reports_a_summary
     Dir.mktmpdir do |dir|
@@ -59,6 +61,16 @@ class TestPrWatch < Minitest::Test
     assert_empty events(pr(head: nil), pr(head: "b2", head_author: "bob"))
   end
 
+  def test_a_partial_list_never_reports_closed
+    assert_empty PrWatch.diff({ URL => snapshot_of(pr) }, {}, complete: false)
+  end
+
+  def test_a_capped_fetch_is_not_complete
+    capped = [{ "search" => { "pageInfo" => { "hasNextPage" => true } } }]
+    refute PrWatch.complete?(capped)
+    assert PrWatch.complete?(page(pr))
+  end
+
   def test_a_pr_that_left_the_open_list_is_reported_closed
     gone = PrWatch.diff({ URL => snapshot_of(pr) }, {})
     assert_equal([["closed", "no longer open (merged or closed)"]], gone.map { |e| [e["kind"], e["text"]] })
@@ -104,25 +116,4 @@ class TestPrWatch < Minitest::Test
   def snapshot_of(node)
     PrWatch.snapshot(page(node)).fetch(node["url"])
   end
-
-  def page(*nodes)
-    [{ "viewer" => { "login" => "me" }, "search" => { "pageInfo" => { "hasNextPage" => false }, "nodes" => nodes } }]
-  end
-
-  def note(id, login, extra = {})
-    { "id" => id, "url" => "#{URL}##{id}", "author" => { "login" => login } }.merge(extra)
-  end
-
-  # rubocop:disable Metrics/ParameterLists, Naming/MethodParameterName
-  def pr(url: URL, ci: "SUCCESS", checks: [], mergeable: "MERGEABLE", decision: nil, head: "a1", head_author: "me",
-         comments: [], reviews: [], threads: [])
-    commit = { "oid" => head, "author" => { "user" => head_author && { "login" => head_author } },
-               "statusCheckRollup" => ci && { "state" => ci, "contexts" => { "nodes" => checks } } }
-    { "url" => url, "title" => "Fix it", "isDraft" => false, "mergeable" => mergeable, "reviewDecision" => decision,
-      "repository" => { "nameWithOwner" => "acme/app" }, "comments" => { "nodes" => comments },
-      "reviews" => { "nodes" => reviews },
-      "reviewThreads" => { "nodes" => threads.map { |c| { "comments" => { "nodes" => c } } } },
-      "commits" => { "nodes" => [{ "commit" => commit }] } }
-  end
-  # rubocop:enable Metrics/ParameterLists, Naming/MethodParameterName
 end
