@@ -16,6 +16,9 @@
   outside any git repository, is writable in Codex's sandbox and listed in
   Claude Code's `additionalDirectories`, and that no `skillOverrides` setting
   hides a skill. `notes --init` creates the standard subfolders.
+- Add `chief_of_staff`, which keeps the week plan, work log, update drafts and
+  showcase in `NOTES_FOLDER/weeks/` and reads everything personal (owner,
+  mission, rhythm) from `NOTES_FOLDER/context/`. It drafts and never sends.
 
 ## [0.3.0] - 2026-10-31
 

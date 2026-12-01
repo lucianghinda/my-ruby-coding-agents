@@ -22,6 +22,7 @@ When independent work would benefit from a subagent, use the role that matches t
 - `security_reviewer`: review changes for security defects.
 - `code_archaeologist`: research how part of the code works and record it in `docs/archaeology/`.
 - `pr_readiness_checker`: check whether open pull requests on a public repository are ready to merge; it reports and never posts.
+- `chief_of_staff`: the week plan, the work log, team update drafts, the end-of-week showcase, open decisions, and "what now". It works in `NOTES_FOLDER` and cannot see this conversation, so brief it with what was done and why.
 - `advisor`: consult before implementing on architecture tradeoffs, ambiguous requirements, unexplained bugs, and changes that touch correctness, concurrency, or security. It reads only and answers a focused question. Consult it once more before declaring such a change done; it is not a line-by-line reviewer.
 
 Rules:

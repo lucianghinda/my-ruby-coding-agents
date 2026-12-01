@@ -140,10 +140,18 @@ effort, and description:
 rails_explorer | fast | Codex: gpt-6-luna (low) | Claude: sonnet (low) | Trace a Ruby workflow ...
 ```
 
-The thirteen agents are `rails_explorer`, `contract_mapper`, `test_designer`,
+The fourteen agents are `rails_explorer`, `contract_mapper`, `test_designer`,
 `rails_implementer`, `api_cli_implementer`, `evidence_reviewer`,
 `quality_investigator`, `ui_implementer`, `security_mapper`,
-`security_reviewer`, `code_archaeologist`, `pr_readiness_checker`, and `advisor`.
+`security_reviewer`, `code_archaeologist`, `pr_readiness_checker`,
+`chief_of_staff`, and `advisor`.
+
+`chief_of_staff` keeps the week plan, the work log, update drafts for your
+team and an end-of-week showcase in `NOTES_FOLDER/weeks/`, and answers "what
+should I do now" from the plan and the open decisions. It reads who you are,
+the team's mission and the weekly rhythm from `NOTES_FOLDER/context/`, so the
+gem holds nothing personal. It drafts and never sends. As a subagent it cannot
+see the conversation, so the lead briefs it with what was done and why.
 
 `code_archaeologist` researches how and why part of the code works and writes
 what it finds into `docs/archaeology/`, one note per topic plus an index. On
