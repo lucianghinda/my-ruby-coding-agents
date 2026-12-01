@@ -40,6 +40,7 @@ module MyRubyCodingAgents
       opts.on("--dry-run", "Show planned writes without changing files") { options[:dry_run] = true }
       opts.on("--advisor", "Also install the advisor plugin") { options[:plugins] |= ["advisor"] }
       opts.on("--skills", "Also install the change-workflow skills plugin") { options[:plugins] |= ["change-workflow"] }
+      opts.on("--pr-watch", "Also install the pr-watch plugin") { options[:plugins] |= ["pr-watch"] }
       opts.on("--plugin-source SOURCE", "--advisor-source SOURCE", "Marketplace source for plugins") do |src|
         options[:plugin_source] = src
       end

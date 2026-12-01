@@ -258,6 +258,16 @@ The plugin carries the skill and the hooks. The `advisor` agent itself comes
 from the regular install, so `--advisor` needs the agents installed too. See
 [plugins/advisor/README.md](plugins/advisor/README.md) for the details.
 
+## Watching your pull requests
+
+The `pr-watch` plugin reports what changed on your open pull requests, in every repository, since the last run: new comments, reviews and review-thread replies from other people, CI turning red or green, merge conflicts, review decisions, commits someone else pushed, and pull requests that were merged or closed. A Ruby script does the watching with `gh`; the `pr-watch` skill reads each event and says what it needs from you, such as the failing test in a CI log. It never writes to GitHub.
+
+```sh
+my-ruby-coding-agents install --user --pr-watch
+```
+
+In Claude Code, `/loop 10m /pr-watch` checks every ten minutes. To watch without a model, run the script from cron or launchd with `--notify` for a desktop notification; see the [pr-watch skill](plugins/pr-watch/skills/pr-watch/SKILL.md).
+
 ## Notes folder
 
 The skills and `chief_of_staff` write documents and the work log to `NOTES_FOLDER`, a folder you pick outside every repository, so nothing they write turns up in a commit. One folder per project or job works well:

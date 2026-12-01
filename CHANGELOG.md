@@ -27,6 +27,11 @@
   briefing was wrong. The delegation guide gains a five-step order for a
   non-trivial change: explore, compare options, record an open decision if
   needed, spec, independent review.
+- Add the `pr-watch` plugin and `install --pr-watch`: a script that reports
+  new comments, reviews, replies, CI failures and recoveries, merge conflicts,
+  review decisions, pushes by others, and merged or closed PRs across all your
+  open pull requests since the last run, with `--notify` for a desktop
+  notification, and a skill that explains each event. Read-only on GitHub.
 
 ## [0.3.0] - 2026-10-31
 

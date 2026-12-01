@@ -24,8 +24,10 @@ module MyRubyCodingAgents
         --advisor      install: also install the advisor plugin into Codex and Claude Code
         --skills       install: also install the change-workflow skills plugin
                        (codebase-research, open-decision, change-spec)
+      --pr-watch     install: also install the pr-watch plugin (reports new
+                     comments, reviews and CI failures on your open PRs)
         --plugin-source SOURCE
-                       install: marketplace source for --advisor and --skills
+                       install: marketplace source for the plugin flags
                        (default: #{PluginInstaller::DEFAULT_SOURCE};
                        --advisor-source is an alias)
         -v, --version  Show version
@@ -34,7 +36,7 @@ module MyRubyCodingAgents
       install writes missing files and refreshes generated agent files nobody
       edited. It skips edited agent files unless --force is given.
       status exits 0 when everything is up to date and 1 otherwise.
-      install --advisor or --skills runs `plugin marketplace add` and the
+      install --advisor, --skills or --pr-watch runs `plugin marketplace add` and the
       plugin install command of each selected tool. A tool missing from PATH is skipped, and
       a failed command exits 1.
     HELP

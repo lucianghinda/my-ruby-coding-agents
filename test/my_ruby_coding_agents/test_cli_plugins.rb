@@ -52,6 +52,15 @@ class TestCLIPlugins < Minitest::Test
                   %w[claude plugin install change-workflow@my-ruby-coding-agents --scope project]], calls
   end
 
+  def test_pr_watch_flag_installs_the_pr_watch_plugin
+    calls = []
+    code, = run_cli("install", @dir, "--codex", "--pr-watch", plugin_runner: lambda { |argv, _dir|
+      calls << argv && ["", true]
+    })
+    assert_equal 0, code
+    assert_equal %w[codex plugin add pr-watch@my-ruby-coding-agents], calls.last
+  end
+
   def test_install_without_advisor_flag_runs_no_plugin_commands
     code, = run_cli("install", @dir, plugin_runner: ->(_argv, _dir) { flunk "must not run" })
     assert_equal 0, code

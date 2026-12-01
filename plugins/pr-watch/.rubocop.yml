@@ -1,0 +1,6 @@
+inherit_from: ../../.rubocop.yml
+
+# The watcher runs with whatever `ruby` is on PATH (often an older system
+# Ruby from launchd or cron), so it stays compatible with Ruby 2.6.
+AllCops:
+  TargetRubyVersion: 2.6

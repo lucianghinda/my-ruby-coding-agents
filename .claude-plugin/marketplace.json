@@ -13,6 +13,16 @@
       "name": "change-workflow",
       "source": "./plugins/change-workflow",
       "description": "Skills for a code change: codebase-research, open-decision and change-spec. Documents go to NOTES_FOLDER."
+    },
+    {
+      "name": "pr-watch",
+      "source": "./plugins/pr-watch",
+      "description": "Report new comments, reviews, CI failures and conflicts on your open pull requests."
+    },
+    {
+      "name": "pr-watch",
+      "source": "./plugins/pr-watch",
+      "description": "Report new comments, reviews, CI failures and conflicts on your open pull requests."
     }
   ]
 }
