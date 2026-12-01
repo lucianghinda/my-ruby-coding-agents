@@ -1,0 +1,3 @@
+interface:
+  display_name: "Open decision"
+  short_description: "Keep an issue with options and no decision yet, until it is decided."

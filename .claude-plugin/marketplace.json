@@ -1,11 +1,18 @@
 {
   "name": "my-ruby-coding-agents",
-  "owner": { "name": "Lucian Ghinda" },
+  "owner": {
+    "name": "Lucian Ghinda"
+  },
   "plugins": [
     {
       "name": "advisor",
       "source": "./plugins/advisor",
       "description": "Consult a stronger read-only model at checkpoints: before a major decision, when stuck, and before declaring a change done."
+    },
+    {
+      "name": "change-workflow",
+      "source": "./plugins/change-workflow",
+      "description": "Skills for a code change: codebase-research, open-decision and change-spec. Documents go to NOTES_FOLDER."
     }
   ]
 }

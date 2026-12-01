@@ -1,3 +1,14 @@
+## [Unreleased]
+
+- Add the `change-workflow` plugin with three skills for one code change:
+  `codebase-research` (a cited document on how the code works today),
+  `open-decision` (an issue with options and no decision yet, kept in one
+  file until it is decided) and `change-spec` (the spec for a decided
+  change). They write to `NOTES_FOLDER`, never into the repository.
+- `install --skills` installs it; `--plugin-source` replaces
+  `--advisor-source`, which stays as an alias.
+- `rake skills` runs the skills' own test suites, and the default task runs it.
+
 ## [0.3.0] - 2026-10-31
 
 - Resolve advisor Git exclusions in linked worktrees and preserve existing

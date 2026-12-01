@@ -226,6 +226,16 @@ The plugin carries the skill and the hooks. The `advisor` agent itself comes
 from the regular install, so `--advisor` needs the agents installed too. See
 [plugins/advisor/README.md](plugins/advisor/README.md) for the details.
 
+## Change workflow skills
+
+Three skills for one code change: `codebase-research` (how the code works today, with a `path:line` for every claim), `open-decision` (an issue you looked into but cannot decide yet: options, unknowns and the steps to decide, in one file updated until you decide) and `change-spec` (the spec for a decided change, the brief for `rails_implementer`). Install them with:
+
+```sh
+my-ruby-coding-agents install ./my-app --skills
+```
+
+They write to the folder in `NOTES_FOLDER`, outside the repository. See the [change-workflow plugin README](plugins/change-workflow/README.md).
+
 ## Development
 
 After checking out the repository, run `bin/setup`, then `bundle exec rake` to

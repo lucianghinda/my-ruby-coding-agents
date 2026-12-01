@@ -49,7 +49,7 @@ module MyRubyCodingAgents
       return 0 if options[:help]
 
       installer(options).install(force: options[:force], dry_run: options[:dry_run], out: @out)
-      return 0 unless options[:advisor]
+      return 0 if options[:plugins].empty?
 
       plugin_installer(options).install(out: @out, dry_run: options[:dry_run]) ? 0 : 1
     end
@@ -63,8 +63,8 @@ module MyRubyCodingAgents
     end
 
     def parse_options(command)
-      options = { targets: [], force: false, dry_run: false, help: false, advisor: false,
-                  advisor_source: PluginInstaller::DEFAULT_SOURCE }
+      options = { targets: [], force: false, dry_run: false, help: false, plugins: [],
+                  plugin_source: PluginInstaller::DEFAULT_SOURCE }
       option_parser(command, options).parse!(@argv)
       raise OptionParser::InvalidArgument, "expected at most one target directory" if @argv.length > 1
 
@@ -85,10 +85,11 @@ module MyRubyCodingAgents
     def add_install_options(opts, options)
       opts.on("--force", "Overwrite agent files, including edited ones") { options[:force] = true }
       opts.on("--dry-run", "Show planned writes without changing files") { options[:dry_run] = true }
-      opts.on("--advisor", "Also install the advisor plugin with each tool's plugin commands") do
-        options[:advisor] = true
+      opts.on("--advisor", "Also install the advisor plugin") { options[:plugins] |= ["advisor"] }
+      opts.on("--skills", "Also install the change-workflow skills plugin") { options[:plugins] |= ["change-workflow"] }
+      opts.on("--plugin-source SOURCE", "--advisor-source SOURCE", "Marketplace source for plugins") do |src|
+        options[:plugin_source] = src
       end
-      opts.on("--advisor-source SOURCE", "Marketplace source for --advisor") { |src| options[:advisor_source] = src }
     end
 
     def show_help(opts, options)
@@ -104,8 +105,8 @@ module MyRubyCodingAgents
     end
 
     def plugin_installer(options)
-      PluginInstaller.new(dir: @argv.first || ".", targets: options[:targets], source: options[:advisor_source],
-                          runner: @plugin_runner)
+      PluginInstaller.new(dir: @argv.first || ".", targets: options[:targets], plugins: options[:plugins],
+                          source: options[:plugin_source], runner: @plugin_runner)
     end
 
     def list

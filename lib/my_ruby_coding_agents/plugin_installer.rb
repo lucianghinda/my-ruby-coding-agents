@@ -3,19 +3,25 @@
 require "open3"
 
 module MyRubyCodingAgents
-  # Installs the advisor plugin into Codex and Claude Code by running each
-  # tool's own marketplace and plugin commands. Both tools accept repeated
-  # runs, so an install can be rerun safely.
+  # Installs plugins from this repository's marketplace (advisor,
+  # change-workflow) into Codex and Claude Code by running each tool's own
+  # marketplace and plugin commands. Both tools accept repeated runs, so an
+  # install can be rerun safely.
   class PluginInstaller
     MARKETPLACE = "my-ruby-coding-agents"
-    PLUGIN = "advisor@#{MARKETPLACE}".freeze
     DEFAULT_SOURCE = "lucianghinda/my-ruby-coding-agents"
 
+    # For each tool: the command that adds the marketplace (given its source)
+    # and the command that installs one plugin (given its name).
     COMMANDS = {
-      codex: ->(source) { [%W[codex plugin marketplace add #{source}], %W[codex plugin add #{PLUGIN}]] },
-      claude: lambda do |source|
-        [%W[claude plugin marketplace add #{source}], %W[claude plugin install #{PLUGIN} --scope project]]
-      end
+      codex: {
+        marketplace: ->(source) { %W[codex plugin marketplace add #{source}] },
+        plugin: ->(name) { %W[codex plugin add #{name}@#{MARKETPLACE}] }
+      },
+      claude: {
+        marketplace: ->(source) { %W[claude plugin marketplace add #{source}] },
+        plugin: ->(name) { %W[claude plugin install #{name}@#{MARKETPLACE} --scope project] }
+      }
     }.freeze
 
     # Runs a command in dir. Returns [output, success] or nil when the
@@ -27,8 +33,9 @@ module MyRubyCodingAgents
       nil
     end
 
-    def initialize(dir:, targets:, source: DEFAULT_SOURCE, runner: DEFAULT_RUNNER)
+    def initialize(dir:, targets:, plugins: %w[advisor], source: DEFAULT_SOURCE, runner: DEFAULT_RUNNER)
       @root = File.expand_path(dir)
+      @plugins = plugins
       @targets = COMMANDS.keys & Array(targets).map(&:to_sym)
       @source = source
       @runner = runner
@@ -43,7 +50,7 @@ module MyRubyCodingAgents
     private
 
     def install_target(target, out:, dry_run:)
-      COMMANDS.fetch(target).call(@source).each do |argv|
+      commands(target).each do |argv|
         out.puts("#{"would " if dry_run}run #{argv.join(" ")}")
         next if dry_run
 
@@ -54,6 +61,12 @@ module MyRubyCodingAgents
         report(result, out:)
       end
       true
+    end
+
+    # The marketplace command first, then one install command per plugin.
+    def commands(target)
+      builders = COMMANDS.fetch(target)
+      [builders[:marketplace].call(@source)] + @plugins.map { |name| builders[:plugin].call(name) }
     end
 
     def skip(target, argv, out:)
