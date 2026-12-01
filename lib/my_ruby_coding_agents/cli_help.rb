@@ -14,6 +14,9 @@ module MyRubyCodingAgents
       Options:
         --codex        Use Codex files only
         --claude       Use Claude Code files only
+        --user         Use your home folders (~/.codex, ~/.claude; CODEX_HOME and
+                       CLAUDE_CONFIG_DIR move them) instead of a project, so
+                       nothing is written into the repository
         --force        install: overwrite agent files, including edited ones
         --dry-run      install: show planned writes without changing files
         --advisor      install: also install the advisor plugin into Codex and Claude Code

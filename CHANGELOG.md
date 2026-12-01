@@ -8,6 +8,10 @@
 - `install --skills` installs it; `--plugin-source` replaces
   `--advisor-source`, which stays as an alias.
 - `rake skills` runs the skills' own test suites, and the default task runs it.
+- `install --user` and `status --user` use the tool home folders (`~/.codex`,
+  `~/.claude`, or `CODEX_HOME` and `CLAUDE_CONFIG_DIR`) instead of a project,
+  for repositories that must not get agent files. Plugins then install with
+  Claude Code's user scope.
 
 ## [0.3.0] - 2026-10-31
 

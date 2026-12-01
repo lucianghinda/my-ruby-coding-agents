@@ -9,16 +9,14 @@ module MyRubyCodingAgents
     # (CLAUDE.md that imports AGENTS.md). note is extra text for output.
     Entry = Data.define(:path, :content, :kind, :state, :note)
 
-    TARGETS = {
-      codex: { dir: ".codex/agents", ext: "toml", guide: "AGENTS.md" },
-      claude: { dir: ".claude/agents", ext: "md", guide: "CLAUDE.md" }
-    }.freeze
+    EXTENSIONS = { codex: "toml", claude: "md" }.freeze
 
-    def initialize(root:, agents:, instructions:, targets:)
-      @root = root
+    # locations maps each target to its Locations::Location.
+    def initialize(locations:, agents:, instructions:, targets:)
+      @locations = locations
       @agents = agents
       @instructions = instructions
-      @targets = TARGETS.keys & Array(targets).map(&:to_sym)
+      @targets = EXTENSIONS.keys & Array(targets).map(&:to_sym)
     end
 
     # Entries in install order. A linked CLAUDE.md and AGENTS.md refer to the
@@ -30,9 +28,9 @@ module MyRubyCodingAgents
     private
 
     def target_entries(target)
-      config = TARGETS.fetch(target)
+      dir = @locations.fetch(target).dir
       agents = @agents.map do |agent|
-        path = File.join(@root, config[:dir], "#{agent.name}.#{config[:ext]}")
+        path = File.join(dir, "#{agent.name}.#{EXTENSIONS.fetch(target)}")
         agent_entry(path, Renderers.public_send(target, agent))
       end
       agents << guide_entry(target)
@@ -52,9 +50,11 @@ module MyRubyCodingAgents
     end
 
     def guide_entry(target)
-      path = File.join(@root, TARGETS.dig(target, :guide))
+      path = @locations.fetch(target).guide
       return instruction_entry(path) unless target == :claude && InstructionFile.imports_agents?(path)
-      return instruction_entry(File.join(@root, "AGENTS.md"), note: "imported by CLAUDE.md") if @targets == [:claude]
+      if @targets == [:claude]
+        return instruction_entry(File.join(File.dirname(path), "AGENTS.md"), note: "imported by CLAUDE.md")
+      end
 
       Entry.new(path:, content: nil, kind: :instructions, state: :imported, note: "imports AGENTS.md")
     end

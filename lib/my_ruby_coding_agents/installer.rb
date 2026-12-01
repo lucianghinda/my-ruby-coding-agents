@@ -15,9 +15,12 @@ module MyRubyCodingAgents
                       outdated: "outdated", edited: "edited", imported: "skipped" }.freeze
     CLEAN_STATES = %i[up_to_date imported].freeze
 
-    def initialize(dir:, agents:, instructions:, targets:)
-      @root = File.expand_path(dir)
-      @planner = Planner.new(root: @root, agents:, instructions:, targets:)
+    # user: true installs into each tool's home folder instead of dir.
+    def initialize(dir:, agents:, instructions:, targets:, user: false)
+      @root = user ? Dir.home : File.expand_path(dir)
+      @shown_root = user ? "~/" : ""
+      locations = user ? Locations.user : Locations.project(@root)
+      @planner = Planner.new(locations:, agents:, instructions:, targets:)
     end
 
     # Writes missing and outdated files. Edited agent files are kept unless
@@ -61,8 +64,12 @@ module MyRubyCodingAgents
       entry.note ? "#{relative(entry.path)} (#{entry.note})" : relative(entry.path)
     end
 
+    # Paths under the root are shown relative to it (with ~/ for a user
+    # install); a tool home moved elsewhere is shown in full.
     def relative(path)
-      path.delete_prefix("#{@root}/")
+      return path unless path.start_with?("#{@root}/")
+
+      "#{@shown_root}#{path.delete_prefix("#{@root}/")}"
     end
   end
 end

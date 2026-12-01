@@ -43,6 +43,18 @@ delegation section in `AGENTS.md` and `CLAUDE.md`. The directory defaults to
 `.`. `--codex` and `--claude` limit which tool's files are installed; with
 neither flag, both targets are installed.
 
+For a repository that must not get these files, such as an employer's,
+install into your home folders instead. Agents go to `~/.codex/agents/` and
+`~/.claude/agents/`, the delegation section to `~/.codex/AGENTS.md` and
+`~/.claude/CLAUDE.md`, and plugins install with Claude Code's user scope.
+`CODEX_HOME` and `CLAUDE_CONFIG_DIR` move those folders, as they do for the
+tools. The agents then load in every project on that machine.
+
+```sh
+my-ruby-coding-agents install --user
+my-ruby-coding-agents status --user
+```
+
 ### Refreshing after a gem upgrade
 
 Each generated agent file has a marker line with a hash of its content: a

@@ -12,15 +12,16 @@ module MyRubyCodingAgents
     DEFAULT_SOURCE = "lucianghinda/my-ruby-coding-agents"
 
     # For each tool: the command that adds the marketplace (given its source)
-    # and the command that installs one plugin (given its name).
+    # and the command that installs one plugin (given its name and scope).
+    # Codex plugins are always per user, so Codex ignores the scope.
     COMMANDS = {
       codex: {
         marketplace: ->(source) { %W[codex plugin marketplace add #{source}] },
-        plugin: ->(name) { %W[codex plugin add #{name}@#{MARKETPLACE}] }
+        plugin: ->(name, _scope) { %W[codex plugin add #{name}@#{MARKETPLACE}] }
       },
       claude: {
         marketplace: ->(source) { %W[claude plugin marketplace add #{source}] },
-        plugin: ->(name) { %W[claude plugin install #{name}@#{MARKETPLACE} --scope project] }
+        plugin: ->(name, scope) { %W[claude plugin install #{name}@#{MARKETPLACE} --scope #{scope}] }
       }
     }.freeze
 
@@ -42,15 +43,16 @@ module MyRubyCodingAgents
     end
 
     # Runs the commands for every target. Returns true when none failed. A
-    # tool missing from PATH is skipped, not failed.
-    def install(out:, dry_run: false)
-      @targets.all? { |target| install_target(target, out:, dry_run:) }
+    # tool missing from PATH is skipped, not failed. scope is "project"
+    # (Claude Code installs into dir) or "user".
+    def install(out:, dry_run: false, scope: "project")
+      @targets.all? { |target| install_target(target, out:, dry_run:, scope:) }
     end
 
     private
 
-    def install_target(target, out:, dry_run:)
-      commands(target).each do |argv|
+    def install_target(target, out:, dry_run:, scope:)
+      commands(target, scope).each do |argv|
         out.puts("#{"would " if dry_run}run #{argv.join(" ")}")
         next if dry_run
 
@@ -64,9 +66,9 @@ module MyRubyCodingAgents
     end
 
     # The marketplace command first, then one install command per plugin.
-    def commands(target)
+    def commands(target, scope)
       builders = COMMANDS.fetch(target)
-      [builders[:marketplace].call(@source)] + @plugins.map { |name| builders[:plugin].call(name) }
+      [builders[:marketplace].call(@source)] + @plugins.map { |name| builders[:plugin].call(name, scope) }
     end
 
     def skip(target, argv, out:)

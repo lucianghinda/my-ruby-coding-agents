@@ -51,7 +51,8 @@ module MyRubyCodingAgents
       installer(options).install(force: options[:force], dry_run: options[:dry_run], out: @out)
       return 0 if options[:plugins].empty?
 
-      plugin_installer(options).install(out: @out, dry_run: options[:dry_run]) ? 0 : 1
+      scope = options[:user] ? "user" : "project"
+      plugin_installer(options).install(out: @out, dry_run: options[:dry_run], scope:) ? 0 : 1
     end
 
     # Exit 0 when every planned file is up to date, 1 otherwise.
@@ -63,49 +64,21 @@ module MyRubyCodingAgents
     end
 
     def parse_options(command)
-      options = { targets: [], force: false, dry_run: false, help: false, plugins: [],
-                  plugin_source: PluginInstaller::DEFAULT_SOURCE }
-      option_parser(command, options).parse!(@argv)
-      raise OptionParser::InvalidArgument, "expected at most one target directory" if @argv.length > 1
-
-      options[:targets] = %i[codex claude] if options[:targets].empty?
-      options
-    end
-
-    def option_parser(command, options)
-      OptionParser.new do |opts|
-        opts.banner = "Usage: my-ruby-coding-agents #{command} [DIR] [options]"
-        opts.on("--codex", "Use Codex agents and AGENTS.md") { options[:targets] << :codex }
-        opts.on("--claude", "Use Claude agents and CLAUDE.md") { options[:targets] << :claude }
-        add_install_options(opts, options) if command == "install"
-        opts.on("-h", "--help", "Show this help") { show_help(opts, options) }
-      end
-    end
-
-    def add_install_options(opts, options)
-      opts.on("--force", "Overwrite agent files, including edited ones") { options[:force] = true }
-      opts.on("--dry-run", "Show planned writes without changing files") { options[:dry_run] = true }
-      opts.on("--advisor", "Also install the advisor plugin") { options[:plugins] |= ["advisor"] }
-      opts.on("--skills", "Also install the change-workflow skills plugin") { options[:plugins] |= ["change-workflow"] }
-      opts.on("--plugin-source SOURCE", "--advisor-source SOURCE", "Marketplace source for plugins") do |src|
-        options[:plugin_source] = src
-      end
-    end
-
-    def show_help(opts, options)
-      @out.puts(opts)
-      options[:help] = true
+      CLIOptions.parse(command, @argv, out: @out)
     end
 
     def installer(options)
       models = Templates.models
       agents = Templates.agents(models)
       Installer.new(dir: @argv.first || ".", agents:, instructions: Templates.instructions(models, agents),
-                    targets: options[:targets])
+                    targets: options[:targets], user: options[:user])
     end
 
+    # A user install runs the plugin commands from the home folder, with
+    # Claude Code's user scope.
     def plugin_installer(options)
-      PluginInstaller.new(dir: @argv.first || ".", targets: options[:targets], plugins: options[:plugins],
+      dir = options[:user] ? Dir.home : @argv.first || "."
+      PluginInstaller.new(dir:, targets: options[:targets], plugins: options[:plugins],
                           source: options[:plugin_source], runner: @plugin_runner)
     end
 
