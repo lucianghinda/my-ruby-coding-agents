@@ -46,4 +46,5 @@ No comments, reviews, re-runs, merges, pushes, labels or closes. When a reply is
   ```cron
   */10 * * * * PATH=/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin ruby /path/to/pr_watch.rb --notify --state ~/.local/state/my-ruby-coding-agents/pr-watch-scheduled.json >> ~/.local/state/my-ruby-coding-agents/pr-watch.log 2>&1
   ```
+  On macOS, prefer a LaunchAgent: it runs in your login session, so `gh` reads its token from the keychain and no `GH_TOKEN` is needed. In `~/Library/LaunchAgents/<label>.plist`, set `ProgramArguments` to `/usr/bin/ruby`, the script path, `--notify`, `--state` and an absolute state path (launchd does not expand `~`). Also set `EnvironmentVariables` `PATH` to include the folder with `gh`, `StartInterval` to `600`, and `StandardOutPath`/`StandardErrorPath` to log files. Then run `launchctl bootstrap gui/$(id -u) <plist>`. To stop it, run `launchctl bootout gui/$(id -u)/<label>` and delete the plist.
   Give the scheduled run its own `--state` file, as above. Each run moves its snapshot forward, so a shared file would leave nothing for `/pr-watch` to explain when the notification arrives.
