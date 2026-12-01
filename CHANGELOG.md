@@ -32,6 +32,11 @@
   review decisions, pushes by others, and merged or closed PRs across all your
   open pull requests since the last run, with `--notify` for a desktop
   notification, and a skill that explains each event. Read-only on GitHub.
+- `chief_of_staff` keeps a weekly main focus (the most valuable item, with one
+  small step per day) and the delegation guide keeps it in view in every
+  session. With `NOTES_FOLDER` set, agents read its `context/` rules first,
+  look for the design and Rails checklists there before the repository's
+  `docs/`, and `code_archaeologist` writes to `$NOTES_FOLDER/codebase/`.
 
 ## [0.3.0] - 2026-10-31
 

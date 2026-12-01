@@ -277,10 +277,13 @@ $NOTES_FOLDER/
   research/        codebase-research documents
   open-decisions/  open-decision files, one per issue
   specs/           change-spec documents
-  codebase/        map, conventions and guardrails notes
+  codebase/        map, conventions and guardrails notes (code_archaeologist)
   weeks/           plan, log, updates and showcase per week
-  context/         your role, the team's mission and rhythm, company rules
-  team/            decisions and agent memory
+  context/         your role, the team's mission and rhythm, the rules every
+                   agent follows, and checklists (design-checklist.md,
+                   rails-risk-checklists.md) read before the repo's docs/
+  team/            decisions
+  templates/       optional starter files, e.g. templates/weeks/ for a new week
 ```
 
 Set it in your shell profile, then check it and create the subfolders:
@@ -290,7 +293,9 @@ export NOTES_FOLDER="$HOME/notes/my-app"
 my-ruby-coding-agents notes --init
 ```
 
-`notes` exits 1 and says what to fix when the folder is missing or inside a git repository, when Codex's sandbox would block writes to it (`writable_roots`), when Claude Code would ask before every write (`permissions.additionalDirectories`), or when a `skillOverrides` setting hides one of the skills. Whatever is specific to you (name, mission, weekly rhythm) lives in `context/`, not in this gem.
+`notes` exits 1 and says what to fix when the folder is missing or inside a git repository, when Codex's sandbox would block writes to it (`writable_roots`), when Claude Code would ask before every write (`permissions.additionalDirectories`), or when a `skillOverrides` setting hides one of the skills. Whatever is specific to you (name, mission, weekly rhythm, house rules) lives in `context/`, not in this gem; the delegation guide tells every agent to read it first.
+
+Each week `chief_of_staff` helps you pick one **main focus**: the item worth most to the company, its products and your colleagues, broken into one small step per day. It sits at the top of `weeks/<week>/plan.md`, and every agent keeps it in view: they tie their work to it, say when a request pulls away from it, and suggest the next small step when a task ends.
 
 ## Change workflow skills
 
