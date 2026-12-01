@@ -238,6 +238,30 @@ The plugin carries the skill and the hooks. The `advisor` agent itself comes
 from the regular install, so `--advisor` needs the agents installed too. See
 [plugins/advisor/README.md](plugins/advisor/README.md) for the details.
 
+## Notes folder
+
+The skills and `chief_of_staff` write documents and the work log to `NOTES_FOLDER`, a folder you pick outside every repository, so nothing they write turns up in a commit. One folder per project or job works well:
+
+```text
+$NOTES_FOLDER/
+  research/        codebase-research documents
+  open-decisions/  open-decision files, one per issue
+  specs/           change-spec documents
+  codebase/        map, conventions and guardrails notes
+  weeks/           plan, log, updates and showcase per week
+  context/         your role, the team's mission and rhythm, company rules
+  team/            decisions and agent memory
+```
+
+Set it in your shell profile, then check it and create the subfolders:
+
+```sh
+export NOTES_FOLDER="$HOME/notes/my-app"
+my-ruby-coding-agents notes --init
+```
+
+`notes` exits 1 and says what to fix when the folder is missing or inside a git repository, when Codex's sandbox would block writes to it (`writable_roots`), when Claude Code would ask before every write (`permissions.additionalDirectories`), or when a `skillOverrides` setting hides one of the skills. Whatever is specific to you (name, mission, weekly rhythm) lives in `context/`, not in this gem.
+
 ## Change workflow skills
 
 Three skills for one code change: `codebase-research` (how the code works today, with a `path:line` for every claim), `open-decision` (an issue you looked into but cannot decide yet: options, unknowns and the steps to decide, in one file updated until you decide) and `change-spec` (the spec for a decided change, the brief for `rails_implementer`). Install them with:

@@ -10,6 +10,8 @@ module MyRubyCodingAgents
         install [DIR]  Install or refresh agents and delegation instructions (default DIR: .)
         status [DIR]   Show which files are missing, outdated, edited, or up to date
         list           List bundled agents
+        notes          Check the NOTES_FOLDER setup for the skills and
+                       chief_of_staff (--init creates its subfolders)
 
       Options:
         --codex        Use Codex files only

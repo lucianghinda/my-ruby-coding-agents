@@ -11,7 +11,7 @@ module MyRubyCodingAgents
     # Raises OptionParser::ParseError on bad options. Prints the command's
     # help to out and sets :help when asked for it.
     def parse(command, argv, out:)
-      options = { targets: [], force: false, dry_run: false, help: false, plugins: [], user: false,
+      options = { targets: [], force: false, dry_run: false, help: false, plugins: [], user: false, init: false,
                   plugin_source: PluginInstaller::DEFAULT_SOURCE }
       parser(command, options, out).parse!(argv)
       raise OptionParser::InvalidArgument, "expected at most one target directory" if argv.length > 1
@@ -30,6 +30,7 @@ module MyRubyCodingAgents
         opts.on("--claude", "Use Claude agents and CLAUDE.md") { options[:targets] << :claude }
         opts.on("--user", "Use ~/.codex and ~/.claude instead of the project") { options[:user] = true }
         add_install_options(opts, options) if command == "install"
+        opts.on("--init", "Create the notes folder and its subfolders") { options[:init] = true } if command == "notes"
         opts.on("-h", "--help", "Show this help") { show_help(opts, options, out) }
       end
     end

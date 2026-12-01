@@ -12,6 +12,10 @@
   `~/.claude`, or `CODEX_HOME` and `CLAUDE_CONFIG_DIR`) instead of a project,
   for repositories that must not get agent files. Plugins then install with
   Claude Code's user scope.
+- Add the `notes` command: checks that `NOTES_FOLDER` is set, exists, sits
+  outside any git repository, is writable in Codex's sandbox and listed in
+  Claude Code's `additionalDirectories`, and that no `skillOverrides` setting
+  hides a skill. `notes --init` creates the standard subfolders.
 
 ## [0.3.0] - 2026-10-31
 

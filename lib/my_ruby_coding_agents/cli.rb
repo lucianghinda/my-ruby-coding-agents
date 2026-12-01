@@ -31,6 +31,7 @@ module MyRubyCodingAgents
       when "install" then install
       when "status" then status
       when "list" then list
+      when "notes" then notes
       when "--version", "-v" then @out.puts(MyRubyCodingAgents::VERSION)
       when "--help", "-h", nil then @out.puts(help)
       else unknown_command(command)
@@ -61,6 +62,22 @@ module MyRubyCodingAgents
       return 0 if options[:help]
 
       installer(options).status(out: @out) ? 0 : 1
+    end
+
+    # Exit 0 when the notes folder works for the selected tools, 1 otherwise.
+    def notes
+      options = parse_options("notes")
+      return 0 if options[:help]
+      raise ArgumentError, "notes takes no directory; it reads NOTES_FOLDER" unless @argv.empty?
+
+      check = NotesCheck.new(targets: options[:targets])
+      check.init.each { |dir| @out.puts("create #{dir}") } if options[:init]
+      report_notes(check.problems)
+    end
+
+    def report_notes(problems)
+      @out.puts(problems.empty? ? "Notes folder: OK" : problems.map { |problem| "- #{problem}" })
+      problems.empty? ? 0 : 1
     end
 
     def parse_options(command)
