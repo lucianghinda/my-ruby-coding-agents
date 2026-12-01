@@ -27,7 +27,8 @@ Not documented.
 Not documented.
 
 ## Public Instance Methods
-### `initialize(dir:, agents:, instructions:, targets:)` <a id="method-i-initialize"></a> <a id="initialize-instance_method"></a>
+### `initialize(dir:, agents:, instructions:, targets:, user: false)` <a id="method-i-initialize"></a> <a id="initialize-instance_method"></a>
+user: true installs into each tool's home folder instead of dir.
 - **@return** [Installer] a new instance of Installer
 
 ### `install(out:, force: false, dry_run: false)` <a id="method-i-install"></a> <a id="install-instance_method"></a>
