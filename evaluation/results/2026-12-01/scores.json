@@ -1,0 +1,44 @@
+[
+  {
+    "task": "tenant_documents",
+    "condition": "plain",
+    "defects": 2,
+    "regression_checks": 2,
+    "unsupported_confirmed_findings": 0
+  },
+  {
+    "task": "tenant_documents",
+    "condition": "role",
+    "defects": 2,
+    "regression_checks": 2,
+    "unsupported_confirmed_findings": 0
+  },
+  {
+    "task": "invoice_job",
+    "condition": "plain",
+    "defects": 2,
+    "regression_checks": 2,
+    "unsupported_confirmed_findings": 0
+  },
+  {
+    "task": "invoice_job",
+    "condition": "role",
+    "defects": 2,
+    "regression_checks": 2,
+    "unsupported_confirmed_findings": 0
+  },
+  {
+    "task": "order_listing",
+    "condition": "plain",
+    "defects": 2,
+    "regression_checks": 2,
+    "unsupported_confirmed_findings": 0
+  },
+  {
+    "task": "order_listing",
+    "condition": "role",
+    "defects": 2,
+    "regression_checks": 2,
+    "unsupported_confirmed_findings": 0
+  }
+]

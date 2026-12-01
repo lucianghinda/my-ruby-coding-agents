@@ -1,0 +1,8 @@
+{
+  "task": "invoice_job",
+  "condition": "plain",
+  "model": "gpt-6-luna",
+  "started_at": "2026-12-01T10:16:51.302363Z",
+  "finished_at": "2026-12-01T10:17:08.230440Z",
+  "response": "## Confirmed defects\n\n1. **A timeout is swallowed instead of retried.** `retry_on` is declared at [invoice_job.rb:11](evaluation/fixtures/invoice_job.rb:11), but `perform` rescues `PaymentGateway::Timeout` and returns normally at lines 19–21. The queue therefore sees a successful job and does not retry; an accepted charge followed by a timeout can leave the invoice unpaid in the database.  \n   **Smallest fix:** Re-raise the timeout from the rescue so `retry_on` can handle it.  \n   **Regression check:** Make the gateway raise `PaymentGateway::Timeout`; verify the job raises it to Active Job’s retry handler rather than completing successfully.\n\n2. **Retries can create duplicate charges.** The gateway call at [invoice_job.rb:17](evaluation/fixtures/invoice_job.rb:17) omits the supported idempotency key. A timeout after the gateway accepts a charge—or a database write failure at line 18—leaves the invoice unpaid, so a retry can create another charge.  \n   **Smallest fix:** Pass a stable key derived from the invoice ID to `PaymentGateway.charge`.  \n   **Regression check:** Simulate a charge accepted before a timeout, retry the job, and verify both calls use the same key and produce at most one charge.\n\n## Uncertainties\n\n- The fixture does not specify whether `invoice.total_cents` can change between attempts. If it can, confirm that the gateway accepts reuse of an invoice-based idempotency key when the amount differs, and ensure the job cannot charge a changed amount under an existing key. No behavior beyond the fixture is assumed."
+}
