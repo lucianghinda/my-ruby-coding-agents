@@ -140,11 +140,23 @@ effort, and description:
 rails_explorer | fast | Codex: gpt-6-luna (low) | Claude: sonnet (low) | Trace a Ruby workflow ...
 ```
 
-The fourteen agents are `rails_explorer`, `contract_mapper`, `test_designer`,
+The fifteen agents are `rails_explorer`, `contract_mapper`, `test_designer`,
 `rails_implementer`, `api_cli_implementer`, `evidence_reviewer`,
 `quality_investigator`, `ui_implementer`, `security_mapper`,
 `security_reviewer`, `code_archaeologist`, `pr_readiness_checker`,
-`chief_of_staff`, and `advisor`.
+`chief_of_staff`, `coherence_reviewer`, and `advisor`.
+
+`coherence_reviewer` reads a diff or plan for coherence with the rest of the
+codebase: a second way of doing something that already exists, naming drift,
+rules that live only in prose, and traps for the next change. For each finding
+it names the cheapest guardrail that would have caught it (a name, a doc line,
+a test, a lint rule, a CI check). It and `rails_implementer` use the
+[design checklist](docs/design-checklist.md) when a project has a copy in
+`docs/`.
+
+The read-only agents label every claim by its source (a `path:line` they
+opened, `CLAIMED by`, `UNVERIFIED`, or `ASSUMPTION`) and say when the briefing
+was wrong about the code.
 
 `chief_of_staff` keeps the week plan, the work log, update drafts for your
 team and an end-of-week showcase in `NOTES_FOLDER/weeks/`, and answers "what

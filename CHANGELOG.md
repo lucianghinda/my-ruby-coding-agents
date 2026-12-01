@@ -19,6 +19,14 @@
 - Add `chief_of_staff`, which keeps the week plan, work log, update drafts and
   showcase in `NOTES_FOLDER/weeks/` and reads everything personal (owner,
   mission, rhythm) from `NOTES_FOLDER/context/`. It drafts and never sends.
+- Add `coherence_reviewer` and `docs/design-checklist.md` (design rules after
+  Ousterhout's *A Philosophy of Software Design*, in this project's words).
+  `rails_implementer` plans and finishes with the checklist when a project has
+  it, and hands off to `open-decision` instead of guessing.
+- The read-only agents label every claim by its source and say when the
+  briefing was wrong. The delegation guide gains a five-step order for a
+  non-trivial change: explore, compare options, record an open decision if
+  needed, spec, independent review.
 
 ## [0.3.0] - 2026-10-31
 
