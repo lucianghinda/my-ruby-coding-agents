@@ -36,14 +36,27 @@ class HandoffHook
     File.join(@notes, "handoffs")
   end
 
-  # Returns the path written, or nil when NOTES_FOLDER is not set.
+  # Returns the path written, or nil when NOTES_FOLDER is not set. One file per
+  # session: a later compaction of the same session refreshes what git knows
+  # and keeps every section the model already filled in.
   def pre_compact
     return nil if @notes.empty?
 
     FileUtils.mkdir_p(File.join(dir, "_archive"))
-    path = File.join(dir, "#{@now.strftime("%Y-%m-%d")}-#{topic}-compact.md")
-    File.write(path, document)
+    path = File.join(dir, "#{@now.strftime("%Y-%m-%d")}-#{topic}-compact-#{session_tag}.md")
+    File.write(path, File.exist?(path) ? refreshed(File.read(path)) : document)
     path
+  end
+
+  # The start of the session id, so two sessions never share a file.
+  def session_tag
+    tag = @input["session_id"].to_s.gsub(/[^A-Za-z0-9]/, "")[0, 8]
+    tag.empty? ? @now.strftime("%H%M%S") : tag
+  end
+
+  def refreshed(text)
+    text.sub(/^head: .*$/) { "head: #{git("rev-parse", "--short", "HEAD") || "unknown"}" }
+        .sub(/^## Modified Files\n.*?(?=^## |\z)/m) { "## Modified Files\n#{modified_files}\n\n" }
   end
 
   # Returns the context text for the model after compaction.
@@ -104,7 +117,7 @@ class HandoffHook
 
   # The newest unrestored compaction handoff, preferring this session's.
   def latest
-    files = Dir.glob(File.join(dir, "*-compact.md")).select { |file| field(file, "restored") == "false" }
+    files = Dir.glob(File.join(dir, "*-compact-*.md")).select { |file| field(file, "restored") == "false" }
     mine = files.select { |file| field(file, "session_id") == @input["session_id"].to_s }
     (mine.empty? ? files : mine).max_by { |file| File.mtime(file) }
   end

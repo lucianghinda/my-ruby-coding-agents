@@ -18,7 +18,7 @@ Skip `open-decision` when the choice is already clear.
 
 A folder named in the request wins over `handoffs/`. A handoff links to an `open-decision` file rather than copying its options. The handoff skills come from [rubypowers](https://github.com/lucianghinda/rubypowers).
 
-In Claude Code the plugin also saves a handoff before compaction. `hooks/hooks.json` runs `scripts/handoff_hook.rb`: `PreCompact` writes `handoffs/<date>-<topic>-compact.md` with the repo, branch, head and modified files, and marks the other sections to fill; `SessionStart` (matcher `compact`) loads it back and asks the model to fill them. Without `NOTES_FOLDER` it writes nothing. The script uses only the standard library and runs on Ruby 2.6 and later. Codex has no compaction hook, so there you run `handoff` yourself; do the same before closing any session with unfinished work. The hooks are tested by driving the script, not inside a live Claude Code compaction.
+In Claude Code the plugin also saves a handoff before compaction. `hooks/hooks.json` runs `scripts/handoff_hook.rb`: `PreCompact` writes `handoffs/<date>-<topic>-compact-<session>.md` with the repo, branch, head and modified files, and marks the other sections to fill (one file per session; a later compaction refreshes the head and modified files and keeps what was filled in); `SessionStart` (matcher `compact`) loads it back and asks the model to fill them. Without `NOTES_FOLDER` it writes nothing. The script uses only the standard library and runs on Ruby 2.6 and later. Codex has no compaction hook, so there you run `handoff` yourself; do the same before closing any session with unfinished work. The hooks are tested by driving the script, not inside a live Claude Code compaction.
 
 ## Where documents go
 

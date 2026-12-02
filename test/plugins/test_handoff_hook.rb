@@ -25,7 +25,7 @@ class TestHandoffHook < Minitest::Test
 
   def test_pre_compact_saves_what_git_knows_and_marks_the_rest_to_fill
     hook("pre_compact", "session_id" => "s1", "trigger" => "auto")
-    file = Dir[File.join(@notes, "handoffs", "*-stripe-retry-compact.md")].first
+    file = Dir[File.join(@notes, "handoffs", "*-stripe-retry-compact-s1.md")].first
     text = File.read(file)
     assert_match(/^repo: shop$/, text)
     assert_match(%r{^branch: lg/stripe-retry$}, text)
@@ -33,6 +33,23 @@ class TestHandoffHook < Minitest::Test
     assert_includes text, "## Modified Files\n- app.rb\n"
     assert_includes text, "## Next Steps\n<!-- to fill from the conversation -->"
     assert File.directory?(File.join(@notes, "handoffs", "_archive"))
+  end
+
+  def test_a_second_compaction_keeps_the_filled_sections_and_refreshes_the_files
+    hook("pre_compact", "session_id" => "s1")
+    file = Dir[File.join(@notes, "handoffs", "*.md")].first
+    File.write(file, File.read(file).sub("## Goal\n<!-- to fill from the conversation -->", "## Goal\nRetry webhooks"))
+    File.write(File.join(@repo, "retry.rb"), "")
+    hook("pre_compact", "session_id" => "s1")
+    text = File.read(file)
+    assert_includes text, "## Goal\nRetry webhooks"
+    assert_includes text, "## Modified Files\n- app.rb\n- retry.rb\n\n## Failed Approaches"
+  end
+
+  def test_two_sessions_on_one_branch_get_their_own_files
+    hook("pre_compact", "session_id" => "s1")
+    hook("pre_compact", "session_id" => "s2")
+    assert_equal 2, Dir[File.join(@notes, "handoffs", "*-stripe-retry-compact-*.md")].size
   end
 
   def test_session_start_after_compaction_loads_this_sessions_handoff
@@ -59,7 +76,7 @@ class TestHandoffHook < Minitest::Test
     plain = File.join(@root, "Plain Folder")
     Dir.mkdir(plain)
     hook("pre_compact", "cwd" => plain)
-    assert_equal 1, Dir[File.join(@notes, "handoffs", "*-plain-folder-compact.md")].size
+    assert_equal 1, Dir[File.join(@notes, "handoffs", "*-plain-folder-compact-*.md")].size
     _out, status = Open3.capture2e({ "NOTES_FOLDER" => @notes }, RbConfig.ruby, SCRIPT, "pre_compact",
                                    stdin_data: "{not json")
     assert status.success?
