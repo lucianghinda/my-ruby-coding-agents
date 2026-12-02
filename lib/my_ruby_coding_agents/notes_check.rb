@@ -10,8 +10,32 @@ module MyRubyCodingAgents
   # NOTES_FOLDER, a folder outside every repository. Each check returns the
   # problems it found as plain sentences with the fix.
   class NotesCheck
-    SUBFOLDERS = %w[research specs open-decisions handoffs codebase weeks context team].freeze
+    SUBFOLDERS = %w[research specs open-decisions handoffs codebase weeks context context/agents team].freeze
     SKILLS = %w[codebase-research open-decision change-spec handoff handoff-resume handoff-list].freeze
+    # Starter files init writes when they are missing.
+    STARTERS = {
+      "context/index.md" => <<~MD,
+        # Shared context
+
+        Every Claude Code session loads this file through the guide file
+        (CLAUDE.md). Import the files every agent needs, one per line, for example:
+
+        `@README.md` and `@rules.md` (write them without the backticks).
+      MD
+      "context/agents/README.md" => <<~MD
+        # Agent memory
+
+        One optional file per agent: `<agent name>.md`, for example
+        `rails_implementer.md`. It extends the agent's built-in instructions.
+        Each installed agent is told to read its file, fully, before anything
+        else; in Claude Code, hooks deny other tools until it has.
+
+        A memory file may import other files with `@path` on its own line,
+        relative to the file (`@../design-checklist.md`), absolute, or with `~`.
+        Imports nest at most four levels; `@` inside code is ignored.
+        `my-ruby-coding-agents notes` reports imports that do not resolve.
+      MD
+    }.freeze
 
     # env and home are injectable for tests.
     def initialize(targets:, env: ENV, home: Dir.home)
@@ -24,16 +48,17 @@ module MyRubyCodingAgents
     def problems
       return [unset_problem] if @notes.empty?
 
-      [*folder_problems, *@targets.flat_map { |target| public_send(:"#{target}_problems") }]
+      [*folder_problems, *Memory.problems(@notes), *@targets.flat_map { |target| public_send(:"#{target}_problems") }]
     end
 
-    # Creates the notes folder and its standard subfolders. Returns the ones created.
+    # Creates the notes folder, its standard subfolders and the starter
+    # files. Returns the paths created.
     def init
       return [] if @notes.empty?
 
-      SUBFOLDERS.map { |name| File.join(@notes, name) }.reject { |dir| File.directory?(dir) }.each do |dir|
-        FileUtils.mkdir_p(dir)
-      end
+      dirs = SUBFOLDERS.map { |name| File.join(@notes, name) }.reject { |dir| File.directory?(dir) }
+      dirs.each { |dir| FileUtils.mkdir_p(dir) }
+      dirs + write_starters
     end
 
     def codex_problems
@@ -51,6 +76,12 @@ module MyRubyCodingAgents
     end
 
     private
+
+    def write_starters
+      paths = STARTERS.to_h { |name, text| [File.join(@notes, name), text] }.reject { |path, _| File.exist?(path) }
+      paths.each { |path, text| File.write(path, text) }
+      paths.keys
+    end
 
     def unset_problem
       "NOTES_FOLDER is not set. Pick a folder outside every repository and add to your shell profile:\n" \

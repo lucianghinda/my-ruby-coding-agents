@@ -25,9 +25,16 @@ class TestNotesCheck < Minitest::Test
   end
 
   def test_init_creates_the_standard_subfolders_once
-    assert_equal NotesCheckSubfolders.map { |name| File.join(@notes, name) }, check.init
+    starters = MyRubyCodingAgents::NotesCheck::STARTERS.keys
+    assert_equal (NotesCheckSubfolders + starters).map { |name| File.join(@notes, name) }, check.init
     assert_empty check.init
     assert_empty check(targets: []).problems
+  end
+
+  def test_a_memory_import_that_does_not_resolve_is_a_problem
+    check.init
+    write("notes/context/agents/rails_explorer.md", "@../missing.md\n")
+    assert_includes check(targets: []).problems.first, "rails_explorer.md imports @../missing.md, which does not"
   end
 
   def test_a_folder_inside_a_git_repository_is_a_problem
