@@ -343,6 +343,14 @@ with `--user`) imports it with `@<abs>/context/index.md`, so every Claude Code
 session loads the shared context. `AGENTS.md` does not get it, since Codex
 reads `@` lines as plain text.
 
+The user guide file (`~/.claude/CLAUDE.md`) loads it directly. A project
+`CLAUDE.md` importing a notes folder outside the project is a different case:
+Claude Code treats that as an external import. In our test a non-interactive
+run (`claude -p`) in a project that never approved external imports skipped
+the file, while the same import of a file inside the project loaded. Use
+`install --user` for the shared context, or approve external imports for the
+project in an interactive session.
+
 Claude Code does not expand `@` imports in a sub-agent file, so the agent must
 open its memory itself. Hooks in each Claude agent's frontmatter check that it
 does. They run `memory_check.rb`, which `install` writes next to the agents

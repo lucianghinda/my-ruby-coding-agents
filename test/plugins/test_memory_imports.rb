@@ -28,6 +28,15 @@ class TestMemoryImports < Minitest::Test
     assert_equal [@memory, @shared], MyRubyCodingAgents::MemoryImports.new(@memory).files
   end
 
+  def test_a_memory_file_may_import_four_levels_deep
+    write("notes/context/shared.md", "@a.md\n")
+    %w[a b c].zip(%w[b c d]).each { |from, to| write("notes/context/#{from}.md", "@#{to}.md\n") }
+    write("notes/context/d.md", "end\n")
+    imports = MyRubyCodingAgents::MemoryImports.new(@memory)
+    assert_equal 5, imports.files.length
+    assert_match(/c\.md imports @d\.md, more than 4/, imports.problems.first)
+  end
+
   def test_a_missing_memory_file_requires_nothing
     imports = MyRubyCodingAgents::MemoryImports.new(File.join(@root, "none.md"))
     assert_empty imports.files

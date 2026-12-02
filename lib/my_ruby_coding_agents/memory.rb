@@ -59,7 +59,9 @@ module MyRubyCodingAgents
     def self.problems(notes)
       context = File.join(notes, "context")
       files = Dir.glob(File.join(context, "agents", "*.md")).sort - [File.join(context, "agents", "README.md")]
-      [*files, File.join(context, "index.md")].flat_map { |file| MemoryImports.new(file).problems }
+      # CLAUDE.md imports index.md, so its own imports start one level down.
+      [*files.flat_map { |file| MemoryImports.new(file).problems },
+       *MemoryImports.new(File.join(context, "index.md"), depth: 1).problems]
     end
   end
 end

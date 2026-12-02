@@ -55,6 +55,14 @@ class TestMemoryCheck < Minitest::Test # rubocop:disable Metrics/ClassLength
     assert_equal "", hook("pre_tool_use", tool("Grep"))
   end
 
+  def test_reads_recorded_at_the_same_time_are_all_kept
+    files = %w[a b c d e f].map { |name| write("notes/context/#{name}.md", "#{name}\n") }
+    write("notes/context/agents/probe.md", "#{files.map { |file| "@../#{File.basename(file)}" }.join("\n")}\n")
+    files.map { |file| Thread.new { hook("post_tool_use", read(file)) } }.each(&:join)
+    hook("post_tool_use", read(@memory))
+    assert_equal "", hook("pre_tool_use", tool("Grep"))
+  end
+
   def test_read_ranges_come_from_the_tool_response_when_it_has_them
     response = { "type" => "text", "file" => { "startLine" => 1, "numLines" => 1, "totalLines" => 4 } }
     write("notes/context/agents/probe.md", "1\n2\n3\n4\n")

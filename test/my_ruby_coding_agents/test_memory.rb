@@ -51,12 +51,12 @@ class TestMemory < Minitest::Test
     assert_equal [problem], MyRubyCodingAgents::Memory.problems(notes_dir)
   end
 
-  def test_problems_report_an_import_deeper_than_four_levels
+  def test_problems_count_the_index_as_one_level_below_claude_md
     note("context/index.md", "@a.md\n")
-    %w[a b c d].zip(%w[b c d e]).each { |from, to| note("context/#{from}.md", "@#{to}.md\n") }
-    note("context/e.md", "end\n")
+    %w[a b c].zip(%w[b c d]).each { |from, to| note("context/#{from}.md", "@#{to}.md\n") }
+    note("context/d.md", "end\n")
     problems = MyRubyCodingAgents::Memory.problems(notes_dir)
     assert_equal 1, problems.length
-    assert_match(/d\.md imports @e\.md, more than 4 imports deep/, problems.first)
+    assert_match(/c\.md imports @d\.md, more than 4 imports deep/, problems.first)
   end
 end

@@ -38,11 +38,12 @@ module MyRubyCodingAgents
     attr_reader :files, :problems
 
     # files: real paths of the root and each import found, root first.
-    # problems: imports that do not resolve or sit too deep.
-    def initialize(root)
+    # problems: imports that do not resolve or sit too deep. depth is how
+    # deep the root itself sits: 1 for a file CLAUDE.md imports.
+    def initialize(root, depth: 0)
       @files = []
       @problems = []
-      walk(root) if File.file?(root)
+      walk(root, depth) if File.file?(root)
     end
 
     # The paths named by @-imports in text, as written.
@@ -69,8 +70,8 @@ module MyRubyCodingAgents
 
     private
 
-    def walk(root)
-      queue = [[File.realpath(root), 0]]
+    def walk(root, depth)
+      queue = [[File.realpath(root), depth]]
       until queue.empty?
         path, depth = queue.shift
         next if @files.include?(path)
@@ -164,9 +165,8 @@ module MyRubyCodingAgents
       path = real(tool_input["file_path"])
       return nil unless required.include?(path)
 
-      state = load_state
-      (state["ranges"][path] ||= []) << response_range
-      save_state(state)
+      range = response_range
+      @store.update { |state| (state["ranges"][path] ||= []) << range }
       nil
     end
 
@@ -175,12 +175,14 @@ module MyRubyCodingAgents
     def stop
       return nil if @agent.empty? || @input["stop_hook_active"] == true || required.empty?
 
-      state = load_state
-      missing = unread(state, transcript_ranges)
-      return nil if missing.empty? || state["blocked"]
+      read = transcript_ranges
+      missing = @store.update do |state|
+        files = state["blocked"] ? [] : unread(state, read)
+        state["blocked"] = true unless files.empty?
+        files
+      end
+      return nil if missing.empty?
 
-      state["blocked"] = true
-      save_state(state)
       { "decision" => "block",
         "reason" => "You answered without reading #{missing.join(", ")}; read them fully and check your answer" }
     end
@@ -253,15 +255,12 @@ module MyRubyCodingAgents
     def load_state
       @store.load
     end
-
-    def save_state(state)
-      @store.save(state)
-    end
   end
 
   # One agent's recorded reads and whether its answer was sent back, kept in
   # a JSON file in the temp folder: { "ranges" => { path => [[first, last]] },
-  # "blocked" => true }.
+  # "blocked" => true }. Claude Code can run two Reads at once, so every
+  # access takes a file lock.
   class MemoryState
     TTL = 24 * 60 * 60
 
@@ -271,21 +270,44 @@ module MyRubyCodingAgents
     end
 
     def load
-      state = File.file?(@path) ? JSON.parse(File.read(@path)) : {}
+      return parse("") unless File.file?(@path)
+
+      File.open(@path, "r") do |file|
+        file.flock(File::LOCK_SH)
+        parse(file.read)
+      end
+    end
+
+    # Yields the state under an exclusive lock, saves it, and returns what
+    # the block returned.
+    def update
+      FileUtils.mkdir_p(@dir)
+      prune
+      File.open(@path, File::RDWR | File::CREAT) do |file|
+        file.flock(File::LOCK_EX)
+        state = parse(file.read)
+        result = yield state
+        overwrite(file, JSON.generate(state))
+        result
+      end
+    end
+
+    private
+
+    def overwrite(file, text)
+      file.rewind
+      file.truncate(0)
+      file.write(text)
+    end
+
+    def parse(text)
+      state = text.strip.empty? ? {} : JSON.parse(text)
       state = {} unless state.is_a?(Hash)
       state["ranges"] = {} unless state["ranges"].is_a?(Hash)
       state
     rescue JSON::ParserError
       { "ranges" => {} }
     end
-
-    def save(state)
-      FileUtils.mkdir_p(@dir)
-      prune
-      File.write(@path, JSON.generate(state))
-    end
-
-    private
 
     # Drops the files of agents that finished a day ago or more.
     def prune

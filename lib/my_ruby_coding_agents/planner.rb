@@ -65,12 +65,19 @@ module MyRubyCodingAgents
     def guide_entry(target)
       path = @locations.fetch(target).guide
       claude = target == :claude
-      return instruction_entry(path, import: claude) unless claude && InstructionFile.imports_agents?(path)
+      unless claude && InstructionFile.imports_agents?(path)
+        return instruction_entry(path, import: claude && own_file?(path))
+      end
       if @targets == [:claude]
         return instruction_entry(File.join(File.dirname(path), "AGENTS.md"), note: "imported by CLAUDE.md")
       end
 
       Entry.new(path:, content: nil, kind: :instructions, state: :imported, note: "imports AGENTS.md")
+    end
+
+    # False when CLAUDE.md is a link to AGENTS.md.
+    def own_file?(path)
+      identity(path) != identity(@locations.fetch(:codex).guide)
     end
 
     # import adds the shared context import; only a real CLAUDE.md gets it,

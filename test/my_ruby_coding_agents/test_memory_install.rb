@@ -50,6 +50,14 @@ class TestMemoryInstall < Minitest::Test
     refute_includes File.read(path("AGENTS.md")), "index.md"
   end
 
+  def test_claude_md_linked_to_agents_md_gets_no_index_import
+    note("context/index.md", "# Shared\n")
+    File.write(path("AGENTS.md"), "Project\n")
+    File.symlink(path("AGENTS.md"), path("CLAUDE.md"))
+    install_with_notes(targets: [:claude])
+    refute_includes File.read(path("AGENTS.md")), "index.md"
+  end
+
   def test_codex_only_install_writes_no_hook_script
     refute_includes install_with_notes(targets: [:codex]), "write #{SCRIPT}"
     assert_includes File.read(path(CODEX_PATH)), memory_path
