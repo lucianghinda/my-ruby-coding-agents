@@ -89,6 +89,16 @@ stop and ask; never pick a folder, and never write into the repository. Resumed 
 4. **Confirm** in three lines: the file path, the goal in one line, and how many next steps and
    files to read it holds.
 
+## Before compaction (Claude Code)
+
+The plugin's hooks save a handoff on their own when Claude Code compacts a session: `PreCompact`
+writes `$NOTES_FOLDER/handoffs/<date>-<topic>-compact.md` with what git knows (repo, branch, head,
+modified files) and marks every other section `<!-- to fill from the conversation -->`. After
+compaction, `SessionStart` loads that file back and asks you to fill the marked sections at once,
+from what you still know. Do that before any other work, and keep `restored: false`. Without
+`NOTES_FOLDER` the hook writes nothing and says so. Codex has no compaction hook: run this skill
+yourself there, and before you close any session with unfinished work.
+
 ## Pairs with
 
 - `handoff-resume` — continue from a handoff in a new session.

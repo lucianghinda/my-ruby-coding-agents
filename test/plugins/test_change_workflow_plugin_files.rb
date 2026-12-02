@@ -47,7 +47,25 @@ class TestChangeWorkflowPluginFiles < Minitest::Test
     end
   end
 
+  def test_hooks_run_around_compaction_only
+    hooks = read_json(PLUGIN, "hooks/hooks.json")["hooks"]
+    assert_equal %w[PreCompact SessionStart], hooks.keys.sort
+    assert_equal "compact", hooks["SessionStart"].first["matcher"]
+    assert File.executable?(File.join(PLUGIN, "scripts/handoff_hook.rb"))
+  end
+
+  def test_each_hook_runs_the_handoff_script_with_its_event
+    commands = hook_commands
+    assert_equal %w[pre_compact session_start], commands.map { |command| command.split.last }.sort
+    commands.each { |command| assert_includes command, "${CLAUDE_PLUGIN_ROOT}/scripts/handoff_hook.rb" }
+  end
+
   private
+
+  def hook_commands
+    hooks = read_json(PLUGIN, "hooks/hooks.json")["hooks"]
+    hooks.values.flatten.flat_map { |group| group["hooks"] }.map { |hook| hook["command"] }
+  end
 
   def read_json(*parts)
     JSON.parse(File.read(File.join(*parts)))
