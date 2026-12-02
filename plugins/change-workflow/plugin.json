@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "change-workflow",
-  "version": "0.1.0",
-  "description": "Three skills for a code change: codebase-research (how the code works today, cited), open-decision (an issue with options and no decision yet, kept until decided) and change-spec (the spec for a decided change). Documents go to NOTES_FOLDER, never into the repository.",
+  "version": "0.2.0",
+  "description": "Skills for a code change: codebase-research (how the code works today, cited), open-decision (an issue with options and no decision yet, kept until decided), change-spec (the spec for a decided change) and handoff, handoff-resume and handoff-list (save and continue an unfinished session). Documents go to NOTES_FOLDER, never into the repository.",
   "license": "MIT",
   "repository": "https://github.com/lucianghinda/my-ruby-coding-agents",
   "keywords": ["research", "spec", "decision", "ruby", "rails"],

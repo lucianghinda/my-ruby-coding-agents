@@ -1,0 +1,3 @@
+interface:
+  display_name: "Handoff"
+  short_description: "Save where an unfinished session stands so another session can continue it."

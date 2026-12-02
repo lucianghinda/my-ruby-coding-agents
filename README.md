@@ -127,6 +127,15 @@ Claude Code reads a line `@AGENTS.md` in `CLAUDE.md` as an import of
 
 A linked `CLAUDE.md` that points to `AGENTS.md` is also written only once.
 
+### Sub-agents and context
+
+Every agent file and the delegation guide say "Start every sub-agent with a
+fresh context window". Claude Code does this by default: a sub-agent sees
+only the prompt it is given, and only a `fork` inherits the parent's
+conversation. Codex does not: in a test on 2026-12-01 a spawned agent
+inherited the parent's context. So in Codex the line is a request, not a
+guarantee; write each sub-agent's task so it stands on its own.
+
 List the included agents with their tier, models, and efforts:
 
 ```sh
@@ -276,6 +285,7 @@ The skills and `chief_of_staff` write documents and the work log to `NOTES_FOLDE
 $NOTES_FOLDER/
   research/        codebase-research documents
   open-decisions/  open-decision files, one per issue
+  handoffs/        handoff files for unfinished sessions, _archive/ once resumed
   specs/           change-spec documents
   codebase/        map, conventions and guardrails notes (code_archaeologist)
   weeks/           plan, log, updates and showcase per week
@@ -299,7 +309,7 @@ Each week `chief_of_staff` helps you pick one **main focus**: the item worth mos
 
 ## Change workflow skills
 
-Three skills for one code change: `codebase-research` (how the code works today, with a `path:line` for every claim), `open-decision` (an issue you looked into but cannot decide yet: options, unknowns and the steps to decide, in one file updated until you decide) and `change-spec` (the spec for a decided change, the brief for `rails_implementer`). Install them with:
+Skills for one code change: `codebase-research` (how the code works today, with a `path:line` for every claim), `open-decision` (an issue you looked into but cannot decide yet: options, unknowns and the steps to decide, in one file updated until you decide) and `change-spec` (the spec for a decided change, the brief for `rails_implementer`), plus `handoff`, `handoff-resume` and `handoff-list` to save an unfinished session and continue it later, in Claude Code, Codex or by hand. Install them with:
 
 ```sh
 my-ruby-coding-agents install ./my-app --skills

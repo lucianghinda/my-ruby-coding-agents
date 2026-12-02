@@ -1,0 +1,3 @@
+interface:
+  display_name: "Handoff list"
+  short_description: "List active and archived handoffs in the notes folder."

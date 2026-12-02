@@ -10,8 +10,8 @@ module MyRubyCodingAgents
   # NOTES_FOLDER, a folder outside every repository. Each check returns the
   # problems it found as plain sentences with the fix.
   class NotesCheck
-    SUBFOLDERS = %w[research specs open-decisions codebase weeks context team].freeze
-    SKILLS = %w[codebase-research open-decision change-spec].freeze
+    SUBFOLDERS = %w[research specs open-decisions handoffs codebase weeks context team].freeze
+    SKILLS = %w[codebase-research open-decision change-spec handoff handoff-resume handoff-list].freeze
 
     # env and home are injectable for tests.
     def initialize(targets:, env: ENV, home: Dir.home)

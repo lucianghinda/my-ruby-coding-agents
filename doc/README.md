@@ -127,6 +127,15 @@ Claude Code reads a line `@AGENTS.md` in `CLAUDE.md` as an import of
 
 A linked `CLAUDE.md` that points to `AGENTS.md` is also written only once.
 
+### Sub-agents and context
+
+Every agent file and the delegation guide say "Start every sub-agent with a
+fresh context window". Claude Code does this by default: a sub-agent sees
+only the prompt it is given, and only a `fork` inherits the parent's
+conversation. Codex does not: in a test on 2026-12-01 a spawned agent
+inherited the parent's context. So in Codex the line is a request, not a
+guarantee; write each sub-agent's task so it stands on its own.
+
 List the included agents with their tier, models, and efforts:
 
 ```sh
@@ -276,11 +285,15 @@ The skills and `chief_of_staff` write documents and the work log to `NOTES_FOLDE
 $NOTES_FOLDER/
   research/        codebase-research documents
   open-decisions/  open-decision files, one per issue
+  handoffs/        handoff files for unfinished sessions, _archive/ once resumed
   specs/           change-spec documents
-  codebase/        map, conventions and guardrails notes
+  codebase/        map, conventions and guardrails notes (code_archaeologist)
   weeks/           plan, log, updates and showcase per week
-  context/         your role, the team's mission and rhythm, company rules
-  team/            decisions and agent memory
+  context/         your role, the team's mission and rhythm, the rules every
+                   agent follows, and checklists (design-checklist.md,
+                   rails-risk-checklists.md) read before the repo's docs/
+  team/            decisions
+  templates/       optional starter files, e.g. templates/weeks/ for a new week
 ```
 
 Set it in your shell profile, then check it and create the subfolders:
@@ -290,11 +303,13 @@ export NOTES_FOLDER="$HOME/notes/my-app"
 my-ruby-coding-agents notes --init
 ```
 
-`notes` exits 1 and says what to fix when the folder is missing or inside a git repository, when Codex's sandbox would block writes to it (`writable_roots`), when Claude Code would ask before every write (`permissions.additionalDirectories`), or when a `skillOverrides` setting hides one of the skills. Whatever is specific to you (name, mission, weekly rhythm) lives in `context/`, not in this gem.
+`notes` exits 1 and says what to fix when the folder is missing or inside a git repository, when Codex's sandbox would block writes to it (`writable_roots`), when Claude Code would ask before every write (`permissions.additionalDirectories`), or when a `skillOverrides` setting hides one of the skills. Whatever is specific to you (name, mission, weekly rhythm, house rules) lives in `context/`, not in this gem; the delegation guide tells every agent to read it first.
+
+Each week `chief_of_staff` helps you pick one **main focus**: the item worth most to the company, its products and your colleagues, broken into one small step per day. It sits at the top of `weeks/<week>/plan.md`, and every agent keeps it in view: they tie their work to it, say when a request pulls away from it, and suggest the next small step when a task ends.
 
 ## Change workflow skills
 
-Three skills for one code change: `codebase-research` (how the code works today, with a `path:line` for every claim), `open-decision` (an issue you looked into but cannot decide yet: options, unknowns and the steps to decide, in one file updated until you decide) and `change-spec` (the spec for a decided change, the brief for `rails_implementer`). Install them with:
+Skills for one code change: `codebase-research` (how the code works today, with a `path:line` for every claim), `open-decision` (an issue you looked into but cannot decide yet: options, unknowns and the steps to decide, in one file updated until you decide) and `change-spec` (the spec for a decided change, the brief for `rails_implementer`), plus `handoff`, `handoff-resume` and `handoff-list` to save an unfinished session and continue it later, in Claude Code, Codex or by hand. Install them with:
 
 ```sh
 my-ruby-coding-agents install ./my-app --skills

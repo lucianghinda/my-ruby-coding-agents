@@ -1,0 +1,6 @@
+inherit_from: ../../.rubocop.yml
+
+# The handoff hook runs with whatever `ruby` is on PATH when a hook fires,
+# so it stays compatible with Ruby 2.6.
+AllCops:
+  TargetRubyVersion: 2.6
