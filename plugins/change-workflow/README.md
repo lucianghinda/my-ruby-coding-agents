@@ -1,0 +1,35 @@
+# Change workflow plugin
+
+Three skills for one code change, in this order. Each one links to the one before it and never repeats it.
+
+| Skill | Answers | Writes |
+| --- | --- | --- |
+| `codebase-research` | How does this area work today, and what must a change respect? Every claim cites a `path:line` someone opened, or carries a label (`CLAIMED by`, `UNVERIFIED`, `ASSUMPTION`). | `$NOTES_FOLDER/research/<date>/<label>-research/` |
+| `open-decision` | We looked into a problem and found options, but cannot decide yet. What are the options, what is unknown, and which steps would settle it? One living file per issue, updated after each step until the owner decides. | `$NOTES_FOLDER/open-decisions/<label>.md` |
+| `change-spec` | The change is decided: requirements, objects, contracts, decision tables, call flow, test cases and a verify step per piece. It is the brief for `rails_implementer`. | `$NOTES_FOLDER/specs/<date>/<label>-spec/` |
+
+Skip `open-decision` when the choice is already clear.
+
+## Where documents go
+
+Every skill writes to `NOTES_FOLDER`, a folder you choose outside the repository, so research and specs never turn up in `git status` or in a commit. Set it in your shell profile:
+
+```sh
+export NOTES_FOLDER="$HOME/notes/my-app"
+```
+
+A folder named in the request wins for that run. When neither is set, the skill stops and asks; it never picks a folder. In Codex, add the folder to `writable_roots` in `~/.codex/config.toml`, or the sandbox blocks the writes. In Claude Code, add it to `permissions.additionalDirectories`. `my-ruby-coding-agents status` checks both.
+
+## Run them in the main session
+
+`open-decision` records what a conversation learned, so it runs in the session that holds that conversation; a subagent starts with a fresh context. The other two may run anywhere. An agent that ends with options and no decision says `HANDOFF: open-decision — <issue>`.
+
+## Install
+
+```sh
+my-ruby-coding-agents install --skills
+```
+
+Or by hand: `claude plugin marketplace add lucianghinda/my-ruby-coding-agents`, then `claude plugin install change-workflow@my-ruby-coding-agents`; in Codex, `codex plugin marketplace add …` and `codex plugin add change-workflow@my-ruby-coding-agents`.
+
+The scripts need `ruby` on PATH and use only the standard library (`call_graph.rb` uses the `rubydex` gem when present and says so when it is not). Each skill has its own Minitest suite; `bundle exec rake skills` runs them.

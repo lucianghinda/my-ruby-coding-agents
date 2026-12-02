@@ -46,6 +46,15 @@ class TestPluginInstaller < Minitest::Test
     assert_includes @out.string, "boom\nfailed: #{CODEX[0].join(" ")}"
   end
 
+  def test_each_plugin_gets_its_own_install_command_after_one_marketplace_command
+    installer = MyRubyCodingAgents::PluginInstaller.new(dir: ".", targets: [:codex],
+                                                        plugins: %w[advisor change-workflow],
+                                                        runner: recording { ["", true] })
+    assert installer.install(out: @out)
+    assert_equal [CODEX[0], CODEX[1], %w[codex plugin add change-workflow@my-ruby-coding-agents]],
+                 @calls.map(&:first)
+  end
+
   def test_default_runner_reports_success_and_missing_executables
     output, ok = MyRubyCodingAgents::PluginInstaller::DEFAULT_RUNNER.call(%w[echo hi], Dir.pwd)
     assert ok

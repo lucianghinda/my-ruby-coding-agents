@@ -43,6 +43,18 @@ delegation section in `AGENTS.md` and `CLAUDE.md`. The directory defaults to
 `.`. `--codex` and `--claude` limit which tool's files are installed; with
 neither flag, both targets are installed.
 
+For a repository that must not get these files, such as an employer's,
+install into your home folders instead. Agents go to `~/.codex/agents/` and
+`~/.claude/agents/`, the delegation section to `~/.codex/AGENTS.md` and
+`~/.claude/CLAUDE.md`, and plugins install with Claude Code's user scope.
+`CODEX_HOME` and `CLAUDE_CONFIG_DIR` move those folders, as they do for the
+tools. The agents then load in every project on that machine.
+
+```sh
+my-ruby-coding-agents install --user
+my-ruby-coding-agents status --user
+```
+
 ### Refreshing after a gem upgrade
 
 Each generated agent file has a marker line with a hash of its content: a
@@ -128,10 +140,30 @@ effort, and description:
 rails_explorer | fast | Codex: gpt-6-luna (low) | Claude: sonnet (low) | Trace a Ruby workflow ...
 ```
 
-The thirteen agents are `rails_explorer`, `contract_mapper`, `test_designer`,
+The fifteen agents are `rails_explorer`, `contract_mapper`, `test_designer`,
 `rails_implementer`, `api_cli_implementer`, `evidence_reviewer`,
 `quality_investigator`, `ui_implementer`, `security_mapper`,
-`security_reviewer`, `code_archaeologist`, `pr_readiness_checker`, and `advisor`.
+`security_reviewer`, `code_archaeologist`, `pr_readiness_checker`,
+`chief_of_staff`, `coherence_reviewer`, and `advisor`.
+
+`coherence_reviewer` reads a diff or plan for coherence with the rest of the
+codebase: a second way of doing something that already exists, naming drift,
+rules that live only in prose, and traps for the next change. For each finding
+it names the cheapest guardrail that would have caught it (a name, a doc line,
+a test, a lint rule, a CI check). It and `rails_implementer` use the
+[design checklist](docs/design-checklist.md) when a project has a copy in
+`docs/`.
+
+The read-only agents label every claim by its source (a `path:line` they
+opened, `CLAIMED by`, `UNVERIFIED`, or `ASSUMPTION`) and say when the briefing
+was wrong about the code.
+
+`chief_of_staff` keeps the week plan, the work log, update drafts for your
+team and an end-of-week showcase in `NOTES_FOLDER/weeks/`, and answers "what
+should I do now" from the plan and the open decisions. It reads who you are,
+the team's mission and the weekly rhythm from `NOTES_FOLDER/context/`, so the
+gem holds nothing personal. It drafts and never sends. As a subagent it cannot
+see the conversation, so the lead briefs it with what was done and why.
 
 `code_archaeologist` researches how and why part of the code works and writes
 what it finds into `docs/archaeology/`, one note per topic plus an index. On
@@ -225,6 +257,50 @@ GitHub, for example while developing the plugin.
 The plugin carries the skill and the hooks. The `advisor` agent itself comes
 from the regular install, so `--advisor` needs the agents installed too. See
 [plugins/advisor/README.md](plugins/advisor/README.md) for the details.
+
+## Watching your pull requests
+
+The `pr-watch` plugin reports what changed on your open pull requests, in every repository, since the last run: new comments, reviews and review-thread replies from other people, CI turning red or green, merge conflicts, review decisions, commits someone else pushed, and pull requests that were merged or closed. A Ruby script does the watching with `gh`; the `pr-watch` skill reads each event and says what it needs from you, such as the failing test in a CI log. It never writes to GitHub.
+
+```sh
+my-ruby-coding-agents install --user --pr-watch
+```
+
+In Claude Code, `/loop 10m /pr-watch` checks every ten minutes. To watch without a model, run the script from cron or launchd with `--notify` for a desktop notification; see the [pr-watch skill](plugins/pr-watch/skills/pr-watch/SKILL.md).
+
+## Notes folder
+
+The skills and `chief_of_staff` write documents and the work log to `NOTES_FOLDER`, a folder you pick outside every repository, so nothing they write turns up in a commit. One folder per project or job works well:
+
+```text
+$NOTES_FOLDER/
+  research/        codebase-research documents
+  open-decisions/  open-decision files, one per issue
+  specs/           change-spec documents
+  codebase/        map, conventions and guardrails notes
+  weeks/           plan, log, updates and showcase per week
+  context/         your role, the team's mission and rhythm, company rules
+  team/            decisions and agent memory
+```
+
+Set it in your shell profile, then check it and create the subfolders:
+
+```sh
+export NOTES_FOLDER="$HOME/notes/my-app"
+my-ruby-coding-agents notes --init
+```
+
+`notes` exits 1 and says what to fix when the folder is missing or inside a git repository, when Codex's sandbox would block writes to it (`writable_roots`), when Claude Code would ask before every write (`permissions.additionalDirectories`), or when a `skillOverrides` setting hides one of the skills. Whatever is specific to you (name, mission, weekly rhythm) lives in `context/`, not in this gem.
+
+## Change workflow skills
+
+Three skills for one code change: `codebase-research` (how the code works today, with a `path:line` for every claim), `open-decision` (an issue you looked into but cannot decide yet: options, unknowns and the steps to decide, in one file updated until you decide) and `change-spec` (the spec for a decided change, the brief for `rails_implementer`). Install them with:
+
+```sh
+my-ruby-coding-agents install ./my-app --skills
+```
+
+They write to the folder in `NOTES_FOLDER`, outside the repository. See the [change-workflow plugin README](plugins/change-workflow/README.md).
 
 ## Development
 

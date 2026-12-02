@@ -9,7 +9,7 @@ Works out which files an install would touch and the state of each one.
 Install and status share this plan.
 
 ## Constants
-### `TARGETS` <a id="constant-TARGETS"></a> <a id="TARGETS-constant"></a>
+### `EXTENSIONS` <a id="constant-EXTENSIONS"></a> <a id="EXTENSIONS-constant"></a>
 Not documented.
 
 ## Public Instance Methods
@@ -17,5 +17,6 @@ Not documented.
 Entries in install order. A linked CLAUDE.md and AGENTS.md refer to the same
 file, so only the first entry for a real path is kept.
 
-### `initialize(root:, agents:, instructions:, targets:)` <a id="method-i-initialize"></a> <a id="initialize-instance_method"></a>
+### `initialize(locations:, agents:, instructions:, targets:)` <a id="method-i-initialize"></a> <a id="initialize-instance_method"></a>
+locations maps each target to its Locations::Location.
 - **@return** [Planner] a new instance of Planner

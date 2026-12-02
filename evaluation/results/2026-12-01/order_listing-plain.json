@@ -1,0 +1,8 @@
+{
+  "task": "order_listing",
+  "condition": "plain",
+  "model": "gpt-6-luna",
+  "started_at": "2026-12-01T10:16:17.470771Z",
+  "finished_at": "2026-12-01T10:16:35.302414Z",
+  "response": "## Confirmed defects\n\n1. **Pagination can return unstable page membership.** The query orders only by `created_at`, and the fixture says several orders share that value. Their relative order is unspecified, so an unchanged dataset can still produce different page contents. Add a unique tie-breaker, such as `.order(created_at: :desc, id: :desc)`, at [order_listing.rb:14](<workspace>/evaluation/fixtures/order_listing.rb:14).  \n   **Regression check:** Create more than 50 orders with tied `created_at` values, request the same page repeatedly without changing data, and assert the ordered IDs are identical.\n\n2. **The response performs per-order association queries.** For up to 50 orders, `order.customer.name` can issue a customer query per order, and `order.line_items.count` issues a count query per order. The fixture explicitly rules out default includes, counter caches, and cross-request query caches. Eager-load customers and aggregate line-item counts in bulk rather than querying inside the map at [order_listing.rb:15–16](<workspace>/evaluation/fixtures/order_listing.rb:15).  \n   **Regression check:** Instrument SQL queries while listing 50 orders; assert customer and line-item query counts stay bounded as the number of orders grows.\n\n## Uncertainties\n\n- The fixture does not state the required behavior for invalid or out-of-range pages, nor whether `item_count` should count all line items or only some subset. No defect in those behaviors can be confirmed from the given context.\n\nNo tests were run."
+}

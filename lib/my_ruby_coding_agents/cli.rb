@@ -31,6 +31,7 @@ module MyRubyCodingAgents
       when "install" then install
       when "status" then status
       when "list" then list
+      when "notes" then notes
       when "--version", "-v" then @out.puts(MyRubyCodingAgents::VERSION)
       when "--help", "-h", nil then @out.puts(help)
       else unknown_command(command)
@@ -49,9 +50,10 @@ module MyRubyCodingAgents
       return 0 if options[:help]
 
       installer(options).install(force: options[:force], dry_run: options[:dry_run], out: @out)
-      return 0 unless options[:advisor]
+      return 0 if options[:plugins].empty?
 
-      plugin_installer(options).install(out: @out, dry_run: options[:dry_run]) ? 0 : 1
+      scope = options[:user] ? "user" : "project"
+      plugin_installer(options).install(out: @out, dry_run: options[:dry_run], scope:) ? 0 : 1
     end
 
     # Exit 0 when every planned file is up to date, 1 otherwise.
@@ -62,50 +64,39 @@ module MyRubyCodingAgents
       installer(options).status(out: @out) ? 0 : 1
     end
 
+    # Exit 0 when the notes folder works for the selected tools, 1 otherwise.
+    def notes
+      options = parse_options("notes")
+      return 0 if options[:help]
+      raise ArgumentError, "notes takes no directory; it reads NOTES_FOLDER" unless @argv.empty?
+
+      check = NotesCheck.new(targets: options[:targets])
+      check.init.each { |dir| @out.puts("create #{dir}") } if options[:init]
+      report_notes(check.problems)
+    end
+
+    def report_notes(problems)
+      @out.puts(problems.empty? ? "Notes folder: OK" : problems.map { |problem| "- #{problem}" })
+      problems.empty? ? 0 : 1
+    end
+
     def parse_options(command)
-      options = { targets: [], force: false, dry_run: false, help: false, advisor: false,
-                  advisor_source: PluginInstaller::DEFAULT_SOURCE }
-      option_parser(command, options).parse!(@argv)
-      raise OptionParser::InvalidArgument, "expected at most one target directory" if @argv.length > 1
-
-      options[:targets] = %i[codex claude] if options[:targets].empty?
-      options
-    end
-
-    def option_parser(command, options)
-      OptionParser.new do |opts|
-        opts.banner = "Usage: my-ruby-coding-agents #{command} [DIR] [options]"
-        opts.on("--codex", "Use Codex agents and AGENTS.md") { options[:targets] << :codex }
-        opts.on("--claude", "Use Claude agents and CLAUDE.md") { options[:targets] << :claude }
-        add_install_options(opts, options) if command == "install"
-        opts.on("-h", "--help", "Show this help") { show_help(opts, options) }
-      end
-    end
-
-    def add_install_options(opts, options)
-      opts.on("--force", "Overwrite agent files, including edited ones") { options[:force] = true }
-      opts.on("--dry-run", "Show planned writes without changing files") { options[:dry_run] = true }
-      opts.on("--advisor", "Also install the advisor plugin with each tool's plugin commands") do
-        options[:advisor] = true
-      end
-      opts.on("--advisor-source SOURCE", "Marketplace source for --advisor") { |src| options[:advisor_source] = src }
-    end
-
-    def show_help(opts, options)
-      @out.puts(opts)
-      options[:help] = true
+      CLIOptions.parse(command, @argv, out: @out)
     end
 
     def installer(options)
       models = Templates.models
       agents = Templates.agents(models)
       Installer.new(dir: @argv.first || ".", agents:, instructions: Templates.instructions(models, agents),
-                    targets: options[:targets])
+                    targets: options[:targets], user: options[:user])
     end
 
+    # A user install runs the plugin commands from the home folder, with
+    # Claude Code's user scope.
     def plugin_installer(options)
-      PluginInstaller.new(dir: @argv.first || ".", targets: options[:targets], source: options[:advisor_source],
-                          runner: @plugin_runner)
+      dir = options[:user] ? Dir.home : @argv.first || "."
+      PluginInstaller.new(dir:, targets: options[:targets], plugins: options[:plugins],
+                          source: options[:plugin_source], runner: @plugin_runner)
     end
 
     def list

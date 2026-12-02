@@ -1,3 +1,38 @@
+## [Unreleased]
+
+- Add the `change-workflow` plugin with three skills for one code change:
+  `codebase-research` (a cited document on how the code works today),
+  `open-decision` (an issue with options and no decision yet, kept in one
+  file until it is decided) and `change-spec` (the spec for a decided
+  change). They write to `NOTES_FOLDER`, never into the repository.
+- `install --skills` installs it; `--plugin-source` replaces
+  `--advisor-source`, which stays as an alias.
+- `rake skills` runs the skills' own test suites, and the default task runs it.
+- `install --user` and `status --user` use the tool home folders (`~/.codex`,
+  `~/.claude`, or `CODEX_HOME` and `CLAUDE_CONFIG_DIR`) instead of a project,
+  for repositories that must not get agent files. Plugins then install with
+  Claude Code's user scope.
+- Add the `notes` command: checks that `NOTES_FOLDER` is set, exists, sits
+  outside any git repository, is writable in Codex's sandbox and listed in
+  Claude Code's `additionalDirectories`, and that no `skillOverrides` setting
+  hides a skill. `notes --init` creates the standard subfolders.
+- Add `chief_of_staff`, which keeps the week plan, work log, update drafts and
+  showcase in `NOTES_FOLDER/weeks/` and reads everything personal (owner,
+  mission, rhythm) from `NOTES_FOLDER/context/`. It drafts and never sends.
+- Add `coherence_reviewer` and `docs/design-checklist.md` (design rules after
+  Ousterhout's *A Philosophy of Software Design*, in this project's words).
+  `rails_implementer` plans and finishes with the checklist when a project has
+  it, and hands off to `open-decision` instead of guessing.
+- The read-only agents label every claim by its source and say when the
+  briefing was wrong. The delegation guide gains a five-step order for a
+  non-trivial change: explore, compare options, record an open decision if
+  needed, spec, independent review.
+- Add the `pr-watch` plugin and `install --pr-watch`: a script that reports
+  new comments, reviews, replies, CI failures and recoveries, merge conflicts,
+  review decisions, pushes by others, and merged or closed PRs across all your
+  open pull requests since the last run, with `--notify` for a desktop
+  notification, and a skill that explains each event. Read-only on GitHub.
+
 ## [0.3.0] - 2026-10-31
 
 - Resolve advisor Git exclusions in linked worktrees and preserve existing

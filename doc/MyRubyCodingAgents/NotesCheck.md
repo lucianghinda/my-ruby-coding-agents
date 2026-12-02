@@ -1,0 +1,36 @@
+# Class MyRubyCodingAgents::NotesCheck <a id="class-MyRubyCodingAgents-NotesCheck"></a>
+
+|  |  |
+| --- | --- |
+| **Inherits** | Object |
+| **Defined in** | lib/my_ruby_coding_agents/notes_check.rb |
+
+Checks that the notes folder works for the selected tools. The skills and
+chief_of_staff write research, specs, open decisions and the work log to
+NOTES_FOLDER, a folder outside every repository. Each check returns the
+problems it found as plain sentences with the fix.
+
+## Constants
+### `SKILLS` <a id="constant-SKILLS"></a> <a id="SKILLS-constant"></a>
+Not documented.
+
+### `SUBFOLDERS` <a id="constant-SUBFOLDERS"></a> <a id="SUBFOLDERS-constant"></a>
+Not documented.
+
+## Public Instance Methods
+### `claude_problems()` <a id="method-i-claude_problems"></a> <a id="claude_problems-instance_method"></a>
+Not documented.
+
+### `codex_problems()` <a id="method-i-codex_problems"></a> <a id="codex_problems-instance_method"></a>
+Not documented.
+
+### `init()` <a id="method-i-init"></a> <a id="init-instance_method"></a>
+Creates the notes folder and its standard subfolders. Returns the ones
+created.
+
+### `initialize(targets:, env: ENV, home: Dir.home)` <a id="method-i-initialize"></a> <a id="initialize-instance_method"></a>
+env and home are injectable for tests.
+- **@return** [NotesCheck] a new instance of NotesCheck
+
+### `problems()` <a id="method-i-problems"></a> <a id="problems-instance_method"></a>
+Not documented.

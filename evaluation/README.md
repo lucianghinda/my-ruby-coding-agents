@@ -9,7 +9,10 @@ The [2026-10-31 results](results/2026-10-31/README.md) retain all six responses
 and timings: both conditions found 6/6 seeded defects and proposed checks for
 6/6; the role condition took about 10.8% longer in summed session elapsed time.
 The small pilot shows no detection improvement and cannot establish a speed
-difference. The exact fixture files are excluded from RuboCop so their original
+difference. The [2026-12-01 rerun](results/2026-12-01/README.md) with the
+changed role templates again scored 6/6 in both conditions; the role condition
+took about 85% longer in summed turn time and used about 52% more input
+tokens. The exact fixture files are excluded from RuboCop so their original
 line references and evaluated content remain stable.
 
 The fixed task requests are in `tasks.json`; scoring criteria are in

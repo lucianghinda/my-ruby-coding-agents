@@ -32,4 +32,12 @@ Branchproof::RakeTask.new(:branchproof) do |task|
   task.minimum = %w[decision=100 mcdc=100 decision_table=100]
 end
 
-task default: %i[test rubocop]
+# The change-workflow skills keep their own Minitest suites next to their scripts.
+desc "Run the change-workflow skills' own tests"
+task :skills do
+  Dir[File.join(ROOT, "plugins/change-workflow/skills/*/test/*_test.rb")].each do |file|
+    sh RbConfig.ruby, "-I#{File.dirname(file)}", file
+  end
+end
+
+task default: %i[test skills rubocop]

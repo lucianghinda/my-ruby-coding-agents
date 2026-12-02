@@ -1,0 +1,9 @@
+{
+  "name": "pr-watch",
+  "version": "0.1.0",
+  "description": "Watches your open pull requests across repositories and reports what changed since the last run: new comments, reviews and replies from others, CI turning red or green, merge conflicts, review decisions, and commits pushed by someone else. Reads GitHub with gh; never writes to it.",
+  "author": { "name": "Lucian Ghinda" },
+  "repository": "https://github.com/lucianghinda/my-ruby-coding-agents",
+  "license": "MIT",
+  "keywords": ["github", "pull-requests", "ci", "notifications"]
+}

@@ -1,0 +1,3 @@
+interface:
+  display_name: "PR watch"
+  short_description: "Report new comments, reviews, CI failures and conflicts on your open PRs."
