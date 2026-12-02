@@ -1,0 +1,3 @@
+interface:
+  display_name: "Handoff resume"
+  short_description: "Continue from the latest unrestored handoff in the notes folder."

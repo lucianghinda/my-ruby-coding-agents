@@ -37,6 +37,13 @@
   session. With `NOTES_FOLDER` set, agents read its `context/` rules first,
   look for the design and Rails checklists there before the repository's
   `docs/`, and `code_archaeologist` writes to `$NOTES_FOLDER/codebase/`.
+- `change-workflow` 0.2.0 adds `handoff`, `handoff-resume` and
+  `handoff-list`: save an unfinished session to `$NOTES_FOLDER/handoffs/`
+  (or a folder the request names) and continue from it in a later session.
+  `notes --init` creates `handoffs/`.
+- The README explains that Codex passes the parent's context to a spawned
+  agent, so "start every sub-agent with a fresh context window" is a request
+  there; Claude Code starts sub-agents fresh.
 
 ## [0.3.0] - 2026-10-31
 

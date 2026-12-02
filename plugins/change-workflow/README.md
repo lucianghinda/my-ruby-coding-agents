@@ -1,6 +1,6 @@
 # Change workflow plugin
 
-Three skills for one code change, in this order. Each one links to the one before it and never repeats it.
+Three skills for one code change, in this order, and three for carrying an unfinished session over to the next one. Each one links to the one before it and never repeats it.
 
 | Skill | Answers | Writes |
 | --- | --- | --- |
@@ -9,6 +9,14 @@ Three skills for one code change, in this order. Each one links to the one befor
 | `change-spec` | The change is decided: requirements, objects, contracts, decision tables, call flow, test cases and a verify step per piece. It is the brief for `rails_implementer`. | `$NOTES_FOLDER/specs/<date>/<label>-spec/` |
 
 Skip `open-decision` when the choice is already clear.
+
+| Skill | Does | Writes |
+| --- | --- | --- |
+| `handoff` | Saves where an unfinished session stands: goal, current state, key decisions, modified files, failed approaches, files to read, next steps and open questions. | `$NOTES_FOLDER/handoffs/<date>-<topic>.md` |
+| `handoff-resume` | Picks the latest unrestored handoff (preferring this repository), checks it against `git status`, archives it and continues from its next steps. | moves it to `handoffs/_archive/` |
+| `handoff-list` | Lists active and archived handoffs. Read-only. | nothing |
+
+A folder named in the request wins over `handoffs/`. A handoff links to an `open-decision` file rather than copying its options. The handoff skills come from [rubypowers](https://github.com/lucianghinda/rubypowers), without its compaction hooks: run `handoff` yourself before a session ends.
 
 ## Where documents go
 

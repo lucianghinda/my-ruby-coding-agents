@@ -27,6 +27,13 @@ class TestPrWatchPluginFiles < Minitest::Test
     assert_includes codex, "./plugins/pr-watch"
   end
 
+  def test_each_marketplace_lists_every_plugin_once
+    %w[.claude-plugin/marketplace.json .agents/plugins/marketplace.json].each do |path|
+      names = read_json(REPO, path)["plugins"].map { |p| p["name"] }
+      assert_equal names.uniq, names, "#{path} lists a plugin twice"
+    end
+  end
+
   private
 
   def read_json(*parts)

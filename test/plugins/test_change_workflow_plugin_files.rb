@@ -7,7 +7,7 @@ require "json"
 class TestChangeWorkflowPluginFiles < Minitest::Test
   PLUGIN = File.expand_path("../../plugins/change-workflow", __dir__)
   REPO = File.expand_path("../..", __dir__)
-  SKILLS = %w[change-spec codebase-research open-decision].freeze
+  SKILLS = %w[change-spec codebase-research handoff handoff-list handoff-resume open-decision].freeze
 
   def test_both_manifests_name_the_plugin_with_one_version
     codex = read_json(PLUGIN, "plugin.json")
@@ -37,6 +37,14 @@ class TestChangeWorkflowPluginFiles < Minitest::Test
     codex = read_json(REPO, ".agents/plugins/marketplace.json")["plugins"]
     assert_includes claude.map { |p| p["source"] }, "./plugins/change-workflow"
     assert_includes codex.map { |p| p.dig("source", "path") }, "./plugins/change-workflow"
+  end
+
+  def test_handoffs_go_to_the_notes_folder_and_never_into_the_repository
+    %w[handoff handoff-list handoff-resume].each do |skill|
+      text = File.read(File.join(PLUGIN, "skills", skill, "SKILL.md"))
+      assert_includes text, "$NOTES/handoffs", skill
+      refute_match(%r{docs/handoffs|rubypowers:}, text, skill)
+    end
   end
 
   private
