@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-02
+
 - Add the `change-workflow` plugin with three skills for one code change:
   `codebase-research` (a cited document on how the code works today),
   `open-decision` (an issue with options and no decision yet, kept in one
