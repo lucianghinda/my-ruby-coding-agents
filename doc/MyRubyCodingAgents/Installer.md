@@ -27,8 +27,9 @@ Not documented.
 Not documented.
 
 ## Public Instance Methods
-### `initialize(dir:, agents:, instructions:, targets:, user: false)` <a id="method-i-initialize"></a> <a id="initialize-instance_method"></a>
-user: true installs into each tool's home folder instead of dir.
+### `initialize(dir:, agents:, instructions:, targets:, user: false, notes: nil)` <a id="method-i-initialize"></a> <a id="initialize-instance_method"></a>
+user: true installs into each tool's home folder instead of dir. notes is the
+notes folder (NOTES_FOLDER); nil or empty leaves agent memory out.
 - **@return** [Installer] a new instance of Installer
 
 ### `install(out:, force: false, dry_run: false)` <a id="method-i-install"></a> <a id="install-instance_method"></a>

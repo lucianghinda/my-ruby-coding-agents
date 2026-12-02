@@ -43,6 +43,7 @@ MyRubyCodingAgents::InstructionFile.block?,Method,MyRubyCodingAgents/Instruction
 MyRubyCodingAgents::InstructionFile.imports_agents?,Method,MyRubyCodingAgents/InstructionFile.md#method-c-imports_agents-3F
 MyRubyCodingAgents::InstructionFile.render,Method,MyRubyCodingAgents/InstructionFile.md#method-c-render
 MyRubyCodingAgents::CLI,Class,MyRubyCodingAgents/CLI.md
+MyRubyCodingAgents::CLI.MEMORY_NOTE,Constant,MyRubyCodingAgents/CLI.md#constant-MEMORY_NOTE
 MyRubyCodingAgents::CLI.initialize,Method,MyRubyCodingAgents/CLI.md#method-i-initialize
 MyRubyCodingAgents::CLI.run,Method,MyRubyCodingAgents/CLI.md#method-i-run
 MyRubyCodingAgents::CLI.run,Method,MyRubyCodingAgents/CLI.md#method-c-run
@@ -61,6 +62,19 @@ MyRubyCodingAgents::Agent.description,Attribute,MyRubyCodingAgents/Agent.md#attr
 MyRubyCodingAgents::Agent.name,Attribute,MyRubyCodingAgents/Agent.md#attribute-i-name
 MyRubyCodingAgents::Agent.tier,Attribute,MyRubyCodingAgents/Agent.md#attribute-i-tier
 MyRubyCodingAgents::Agent.tools,Attribute,MyRubyCodingAgents/Agent.md#attribute-i-tools
+MyRubyCodingAgents::Memory,Class,MyRubyCodingAgents/Memory.md
+MyRubyCodingAgents::Memory.SCRIPT_TEMPLATE,Constant,MyRubyCodingAgents/Memory.md#constant-SCRIPT_TEMPLATE
+MyRubyCodingAgents::Memory.SCRIPT_PATH,Constant,MyRubyCodingAgents/Memory.md#constant-SCRIPT_PATH
+MyRubyCodingAgents::Memory.HOOKS,Constant,MyRubyCodingAgents/Memory.md#constant-HOOKS
+MyRubyCodingAgents::Memory.claude_hooks,Method,MyRubyCodingAgents/Memory.md#method-i-claude_hooks
+MyRubyCodingAgents::Memory.directive,Method,MyRubyCodingAgents/Memory.md#method-i-directive
+MyRubyCodingAgents::Memory.index,Method,MyRubyCodingAgents/Memory.md#method-i-index
+MyRubyCodingAgents::Memory.index_import,Method,MyRubyCodingAgents/Memory.md#method-i-index_import
+MyRubyCodingAgents::Memory.initialize,Method,MyRubyCodingAgents/Memory.md#method-i-initialize
+MyRubyCodingAgents::Memory.path,Method,MyRubyCodingAgents/Memory.md#method-i-path
+MyRubyCodingAgents::Memory.problems,Method,MyRubyCodingAgents/Memory.md#method-c-problems
+MyRubyCodingAgents::Memory.notes,Attribute,MyRubyCodingAgents/Memory.md#attribute-i-notes
+MyRubyCodingAgents::Memory.script,Attribute,MyRubyCodingAgents/Memory.md#attribute-i-script
 MyRubyCodingAgents::Models,Class,MyRubyCodingAgents/Models.md
 MyRubyCodingAgents::Models.TIER_KEYS,Constant,MyRubyCodingAgents/Models.md#constant-TIER_KEYS
 MyRubyCodingAgents::Models.TOOL_KEYS,Constant,MyRubyCodingAgents/Models.md#constant-TOOL_KEYS
@@ -103,6 +117,7 @@ MyRubyCodingAgents::Locations::Location.guide,Attribute,MyRubyCodingAgents/Locat
 MyRubyCodingAgents::NotesCheck,Class,MyRubyCodingAgents/NotesCheck.md
 MyRubyCodingAgents::NotesCheck.SUBFOLDERS,Constant,MyRubyCodingAgents/NotesCheck.md#constant-SUBFOLDERS
 MyRubyCodingAgents::NotesCheck.SKILLS,Constant,MyRubyCodingAgents/NotesCheck.md#constant-SKILLS
+MyRubyCodingAgents::NotesCheck.STARTERS,Constant,MyRubyCodingAgents/NotesCheck.md#constant-STARTERS
 MyRubyCodingAgents::NotesCheck.claude_problems,Method,MyRubyCodingAgents/NotesCheck.md#method-i-claude_problems
 MyRubyCodingAgents::NotesCheck.codex_problems,Method,MyRubyCodingAgents/NotesCheck.md#method-i-codex_problems
 MyRubyCodingAgents::NotesCheck.init,Method,MyRubyCodingAgents/NotesCheck.md#method-i-init

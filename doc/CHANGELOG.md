@@ -1,5 +1,17 @@
 ## [Unreleased]
 
+- Add agent memory: one optional file per agent in
+  `NOTES_FOLDER/context/agents/<name>.md`, which can `@`-import other files.
+  With `NOTES_FOLDER` set, `install` adds a line at the top of every agent that
+  names its memory file. Claude agents also get frontmatter hooks that run
+  `memory_check.rb`, installed next to the agents folder: other tools are denied
+  until the memory and its imports are read in full, and an agent that answers
+  without reading them is sent back once. Codex agents get the line only.
+- The Claude guide file imports `NOTES_FOLDER/context/index.md` when it exists.
+- `notes --init` also creates `context/agents/` with a README and a starter
+  `context/index.md`; `notes` reports `@` imports that do not resolve or sit
+  more than four levels deep.
+
 ## [0.4.0] - 2026-12-02
 
 - Add the `change-workflow` plugin with three skills for one code change:

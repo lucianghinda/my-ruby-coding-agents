@@ -8,6 +8,10 @@
 Handles the command line interface for installing, checking, and listing
 agents.
 
+## Constants
+### `MEMORY_NOTE` <a id="constant-MEMORY_NOTE"></a> <a id="MEMORY_NOTE-constant"></a>
+Not documented.
+
 ## Public Class Methods
 ### `run(argv, out: $stdout, err: $stderr, plugin_runner: PluginInstaller::DEFAULT_RUNNER)` <a id="method-c-run"></a> <a id="run-class_method"></a>
 plugin_runner runs the plugin commands for install --advisor.
