@@ -292,6 +292,8 @@ $NOTES_FOLDER/
   context/         your role, the team's mission and rhythm, the rules every
                    agent follows, and checklists (design-checklist.md,
                    rails-risk-checklists.md) read before the repo's docs/
+    index.md       shared context, imported by CLAUDE.md (see Agent memory)
+    agents/        one memory file per agent (see Agent memory)
   team/            decisions
   templates/       optional starter files, e.g. templates/weeks/ for a new week
 ```
@@ -306,6 +308,79 @@ my-ruby-coding-agents notes --init
 `notes` exits 1 and says what to fix when the folder is missing or inside a git repository, when Codex's sandbox would block writes to it (`writable_roots`), when Claude Code would ask before every write (`permissions.additionalDirectories`), or when a `skillOverrides` setting hides one of the skills. Whatever is specific to you (name, mission, weekly rhythm, house rules) lives in `context/`, not in this gem; the delegation guide tells every agent to read it first.
 
 Each week `chief_of_staff` helps you pick one **main focus**: the item worth most to the company, its products and your colleagues, broken into one small step per day. It sits at the top of `weeks/<week>/plan.md`, and every agent keeps it in view: they tie their work to it, say when a request pulls away from it, and suggest the next small step when a task ends.
+
+## Agent memory
+
+Each agent can have its own memory in the notes folder. It extends the agent's
+built-in instructions with what is specific to you, such as "always run the
+system tests" for `rails_implementer`.
+
+```text
+$NOTES_FOLDER/context/
+  index.md                    shared context for every session
+  agents/
+    rails_implementer.md      memory of one agent, optional
+    security_reviewer.md
+```
+
+A memory file is Markdown. It can import other files with `@path` on a line,
+relative to the file (`@../design-checklist.md`), absolute, or starting with
+`~`. Imports nest at most four levels, and `@` inside code spans or code blocks
+is ignored, as in Claude Code. `notes --init` creates `context/agents/` with a
+README and a starter `context/index.md`.
+
+When `NOTES_FOLDER` is set, `install` adds one line at the top of every agent:
+
+```text
+Before anything else, read your memory with the Read tool, fully, plus every file it @-imports: @/abs/notes/context/agents/<name>.md
+```
+
+The path is absolute, taken from `NOTES_FOLDER` at install time, so run
+`install` again after you move the folder. Without `NOTES_FOLDER` the line is
+left out and `install` prints a note. When `context/index.md` exists, the
+managed block in the Claude guide file (`CLAUDE.md`, or `~/.claude/CLAUDE.md`
+with `--user`) imports it with `@<abs>/context/index.md`, so every Claude Code
+session loads the shared context. `AGENTS.md` does not get it, since Codex
+reads `@` lines as plain text.
+
+The user guide file (`~/.claude/CLAUDE.md`) loads it directly. A project
+`CLAUDE.md` importing a notes folder outside the project is a different case:
+Claude Code treats that as an external import. In our test a non-interactive
+run (`claude -p`) in a project that never approved external imports skipped
+the file, while the same import of a file inside the project loaded. Use
+`install --user` for the shared context, or approve external imports for the
+project in an interactive session.
+
+Claude Code does not expand `@` imports in a sub-agent file, so the agent must
+open its memory itself. Hooks in each Claude agent's frontmatter check that it
+does. They run `memory_check.rb`, which `install` writes next to the agents
+folder (`.claude/hooks/my-ruby-coding-agents/` or
+`~/.claude/hooks/my-ruby-coding-agents/`), so no plugin is needed:
+
+- `PreToolUse` denies every other tool call with "Read your memory first:
+  <files>" until the memory file and every file it imports were read in full.
+  Reads of those files are always allowed, so a long file can be read in parts.
+- `PostToolUse` on `Read` records the lines each Read returned. It runs only
+  after a Read succeeded, so a refused or failed Read never counts. The record
+  is a JSON file per agent in the system temp folder, never in the notes folder.
+- `Stop` (run as `SubagentStop`) checks the agent's transcript. When the agent
+  answered without reading its memory in full, it sends the agent back once with
+  "You answered without reading <files>; read them fully and check your answer".
+
+An agent without a memory file is not affected, and any error in the hook
+allows the call. Each hook call starts Ruby, about 50 ms on an M-series Mac.
+The script needs only the standard library and runs on Ruby 2.6 and later.
+
+Claude Code runs frontmatter hooks of project agents (`.claude/agents/`) only
+in a folder you trusted. In a folder you never opened in Claude Code, the
+memory line still works but the hooks are skipped.
+
+Codex has the memory line only. Codex hooks can tell which agent is running,
+but Codex reads files with shell commands, not a read tool, so a hook cannot
+tell whether a file was read in full.
+
+`my-ruby-coding-agents notes` reports every `@` import in `context/agents/*.md`
+and `context/index.md` that does not resolve or sits more than four levels deep.
 
 ## Change workflow skills
 

@@ -5,9 +5,9 @@
 | **Inherits** | Data |
 | **Defined in** | lib/my_ruby_coding_agents/planner.rb |
 
-state is one of :missing, :up_to_date, :outdated, :edited (agent files),
-:missing_block, :up_to_date, :outdated (instruction files), or :imported
-(CLAUDE.md that imports AGENTS.md). note is extra text for output.
+state is one of :missing, :up_to_date, :outdated, :edited (agent and script
+files), :missing_block, :up_to_date, :outdated (instruction files), or
+:imported (CLAUDE.md that imports AGENTS.md). note is extra text for output.
 
 ## Attributes
 ### `content` [R] <a id="attribute-i-content"></a> <a id="content-instance_method"></a>

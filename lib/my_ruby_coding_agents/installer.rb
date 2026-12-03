@@ -15,12 +15,13 @@ module MyRubyCodingAgents
                       outdated: "outdated", edited: "edited", imported: "skipped" }.freeze
     CLEAN_STATES = %i[up_to_date imported].freeze
 
-    # user: true installs into each tool's home folder instead of dir.
-    def initialize(dir:, agents:, instructions:, targets:, user: false)
+    # user: true installs into each tool's home folder instead of dir. notes
+    # is the notes folder (NOTES_FOLDER); nil or empty leaves agent memory out.
+    def initialize(dir:, agents:, instructions:, targets:, user: false, notes: nil) # rubocop:disable Metrics/ParameterLists
       @root = user ? Dir.home : File.expand_path(dir)
       @shown_root = user ? "~/" : ""
       locations = user ? Locations.user : Locations.project(@root)
-      @planner = Planner.new(locations:, agents:, instructions:, targets:)
+      @planner = Planner.new(locations:, agents:, instructions:, targets:, notes:)
     end
 
     # Writes missing and outdated files. Edited agent files are kept unless

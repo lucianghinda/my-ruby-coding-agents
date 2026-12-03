@@ -8,8 +8,8 @@ Convert canonical agent definitions to tool-specific file formats. Each file
 carries a Generated marker.
 
 ## Public Class Methods
-### `claude(agent)` <a id="method-c-claude"></a> <a id="claude-class_method"></a>
+### `claude(agent, memory: nil)` <a id="method-c-claude"></a> <a id="claude-class_method"></a>
 Not documented.
 
-### `codex(agent)` <a id="method-c-codex"></a> <a id="codex-class_method"></a>
-Not documented.
+### `codex(agent, memory: nil)` <a id="method-c-codex"></a> <a id="codex-class_method"></a>
+memory is a Memory, or nil when NOTES_FOLDER is not set.

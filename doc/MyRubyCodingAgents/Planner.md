@@ -17,6 +17,7 @@ Not documented.
 Entries in install order. A linked CLAUDE.md and AGENTS.md refer to the same
 file, so only the first entry for a real path is kept.
 
-### `initialize(locations:, agents:, instructions:, targets:)` <a id="method-i-initialize"></a> <a id="initialize-instance_method"></a>
-locations maps each target to its Locations::Location.
+### `initialize(locations:, agents:, instructions:, targets:, notes: nil)` <a id="method-i-initialize"></a> <a id="initialize-instance_method"></a>
+locations maps each target to its Locations::Location. notes is the notes
+folder; without it agents get no memory line and no hooks.
 - **@return** [Planner] a new instance of Planner

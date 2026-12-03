@@ -5,6 +5,9 @@ require "optparse"
 module MyRubyCodingAgents
   # Handles the command line interface for installing, checking, and listing agents.
   class CLI
+    MEMORY_NOTE = "note: NOTES_FOLDER is not set, so agents get no memory line and no memory hooks. " \
+                  "Set it and run install again."
+
     # plugin_runner runs the plugin commands for install --advisor.
     def self.run(argv, out: $stdout, err: $stderr, plugin_runner: PluginInstaller::DEFAULT_RUNNER)
       new(argv, out:, err:, plugin_runner:).run
@@ -49,6 +52,7 @@ module MyRubyCodingAgents
       options = parse_options("install")
       return 0 if options[:help]
 
+      @err.puts(MEMORY_NOTE) if notes_folder.empty?
       installer(options).install(force: options[:force], dry_run: options[:dry_run], out: @out)
       return 0 if options[:plugins].empty?
 
@@ -88,7 +92,11 @@ module MyRubyCodingAgents
       models = Templates.models
       agents = Templates.agents(models)
       Installer.new(dir: @argv.first || ".", agents:, instructions: Templates.instructions(models, agents),
-                    targets: options[:targets], user: options[:user])
+                    targets: options[:targets], user: options[:user], notes: notes_folder)
+    end
+
+    def notes_folder
+      ENV.fetch("NOTES_FOLDER", "")
     end
 
     # A user install runs the plugin commands from the home folder, with

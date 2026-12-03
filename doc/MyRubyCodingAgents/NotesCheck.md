@@ -14,6 +14,9 @@ problems it found as plain sentences with the fix.
 ### `SKILLS` <a id="constant-SKILLS"></a> <a id="SKILLS-constant"></a>
 Not documented.
 
+### `STARTERS` <a id="constant-STARTERS"></a> <a id="STARTERS-constant"></a>
+Starter files init writes when they are missing.
+
 ### `SUBFOLDERS` <a id="constant-SUBFOLDERS"></a> <a id="SUBFOLDERS-constant"></a>
 Not documented.
 
@@ -25,8 +28,8 @@ Not documented.
 Not documented.
 
 ### `init()` <a id="method-i-init"></a> <a id="init-instance_method"></a>
-Creates the notes folder and its standard subfolders. Returns the ones
-created.
+Creates the notes folder, its standard subfolders and the starter files.
+Returns the paths created.
 
 ### `initialize(targets:, env: ENV, home: Dir.home)` <a id="method-i-initialize"></a> <a id="initialize-instance_method"></a>
 env and home are injectable for tests.
