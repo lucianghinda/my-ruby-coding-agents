@@ -96,6 +96,28 @@ class DigestTest < Minitest::Test
     assert_empty digest.errors
   end
 
+  def test_an_unflagged_claude_result_is_never_a_failure
+    raw = { 'message' => { 'content' => [{ 'type' => 'tool_result', 'tool_use_id' => 't1' }] } }
+    digest = digest_of(
+      turn(:assistant, call('Bash', '{}', 't1')),
+      turn(:user, result('Exit code 1: grep found nothing, blocked by the pre-commit hook', 't1'), raw: raw)
+    )
+
+    assert_empty digest.failures
+  end
+
+  def test_a_codex_output_held_as_text_items_is_read_as_text
+    raw = { 'payload' => { 'type' => 'function_call_output', 'call_id' => 'c1',
+                           'output' => [{ 'type' => 'input_text', 'text' => 'Wall time: 1.2 seconds' },
+                                        { 'type' => 'input_text', 'text' => '{"metadata":{"exit_code":2}}' }] } }
+    digest = digest_of(
+      turn(:assistant, call('exec', 'bin/rails test', 'c1')),
+      turn(:tool, result(JSON.generate(raw.dig('payload', 'output')), 'c1'), raw: raw), agent: :codex
+    )
+
+    assert_equal ["Wall time: 1.2 seconds\n{\"metadata\":{\"exit_code\":2}}"], digest.errors.map(&:text)
+  end
+
   def test_a_result_for_an_unknown_call_names_an_unknown_tool
     digest = digest_of(turn(:user, result('Exit code 1', 'missing')))
 

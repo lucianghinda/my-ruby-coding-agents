@@ -126,27 +126,40 @@ module SessionDigest
     end
 
     def add_result(message, part)
-      kind = failure_kind(message, part)
+      text = result_text(message, part)
+      kind = failure_kind(error_flag(message.raw, part.call_id), text)
       return unless kind
 
-      @failures << Failure.new(kind, @calls.fetch(part.call_id, 'unknown'), part.text.to_s)
+      @failures << Failure.new(kind, @calls.fetch(part.call_id, 'unknown'), text)
     end
 
-    # Claude Code flags a failed tool call with is_error, which survives only in
-    # the raw record. Codex has no flag, so its output text has to say it.
-    def failure_kind(message, part)
-      text = part.text.to_s
+    # Claude Code flags a failed tool call with is_error, so an unflagged result
+    # is never a failure, whatever its text says. Codex has no flag, so its
+    # output text has to say it.
+    def failure_kind(flag, text)
+      return nil if flag == false
       return :denied if text.match?(DENIED)
       return :hook if text.match?(HOOK_BLOCK)
 
-      :error if flagged_error?(message.raw, part.call_id) || text.match?(FAILED_EXIT)
+      :error if flag || text.match?(FAILED_EXIT)
     end
 
-    def flagged_error?(raw, call_id)
+    # true or false where the record carries Claude's is_error, nil where the
+    # format has no such flag.
+    def error_flag(raw, call_id)
       content = raw.is_a?(Hash) ? raw.dig('message', 'content') : nil
-      return false unless content.is_a?(Array)
+      return nil unless content.is_a?(Array)
 
       content.any? { |item| item.is_a?(Hash) && item['tool_use_id'] == call_id && item['is_error'] == true }
+    end
+
+    # Codex stores some outputs as an array of text items; the reader hands
+    # that array over as JSON, so it is flattened back to its text here.
+    def result_text(message, part)
+      output = message.raw.is_a?(Hash) ? message.raw.dig('payload', 'output') : nil
+      return part.text.to_s unless output.is_a?(Array)
+
+      output.filter_map { |item| item['text'] if item.is_a?(Hash) }.join("\n")
     end
 
     def add_user_text(message)

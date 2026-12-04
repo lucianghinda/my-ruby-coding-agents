@@ -12,7 +12,6 @@ module SessionDigest
   # the agent_sessions gem and prints a digest of each one.
   class CLI
     DEFAULT_AGENTS = %i[claude codex].freeze
-    MINIMUM_RUBY = [3, 2].freeze
     INSTALL_HINT = 'session_digest.rb needs the agent_sessions gem. Install it with: gem install agent_sessions'
 
     USAGE = <<~TEXT
@@ -37,17 +36,15 @@ module SessionDigest
     Options = Struct.new(:window_args, :agents, :all_agents, :project, :session, :list, :json,
                          :prompt_chars, :max_prompts, keyword_init: true)
 
-    def initialize(argv, out:, err:, env: ENV, now: Time.now, ruby_version: RUBY_VERSION)
+    def initialize(argv, out:, err:, env: ENV, now: Time.now)
       @argv = argv.dup
       @out = out
       @err = err
       @env = env
       @now = now
-      @ruby_version = ruby_version
     end
 
     def run
-      return fail_with("session_digest.rb needs Ruby 3.2 or newer; this is #{@ruby_version}.") unless ruby_supported?
       return fail_with(INSTALL_HINT) unless load_gem
 
       @options = parse
@@ -59,10 +56,6 @@ module SessionDigest
     end
 
     private
-
-    def ruby_supported?
-      (@ruby_version.split('.').map(&:to_i) <=> MINIMUM_RUBY) >= 0
-    end
 
     def load_gem
       require 'agent_sessions'
@@ -141,6 +134,7 @@ module SessionDigest
       return print_listing(label, sessions, skipped) if @options.list
 
       digests = sessions.filter_map { |session| digest_for(session, skipped) }
+                        .sort_by { |digest| digest.start_time || digest.end_time }
       if @options.json
         @out.puts JSON.pretty_generate(window: label, skipped: skipped, sessions: digests.map(&:to_h))
       else

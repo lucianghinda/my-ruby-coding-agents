@@ -8,6 +8,7 @@ require 'fileutils'
 require 'json'
 require 'stringio'
 require 'tmpdir'
+require 'session_digest/requirements'
 require 'session_digest/cli'
 
 # Builds small synthetic stores and messages. Nothing here reads a real

@@ -14,7 +14,7 @@ module SessionDigest
     end
 
     def header(label, digests, skipped)
-      counts = digests.group_by(&:agent).map { |agent, list| "#{agent} #{list.size}" }
+      counts = digests.group_by(&:agent).sort.map { |agent, list| "#{agent} #{list.size}" }
       @out.puts "# Session digest #{label}"
       @out.puts "sessions: #{counts.empty? ? 'none' : counts.join(', ')}; skipped: #{skipped.size}"
       skipped.each { |line| @out.puts "skipped #{line}" }

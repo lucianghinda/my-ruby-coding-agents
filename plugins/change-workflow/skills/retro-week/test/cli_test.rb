@@ -28,7 +28,7 @@ class CLITest < Minitest::Test
 
     assert_equal 0, status
     assert_includes out, '# Session digest 2026-W49'
-    assert_includes out, 'sessions: codex 1, claude 1; skipped: 0'
+    assert_includes out, 'sessions: claude 1, codex 1; skipped: 0'
     refute_includes out, 'Draft the release notes'
   end
 
@@ -125,7 +125,7 @@ class CLITest < Minitest::Test
   def test_all_agents_reads_every_installed_agent
     _, out, = run_digest(@home, '--all-agents')
 
-    assert_includes out, 'sessions: codex 1, claude 1;'
+    assert_includes out, 'sessions: claude 1, codex 1;'
   end
 
   def test_a_session_the_gem_cannot_read_is_skipped_with_one_line
@@ -165,11 +165,17 @@ class CLITest < Minitest::Test
   end
 
   def test_an_old_ruby_is_refused
-    err = StringIO.new
-    status = SessionDigest::CLI.new([], out: StringIO.new, err: err, ruby_version: '3.1.4').run
+    assert_equal 'session_digest.rb needs Ruby 3.2 or newer; this is 3.1.4.',
+                 SessionDigest::Requirements.ruby_problem('3.1.4')
+    assert_nil SessionDigest::Requirements.ruby_problem('3.2.0')
+  end
 
-    assert_equal 1, status
-    assert_includes err.string, 'needs Ruby 3.2 or newer'
+  def test_a_session_changed_after_the_window_counts_when_its_first_message_is_inside
+    write_claude(@home, 'long-running', [claude_record('user', 'Start the long migration', at: '2026-12-02T12:00:00Z')],
+                 mtime: Time.local(2026, 12, 3, 18))
+    _, out, = run_digest(@home, '--from', '2026-12-02', '--to', '2026-12-02', '--agents', 'claude')
+
+    assert_includes out, 'Start the long migration'
   end
 
   private
