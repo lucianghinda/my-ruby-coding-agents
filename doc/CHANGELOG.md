@@ -1,5 +1,12 @@
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-04
+
+- `chief_of_staff` and `code_archaeologist` can list and message the other
+  Claude Code sessions working with them, so a session started as one of them
+  can hand work to another session. The other agents still cannot message
+  sessions.
+
 ## [0.5.0] - 2026-12-04
 
 - Add agent memory: one optional file per agent in

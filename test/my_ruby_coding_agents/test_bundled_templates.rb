@@ -18,6 +18,34 @@ class TestBundledTemplates < Minitest::Test
     end
   end
 
+  SESSION_ROLES = %w[chief_of_staff code_archaeologist].freeze
+  MESSAGING_TOOLS = %w[SendMessage ListAgents].freeze
+
+  def test_session_role_agents_can_message_other_claude_sessions
+    SESSION_ROLES.each do |name|
+      tools_line = MyRubyCodingAgents::Renderers.claude(bundled(name))[/^tools: .*$/]
+      MESSAGING_TOOLS.each { |tool| assert_includes tools_line.split(/[:,]\s*/), tool, name }
+    end
+  end
+
+  def test_codex_agents_get_no_claude_messaging_tools
+    SESSION_ROLES.each do |name|
+      codex = MyRubyCodingAgents::Renderers.codex(bundled(name))
+      MESSAGING_TOOLS.each { |tool| refute_includes codex, tool, name }
+    end
+  end
+
+  def test_only_session_role_agents_can_message_other_sessions
+    others = @paths.map { |path| MyRubyCodingAgents::Agent.load(path, models: @models) }
+                   .reject { |agent| SESSION_ROLES.include?(agent.name) }
+    others.each { |agent| assert_empty Array(agent.tools) & MESSAGING_TOOLS, agent.name }
+  end
+
+  def test_read_only_reviewer_keeps_its_read_only_tools
+    rendered = MyRubyCodingAgents::Renderers.claude(bundled("rails_explorer"))
+    assert_equal "tools: Read, Grep, Glob", rendered[/^tools: .*$/]
+  end
+
   def test_every_bundled_tier_is_used
     used = @paths.map { |path| MyRubyCodingAgents::Agent.load(path, models: @models).tier.name }.uniq
     assert_equal @models.names.sort, used.sort
@@ -26,5 +54,11 @@ class TestBundledTemplates < Minitest::Test
   def test_instructions_template_has_routing_placeholder
     instructions = File.read(MyRubyCodingAgents::Templates::INSTRUCTIONS_PATH)
     assert_includes instructions, MyRubyCodingAgents::Templates::ROUTING_PLACEHOLDER
+  end
+
+  private
+
+  def bundled(name)
+    MyRubyCodingAgents::Agent.load(File.join(MyRubyCodingAgents::Templates::AGENTS_DIR, "#{name}.md"), models: @models)
   end
 end
