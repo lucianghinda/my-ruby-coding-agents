@@ -23,4 +23,8 @@ Gem::Specification.new do |spec|
   spec.bindir = "exe"
   spec.executables = ["my-ruby-coding-agents"]
   spec.require_paths = ["lib"]
+
+  # Read by the change-workflow retro-week digest script to find and read
+  # Claude Code and Codex sessions.
+  spec.add_dependency "agent_sessions", "~> 0.4"
 end

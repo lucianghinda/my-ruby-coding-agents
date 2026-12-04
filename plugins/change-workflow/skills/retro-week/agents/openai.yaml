@@ -1,0 +1,5 @@
+interface:
+  display_name: "Retro week"
+  short_description: "Find repeated friction across a week of sessions and draft environment changes."
+policy:
+  allow_implicit_invocation: false
