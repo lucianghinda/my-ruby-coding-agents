@@ -1,0 +1,5 @@
+interface:
+  display_name: "Retro session"
+  short_description: "Suggest changes to the agent's environment from one session, as a draft."
+policy:
+  allow_implicit_invocation: false

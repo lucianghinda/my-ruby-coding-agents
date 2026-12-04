@@ -12,7 +12,7 @@
     {
       "name": "change-workflow",
       "source": "./plugins/change-workflow",
-      "description": "Skills for a code change: codebase-research, open-decision and change-spec. Documents go to NOTES_FOLDER."
+      "description": "Skills for a code change: codebase-research, open-decision, change-spec, handoff and retros on one session or a week. Documents go to NOTES_FOLDER."
     },
     {
       "name": "pr-watch",

@@ -1,5 +1,24 @@
 ## [Unreleased]
 
+- `change-workflow` 0.3.0 adds two retro skills, adapted from Matt Pocock's
+  `retro` skill (MIT). `retro-session` looks at one session (the current one,
+  or one you name by id, path or "yesterday's session in repo X") and drafts
+  changes to the agent's environment, each with the file, the change and the
+  evidence, most severe first. `retro-week` reads every Claude Code and Codex
+  session of a week (this week, last week, an ISO week or a date range) and
+  drafts the repeated friction across sessions, learnings, skill updates,
+  memory and steering updates, new checks or hooks, and what worked, ranked by
+  frequency times cost. Both write to `NOTES_FOLDER/retros/`, apply nothing
+  without your OK, and start only when you ask for them.
+- `retro-week/scripts/session_digest.rb` prints a short digest per session
+  (prompts, tool calls, failed and denied calls, hook blocks, corrections,
+  skills, tokens). It needs Ruby 3.2 or newer and the `agent_sessions` gem.
+- The gem now depends on `agent_sessions` (~> 0.4), so installing it brings
+  the digest's dependency. With the plugin alone, run
+  `gem install agent_sessions`.
+- `notes --init` also creates `retros/`, and `notes` reports a
+  `skillOverrides` setting that hides either retro skill.
+
 ## [0.5.1] - 2026-12-04
 
 - `chief_of_staff` and `code_archaeologist` can list and message the other

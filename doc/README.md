@@ -292,6 +292,7 @@ $NOTES_FOLDER/
   research/        codebase-research documents
   open-decisions/  open-decision files, one per issue
   handoffs/        handoff files for unfinished sessions, _archive/ once resumed
+  retros/          retro-session and retro-week drafts
   specs/           change-spec documents
   codebase/        map, conventions and guardrails notes (code_archaeologist)
   weeks/           plan, log, updates and showcase per week
@@ -390,7 +391,7 @@ and `context/index.md` that does not resolve or sits more than four levels deep.
 
 ## Change workflow skills
 
-Skills for one code change: `codebase-research` (how the code works today, with a `path:line` for every claim), `open-decision` (an issue you looked into but cannot decide yet: options, unknowns and the steps to decide, in one file updated until you decide) and `change-spec` (the spec for a decided change, the brief for `rails_implementer`), plus `handoff`, `handoff-resume` and `handoff-list` to save an unfinished session and continue it later, in Claude Code, Codex or by hand. Install them with:
+Skills for one code change: `codebase-research` (how the code works today, with a `path:line` for every claim), `open-decision` (an issue you looked into but cannot decide yet: options, unknowns and the steps to decide, in one file updated until you decide) and `change-spec` (the spec for a decided change, the brief for `rails_implementer`), plus `handoff`, `handoff-resume` and `handoff-list` to save an unfinished session and continue it later, in Claude Code, Codex or by hand. Two retros look back at finished work and draft changes to the agent's environment (skills, memory and steering files, checks and hooks): `retro-session` for one session and `retro-week` for every Claude Code and Codex session of a week, with repeated friction across sessions first. You start them yourself; they apply nothing without your OK. They read sessions through the [`agent_sessions`](https://github.com/lucianghinda/agent_sessions) gem, which this gem now depends on. Install them with:
 
 ```sh
 my-ruby-coding-agents install ./my-app --skills

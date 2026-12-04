@@ -10,8 +10,9 @@ module MyRubyCodingAgents
   # NOTES_FOLDER, a folder outside every repository. Each check returns the
   # problems it found as plain sentences with the fix.
   class NotesCheck
-    SUBFOLDERS = %w[research specs open-decisions handoffs codebase weeks context context/agents team].freeze
-    SKILLS = %w[codebase-research open-decision change-spec handoff handoff-resume handoff-list].freeze
+    SUBFOLDERS = %w[research specs open-decisions handoffs retros codebase weeks context context/agents team].freeze
+    SKILLS = %w[codebase-research open-decision change-spec handoff handoff-resume handoff-list
+                retro-session retro-week].freeze
     # Starter files init writes when they are missing.
     STARTERS = {
       "context/index.md" => <<~MD,

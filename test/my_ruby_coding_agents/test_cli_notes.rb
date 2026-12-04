@@ -25,6 +25,7 @@ class TestCLINotes < Minitest::Test
     code, out, = run_cli("notes", "--codex", "--init")
     assert_equal 1, code
     assert_includes out, "create #{@home}/notes/open-decisions"
+    assert_includes out, "create #{@home}/notes/retros"
     assert_includes out, "- Codex's sandbox blocks writes"
   end
 
