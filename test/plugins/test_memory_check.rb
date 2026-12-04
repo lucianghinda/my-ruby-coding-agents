@@ -181,9 +181,15 @@ class TestMemoryCheck < Minitest::Test # rubocop:disable Metrics/ClassLength
 
   def run_script(event, memory, stdin, ruby: RbConfig.ruby)
     env = { "TMPDIR" => @state }
-    env.merge!(%w[RUBYOPT RUBYLIB GEM_HOME GEM_PATH BUNDLE_GEMFILE].to_h { |key| [key, nil] }) if ruby != RbConfig.ruby
+    env.merge!(ruby_env_cleared) if ruby != RbConfig.ruby
     out, err, status = Open3.capture3(env, ruby, SCRIPT, event, *memory, stdin_data: stdin)
     assert status.success?, err
     out
+  end
+
+  # Another Ruby must not load this Ruby's bundle. Newer RubyGems requires
+  # BUNDLER_SETUP at boot, so every Bundler and gem variable is cleared.
+  def ruby_env_cleared
+    ENV.keys.grep(/\A(BUNDLE_|BUNDLER_|GEM_|RUBYOPT\z|RUBYLIB\z)/).to_h { |key| [key, nil] }
   end
 end
