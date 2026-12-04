@@ -181,6 +181,12 @@ them stale instead of adding duplicates. Its tool list includes `Write` and
 `Edit`, so the folder limit is an instruction, not a fence. Add a permission
 rule in your tool's settings if you want to enforce it.
 
+`chief_of_staff` and `code_archaeologist` can also run as the main session
+(`claude --agent chief_of_staff`). In Claude Code they can then list the other
+sessions working with them and message them, for example to hand work to the
+session that writes the code. The other agents cannot, so a read-only reviewer
+cannot ask a session with write access to make changes for it.
+
 `pr_readiness_checker` uses the `gh` CLI to read open pull requests on a public
 repository and reports which are ready to merge, which need changes from the
 contributor, and which need a decision from you. It never merges, labels, or
