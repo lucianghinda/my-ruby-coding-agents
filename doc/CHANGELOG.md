@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-04
+
 - Add agent memory: one optional file per agent in
   `NOTES_FOLDER/context/agents/<name>.md`, which can `@`-import other files.
   With `NOTES_FOLDER` set, `install` adds a line at the top of every agent that
@@ -11,6 +13,8 @@
 - `notes --init` also creates `context/agents/` with a README and a starter
   `context/index.md`; `notes` reports `@` imports that do not resolve or sit
   more than four levels deep.
+- Upgrading: set `NOTES_FOLDER`, run `notes --init`, then run `install` again
+  so agents get the memory line and hooks.
 
 ## [0.4.0] - 2026-12-02
 
