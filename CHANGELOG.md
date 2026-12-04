@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-04
+
 - `change-workflow` 0.3.0 adds two retro skills, adapted from Matt Pocock's
   `retro` skill (MIT). `retro-session` looks at one session (the current one,
   or one you name by id, path or "yesterday's session in repo X") and drafts
@@ -18,6 +20,10 @@
   `gem install agent_sessions`.
 - `notes --init` also creates `retros/`, and `notes` reports a
   `skillOverrides` setting that hides either retro skill.
+- Upgrading: update the plugin to get the retro skills
+  (`claude plugin marketplace update my-ruby-coding-agents`, then
+  `claude plugin update change-workflow@my-ruby-coding-agents`). The retro
+  skills need Ruby 3.2 or newer.
 
 ## [0.5.1] - 2026-12-04
 

@@ -2,5 +2,5 @@
 
 module MyRubyCodingAgents
   # Gem version. Bump before each release and add a CHANGELOG entry.
-  VERSION = "0.5.1"
+  VERSION = "0.6.0"
 end
