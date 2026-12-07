@@ -1,6 +1,8 @@
 ## [Unreleased]
 
-- `retro-week/scripts/session_digest.rb` uses `agent_sessions` 0.5 and drops
+## [0.7.0] - 2026-12-07
+
+- `change-workflow` 0.3.1: `retro-week/scripts/session_digest.rb` uses `agent_sessions` 0.5 and drops
   its own workarounds for 0.4: tool failures come from the gem's error flag,
   Codex interrupts from its recorded stops (only user stops count), and
   `--session` finds a session through the gem. An id prefix that matches
