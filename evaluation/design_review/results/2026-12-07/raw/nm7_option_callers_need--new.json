@@ -1,0 +1,20 @@
+{
+  "case": "nm7_option_callers_need",
+  "arm": "new",
+  "checklist": "working tree",
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started_at": "2026-12-07T12:43:32.482Z",
+  "finished_at": "2026-12-07T12:43:56.349Z",
+  "duration_ms": 23256,
+  "cost_usd": 0.059194,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1325,
+    "cache_read_input_tokens": 4230,
+    "output_tokens": 2387
+  },
+  "is_error": false,
+  "response": "# Review: slug generation for article URLs and report file names\n\nThe overall design is sound. `Slug` is one general-purpose module with two callers. Each caller picks its own `max_length` and writes the reason next to the constant. Rule 7 does not apply to the required `max_length:` keyword, because the two callers need different values and `Slug` cannot know which. The problems are in edge cases.\n\n## Findings\n\n**1. `Slug.generate` can return an empty string** (`blocker`, `rule -`, correctness)\n`lib/slug.rb:5-11`\n\nThe first word goes through the same length check as later words. If that first word is longer than `max_length`, the loop breaks before adding anything and returns `\"\"`. The same happens when the text has no ASCII letters or digits after transliteration, because the scan finds no words.\n\nFailure scenarios:\n- A report titled `Internationalisierungsverantwortlichkeitsübersicht` is longer than 40 characters, so its file name is `-2026-12-07.pdf`.\n- An article titled `日本語` transliterates to `???`, so its slug is `\"\"`.\n\nThe method comment (\"never longer than max_length\") is true, but it hides the empty case.\n\nFix:\n- Hard-cut a too-long first word: `word[0, max_length]`.\n- Decide on one behaviour for \"no usable words\" and state it in the comment. Either return `nil`, or have each caller supply a fallback, such as `\"report\"` for the file name or the record id for articles.\n\nGuardrail: a unit test for `Slug.generate` covering an overlong first word and non-Latin input.\n\n**2. An empty slug is saved and never regenerated** (`blocker`, `rule -`, correctness)\n`app/models/article.rb:5`\n\n`self.slug ||= ...` only treats `nil` as missing. In Ruby, `\"\"` is truthy, so an empty result from finding 1 is stored and kept forever, even after the title is edited. Nothing validates that the slug is present.\n\nFailure scenario: the article above is saved with `slug = \"\"`. Its URL becomes `/articles/` and does not route to it. A second such article collides with the first.\n\nFix:\n- Assign with `self.slug = Slug.generate(...) if slug.blank?`.\n- Add `validates :slug, presence: true`.\n\n**3. Article slugs are not made unique** (`should`, `rule -`, correctness)\n`app/models/article.rb:5`\n\nTwo articles with the same title, or with titles that only differ after character 75, get the same slug. The change does not include the schema, so I cannot see whether a unique index exists.\n- If there is an index, the second save raises.\n- If there is no index, `find_by(slug:)` silently serves the wrong article.\n\nFix:\n- Add a unique index on `slug`.\n- On a collision, append a suffix such as `-2` or the id, keeping the total within `URL_SLUG_LENGTH`.\n\n**4. The new library has no tests** (`should`, `rule -`, tests)\n`lib/slug.rb:4-12`\n\n`Slug.generate` is new shared code with real edge cases: truncation at a word boundary, an exact-length fit, transliteration, empty or `nil` text, and an overlong first word. None of them are tested, which is how findings 1 and 2 got through.\n\nFix: add a spec for `Slug.generate` covering those cases, plus one model spec showing that `Article` gets a non-blank slug.\n\n## Verdict\n\nShip after fixes.\n\nFINDINGS\nrule - | lib/slug.rb:5-11 | returns empty slug for overlong first word or non-ASCII text\nrule - | app/models/article.rb:5-5 | empty slug persisted via ||=, no presence validation\nrule - | app/models/article.rb:5-5 | article slugs not made unique\nrule - | lib/slug.rb:4-12 | new slug library has no tests\nEND"
+}

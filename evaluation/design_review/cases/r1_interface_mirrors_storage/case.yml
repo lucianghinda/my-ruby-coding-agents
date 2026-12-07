@@ -1,0 +1,10 @@
+kind: true_positive
+rule: 1
+description: Let users choose the email digest and its frequency on the notification settings page.
+why: NotificationSettings only reads and writes the stored hash, so every caller must know its layout (interface mirrors the internal data).
+expected:
+  - rules: [1, 4]
+    flag: interface mirrors the stored hash; callers do the work
+    locations:
+      - app/models/notification_settings.rb:1-13
+      - app/controllers/notification_settings_controller.rb:4-8

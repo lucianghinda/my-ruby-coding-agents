@@ -161,7 +161,10 @@ rules that live only in prose, and traps for the next change. For each finding
 it names the cheapest guardrail that would have caught it (a name, a doc line,
 a test, a lint rule, a CI check). It and `rails_implementer` use the
 [design checklist](docs/design-checklist.md) when a project has a copy in
-`docs/`.
+`docs/`. The checklist gives a fix for each red flag and says when not to
+flag one; [evaluation/design_review](evaluation/design_review/README.md)
+measures, per rule, how many planted red flags a reviewer finds and how
+often it flags code that is fine.
 
 The read-only agents label every claim by its source (a `path:line` they
 opened, `CLAIMED by`, `UNVERIFIED`, or `ASSUMPTION`) and say when the briefing

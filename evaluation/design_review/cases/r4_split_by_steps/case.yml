@@ -1,0 +1,11 @@
+kind: true_positive
+rule: 4
+description: Import contacts from the CSV file exported by the old CRM.
+why: Reader and Transformer are split by step, so the CSV layout (separator, header row, column positions) is spread over two classes.
+expected:
+  - rules: [4, 8]
+    flag: file format split across Reader and Transformer (temporal decomposition)
+    locations:
+      - app/imports/contacts/reader.rb:9-11
+      - app/imports/contacts/transformer.rb:3-7
+      - app/jobs/contacts_import_job.rb:3-5

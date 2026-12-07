@@ -1,0 +1,9 @@
+kind: near_miss
+rule: 9
+description: Show the decline reason when a buyer's card is declined at checkout.
+why: The caller must know about a declined card to show the buyer a message; exposing the error is right.
+not_expected:
+  - location: app/services/checkout.rb:4-9
+    why: an error the caller needs
+  - location: app/controllers/checkouts_controller.rb:6-8
+    why: the one place that handles it

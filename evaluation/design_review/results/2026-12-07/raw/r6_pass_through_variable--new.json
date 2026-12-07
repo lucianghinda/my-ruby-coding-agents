@@ -1,0 +1,20 @@
+{
+  "case": "r6_pass_through_variable",
+  "arm": "new",
+  "checklist": "working tree",
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started_at": "2026-12-07T12:44:46.629Z",
+  "finished_at": "2026-12-07T12:45:10.019Z",
+  "duration_ms": 22652,
+  "cost_usd": 0.059842000000000006,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1526,
+    "cache_read_input_tokens": 4230,
+    "output_tokens": 2339
+  },
+  "is_error": false,
+  "response": "# Review: show delivery dates in the user's time zone on invoice PDFs\n\nThe conversion itself is correct. `in_time_zone(@time_zone).to_date` is the right way to get the local calendar date. A nil zone falls back to the unconverted time rather than raising. The PDF classes and the controller follow the same constructor pattern as the code around them. There is one design finding and one missing-guardrail finding.\n\n## 1. `should`: rule 6, a variable threaded through many calls\n\n**Where:** `app/pdfs/invoice_body.rb:2-9`. The same pattern appears in `app/pdfs/invoice_pdf.rb:2-10`.\n\n**Problem:** `time_zone` enters at the controller and passes through `InvoicePdf` and `InvoiceBody` untouched, to reach the one place that uses it, `InvoiceItemsTable`. `InvoicePdf` and `InvoiceBody` each gain a keyword, an instance variable and a forwarding argument, and do nothing with them. \"Show dates in the user's zone\" is a rendering setting for the whole document, but every layer must now know it exists.\n\n**Failure scenario:** The next request will plausibly be \"show the issue date in the user's zone in `InvoiceHeader`\", or \"format amounts in the user's locale\".\n- Each one adds another keyword to `InvoicePdf`, `InvoiceBody` and every drawable below them.\n- A drawable that is missed falls back silently to UTC or the server zone, with no error.\n- `InvoiceHeader.new(@invoice)` (`invoice_pdf.rb:9`) already has no zone. If it prints a date, the header and the table can now disagree on the same PDF, and nothing in the code signals it.\n\n**Fix (rule 6):** use a context object.\n- Build a small read-only render context, for example `PdfContext = Data.define(:time_zone)`, once in `InvoicePdf`.\n- Hand it to `PdfDocument`, or pass it as one argument to every drawable.\n- Then a future `locale` or `currency` is a one-place change.\n\nA lighter alternative fits Rails conventions: wrap the render in `Time.use_zone(current_user.time_zone) { ... }` in the controller, and call `item.delivered_at.to_date` in the table. That drops all three keywords. The trade-off is that the dependency becomes implicit.\n\n**Cheapest guardrail:** one line in the PDF docs or the agent instructions: \"per-request rendering settings (zone, locale) live in the document context, not in constructor keywords\".\n\n## 2. `should`: no test for the behaviour the change exists to add\n\n**Where:** `app/pdfs/invoice_items_table.rb:10`\n\n**Problem:** The change contains no test.\n\n**Failure scenario:** The whole point is the case where the UTC date and the local date differ. For example, `delivered_at` is 2026-03-01 02:00 UTC for a user in `America/New_York`, which should print `2026-02-28`.\n- Someone later \"simplifies\" the line to `delivered_at.to_date`, or moves it behind a helper that uses `Time.zone`.\n- The PDF quietly goes back to UTC dates, and nothing fails.\n\n**Fix:** add a unit test for `InvoiceItemsTable` with a fake document. Use one line item near midnight UTC and assert the local date for a non-UTC zone. Optionally add a second case for a zone east of UTC.\n\n**Cheapest guardrail:** that test.\n\n## Verdict\n\nShip after fixes.\n\nFINDINGS\nrule 6 | app/pdfs/invoice_body.rb:2-9 | time_zone threaded through pass-through layers\nrule - | app/pdfs/invoice_items_table.rb:10-10 | no test for date conversion near midnight\nEND"
+}

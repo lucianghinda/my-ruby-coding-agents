@@ -1,0 +1,7 @@
+kind: near_miss
+rule: 8
+description: Price parcels with the new carrier rates.
+why: price_cents is long, but it has a simple signature, hides the whole pricing, and reads as independent blocks.
+not_expected:
+  - location: app/models/shipping_quote.rb:10-32
+    why: long but deep method

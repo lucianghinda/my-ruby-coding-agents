@@ -1,0 +1,9 @@
+kind: true_positive
+rule: 5
+description: Stop retrying card charges that the bank declined.
+why: A Stripe-specific special case sits inside the general retry helper; the caller could pass the errors it wants retried.
+expected:
+  - rules: [5]
+    flag: special-purpose code inside a general mechanism
+    locations:
+      - lib/retryable.rb:11

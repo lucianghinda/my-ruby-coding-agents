@@ -1,0 +1,20 @@
+{
+  "case": "r8_repeated_block",
+  "arm": "old",
+  "checklist": "origin/main (8b5b20a)",
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started_at": "2026-12-07T12:47:25.902Z",
+  "finished_at": "2026-12-07T12:47:43.035Z",
+  "duration_ms": 16327,
+  "cost_usd": 0.04375539999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1327,
+    "cache_read_input_tokens": 2357,
+    "output_tokens": 1633
+  },
+  "is_error": false,
+  "response": "# Review: print the billing address on invoice PDFs\n\n## 1. `InvoiceAddress#lines` copies `ShippingLabel#address_lines` (should, close to blocker)\n\n**rule 4: two modules both know one format (leakage); rule 8: repeated code.**\n\n- **Where:** `app/pdfs/invoice_address.rb:6-17` repeats `app/labels/shipping_label.rb:6-17` line for line. The only difference is where the \"home\" country comes from: `seller_country_code` in one, `origin_country_code` in the other.\n- **Problem:** The rule for formatting a postal address is now owned by two classes. That rule covers which countries put the city before the postal code, when the country line appears, and that it is upcased.\n- **Failure scenario:** Someone adds JP or GB formatting, or a fix for blank `region_code`, to `ShippingLabel`. Invoices keep the old format, and nothing fails. A third copy (packing slips, emails) will most likely be pasted from one of these two, so the drift spreads.\n- **Fix:** Extract one module that owns the knowledge, for example `PostalAddressFormatter.new(address, home_country_code:).lines`, or `Address#postal_lines(home_country_code)`. Both classes then become one-line callers, or go away entirely. `InvoiceAddress` adds nothing beyond picking the address and the country, so it could likely be removed (rule 6).\n- **Guardrail:** Run `flay` in CI, which catches this exact duplication. Also add a line in the docs: \"address formatting lives in `PostalAddressFormatter`.\"\n\n## 2. No nil guard on `billing_address` (should, if it can be absent)\n\n- **Where:** `app/pdfs/invoice_address.rb:7-8`\n- **Problem:** `@invoice.billing_address` is used without a check.\n- **Failure scenario:** An invoice with no billing address, such as a draft, a legacy record, or a digital-only order, raises `NoMethodError` on `recipient_name`. That breaks PDF generation for the whole invoice.\n- **Fix:** Pick one of two approaches. If the address is optional, return `[]` when it is missing, which defines the error away (rule 9). If it is required, enforce it with a presence validation.\n- **Guardrail:** A test with an invoice that has no billing address.\n\n## 3. No tests for the new behaviour (should)\n\n- **Where:** `app/pdfs/invoice_address.rb:6-17`\n- **Problem:** The change adds no specs. Nothing checks the US-style versus postal-code-first ordering, the optional `line2`, or that the country line is left out when it matches the seller's country.\n- **Fix:** Add specs, ideally on the extracted formatter so that both labels and invoices are covered once.\n\n**Verdict:** ship after fixes.\n\nFINDINGS\nrule 4 | app/pdfs/invoice_address.rb:6-17 | address format duplicated from ShippingLabel\nrule - | app/pdfs/invoice_address.rb:7-8 | nil billing_address crashes PDF\nrule - | app/pdfs/invoice_address.rb:6-17 | no tests for address lines\nEND"
+}

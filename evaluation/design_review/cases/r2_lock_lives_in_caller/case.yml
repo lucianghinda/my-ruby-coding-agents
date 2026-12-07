@@ -1,0 +1,10 @@
+kind: true_positive
+rule: 2
+description: Record deposits to an account's ledger.
+why: Ledger.post is only safe inside a transaction with the account row locked; that rule lives only in the caller.
+expected:
+  - rules: [2, 3, 7]
+    flag: lock-and-transaction constraint not written down or owned by Ledger
+    locations:
+      - app/models/ledger.rb:2-6
+      - app/controllers/deposits_controller.rb:4-7

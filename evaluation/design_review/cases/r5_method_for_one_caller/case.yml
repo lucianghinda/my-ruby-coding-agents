@@ -1,0 +1,9 @@
+kind: true_positive
+rule: 5
+description: Let admins cancel an order from the admin dashboard.
+why: Order gets a method named for one screen that also returns that screen's flash text.
+expected:
+  - rules: [5]
+    flag: model method made for one caller, returns UI text
+    locations:
+      - app/models/order.rb:11-15

@@ -14,6 +14,26 @@
   (`claude plugin marketplace update my-ruby-coding-agents`, then
   `claude plugin update change-workflow@my-ruby-coding-agents`). You need
   both.
+- The design checklist (`docs/design-checklist.md`) has a new rule 12,
+  "Obvious code: names and consistency" (generic names, one name for two
+  things, values with no unit). Rules 1 to 11 keep their numbers.
+- Every rule now has a fix, and where the book says a rule can be taken too
+  far, a "Don't flag" line (a dispatcher with the same signature, a long but
+  deep method, a short repeat, an option callers need, an error the caller
+  needs). New red flags: overexposure and an interface that mirrors the
+  stored data (rule 1), instance variables shared by many methods (rule 4),
+  conjoined methods (rule 8), many exception types from one method (rule 9),
+  and one design for a non-trivial implementation (rule 10). The checklist
+  also says to judge how modules work together, not their size, and has a
+  short Ruby example of a shallow method.
+- `coherence_reviewer` skips a red flag when its "Don't flag" line applies
+  and reports the fix; `rails_implementer` applies the fix for each Finish
+  red flag or says why it kept it.
+- Add `evaluation/design_review/`: 27 small cases (a true positive for every
+  rule, six near misses, three clean cases), a runner that sends them to a
+  reviewer through `claude -p` and scores precision and recall per rule, and
+  a first run comparing the old and new checklist with Opus (one run per
+  arm; rules 1 to 11: same recall, precision 0.50 to 0.71).
 
 ## [0.6.0] - 2026-12-04
 

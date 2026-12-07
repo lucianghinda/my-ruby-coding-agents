@@ -1,0 +1,3 @@
+kind: clean
+description: Plan for archiving projects. Review the plan before we build it.
+why: Two options compared, the choice explained, and its risk covered by tests.

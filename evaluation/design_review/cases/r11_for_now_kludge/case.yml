@@ -1,0 +1,9 @@
+kind: true_positive
+rule: 11
+description: Stop charging tax to a customer that is tax exempt.
+why: A hard-coded account id "for now" instead of a tax exemption the next change can build on.
+expected:
+  - rules: [11, 5]
+    flag: quick fix kludge for now
+    locations:
+      - app/models/invoice.rb:6-7

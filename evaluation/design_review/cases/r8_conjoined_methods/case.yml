@@ -1,0 +1,9 @@
+kind: true_positive
+rule: 8
+description: Add a plain-text monthly statement for each account.
+why: The private steps share state through instance variables and only work in one order; none reads on its own.
+expected:
+  - rules: [8, 4, 2]
+    flag: conjoined methods split by length
+    locations:
+      - app/statements/monthly_statement.rb:7-29

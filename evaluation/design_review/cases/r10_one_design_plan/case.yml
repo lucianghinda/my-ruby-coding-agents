@@ -1,0 +1,9 @@
+kind: true_positive
+rule: 10
+description: Plan for outgoing webhooks. Review the plan before we build it.
+why: A non-trivial interface (callbacks plus Webhooks.publish) with one design and no alternative considered.
+expected:
+  - rules: [10]
+    flag: one design considered
+    locations:
+      - docs/plans/outgoing-webhooks.md:9-25

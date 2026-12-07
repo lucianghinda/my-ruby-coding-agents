@@ -1,0 +1,13 @@
+kind: near_miss
+rule: 4
+description: Receive billing webhooks and renew or suspend subscriptions.
+why: The steps run in order but each class owns a different decision (signing, the JSON layout, billing meaning), so this is not temporal decomposition.
+not_expected:
+  - location: app/services/billing/webhook_signature.rb:1-20
+    why: owns the signing scheme only
+  - location: app/models/billing/event.rb:1-14
+    why: owns the JSON layout only
+  - location: app/services/billing/apply_event.rb:1-16
+    why: owns the billing meaning only
+  - location: app/controllers/webhooks/billing_controller.rb:3-10
+    why: only wires the steps together

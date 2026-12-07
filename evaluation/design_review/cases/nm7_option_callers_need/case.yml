@@ -1,0 +1,11 @@
+kind: near_miss
+rule: 7
+description: Generate slugs for article URLs and report download file names.
+why: max_length is an option callers truly need; the two callers need different values for reasons Slug cannot know.
+not_expected:
+  - location: lib/slug.rb:4
+    why: option callers need
+  - location: app/models/article.rb:3-5
+    why: caller-specific value
+  - location: app/models/report_download.rb:3
+    why: caller-specific value

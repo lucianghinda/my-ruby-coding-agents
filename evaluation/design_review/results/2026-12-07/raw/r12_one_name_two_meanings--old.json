@@ -1,0 +1,20 @@
+{
+  "case": "r12_one_name_two_meanings",
+  "arm": "old",
+  "checklist": "origin/main (8b5b20a)",
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started_at": "2026-12-07T12:46:22.884Z",
+  "finished_at": "2026-12-07T12:46:41.154Z",
+  "duration_ms": 17606,
+  "cost_usd": 0.045887399999999995,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1121,
+    "cache_read_input_tokens": 2357,
+    "output_tokens": 1822
+  },
+  "is_error": false,
+  "response": "# Review: order summary endpoint\n\n**Scope note:** the description says \"endpoint\", but the change has no controller, route or request spec, only a model and a serializer. Either the endpoint is in another change, or this diff is incomplete. I reviewed what is here.\n\n## 1. `status` returns the payment status (blocker)\n\n`app/serializers/order_summary.rb:11`\n\n**Problem.** The JSON key is `status`, but the value is `@order.payment_status`. On `Order`, `status` is the fulfilment state (`app/models/order.rb:2-3`). So the API key means something different from the model attribute of the same name.\n\n**Failure scenario.**\n- A packed, paid order goes to the mobile app as `\"status\": \"paid\"`.\n- An order still being packed shows as \"unpaid\", and the app never sees `pending` or `packed`.\n- Client developers will write UI against `status` thinking it is fulfilment. Once they do, fixing the key is a breaking API change.\n\n**Fix.** Choose one:\n- Send fulfilment: `status: @order.status`.\n- If the app really wants payment, name it that: `payment_status: @order.payment_status`.\n- If the app needs both, send both under those two names.\n\n**Guardrail.** A serializer spec that builds a `packed`, `paid` order and asserts `status == \"packed\"`. The clear name (`payment_status`) alone would also have prevented it.\n\n## 2. rule 4: the serializer knows the order of fulfilment states (should)\n\n`app/serializers/order_summary.rb:12`\n\n**Problem.** `shipped: @order.shipped? || @order.delivered?` puts a rule about `Order`'s state machine in the serializer: \"shipped means `shipped` or any later state\". This is information leakage. It also clashes with the model's own `shipped?` enum predicate, which means \"exactly `shipped`\". The JSON `shipped` and `Order#shipped?` now give different answers for a delivered order.\n\n**Failure scenario.**\n- Someone adds a `returned` or `out_for_delivery` state to the enum.\n- The serializer silently reports `shipped: false` for those orders.\n- Any second place that needs \"has it left the warehouse?\" copies this `||` expression, and the copies drift apart.\n\n**Fix.** Put the rule on the model, next to the enum: `def dispatched? = shipped? || delivered?`, with a one-line comment. Use `shipped: @order.dispatched?` in the serializer. Rename the JSON key if the app can still change.\n\n**Guardrail.** A named model method plus a model spec covering every status value. A spec that iterates `Order.statuses.keys` fails when a new state is added without a decision.\n\n## 3. No tests (should)\n\n`app/serializers/order_summary.rb:7-15`\n\n**Problem.** The serializer ships with no spec, and there is no request spec for the endpoint.\n\n**Failure scenario.** Finding 1 is exactly the kind of bug that one spec asserting the JSON shape would have caught before the mobile app consumed it.\n\n**Fix.** Add a serializer spec that asserts the full hash for a representative order. Add a request spec once the endpoint exists.\n\n**Guardrail.** CI coverage on `app/serializers`, or a team rule that every new serializer comes with a spec.\n\n## Verdict\n\nShip after fixes.\n\nFINDINGS\nrule - | app/serializers/order_summary.rb:11-11 | status key returns payment_status\nrule 4 | app/serializers/order_summary.rb:12-12 | serializer knows fulfilment state order\nrule - | app/serializers/order_summary.rb:7-15 | no tests for serializer JSON\nEND"
+}

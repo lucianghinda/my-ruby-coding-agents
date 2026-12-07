@@ -1,0 +1,10 @@
+kind: true_positive
+rule: 12
+description: Send webhook events to customer endpoints.
+why: timeout has no unit in its name; 5000 reads as milliseconds but Net::HTTP takes seconds.
+expected:
+  - rules: [12]
+    flag: value with no unit stated
+    locations:
+      - app/services/webhook_sender.rb:4-6
+      - app/services/webhook_sender.rb:13-14

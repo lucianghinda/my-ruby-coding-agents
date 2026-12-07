@@ -1,0 +1,20 @@
+{
+  "case": "clean_overdue_scope",
+  "arm": "old",
+  "checklist": "origin/main (8b5b20a)",
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started_at": "2026-12-07T12:45:33.448Z",
+  "finished_at": "2026-12-07T12:45:56.164Z",
+  "duration_ms": 21954,
+  "cost_usd": 0.070648,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3425,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2162
+  },
+  "is_error": false,
+  "response": "# Review: list overdue invoices for the account\n\nThe query is correct: `due_on: ...today` compiles to `due_on < today`, it is scoped through `current_account`, and the order is stable. I found three issues, mostly in the code around the query.\n\n**1. `Invoice#overdue?` raises when `due_on` is nil: `should`**\n`app/models/invoice.rb:9-11`\n- **Problem:** Nothing in the change requires `due_on`, since there is no validation and no column constraint is visible. The scope handles a NULL date safely, because SQL `NULL < today` is not true, so the invoice is left out. The predicate does `due_on < today`, which raises `NoMethodError: undefined method '<' for nil` for a sent invoice with no due date.\n- **Failure scenario:** A sent invoice with no due date gets rendered somewhere that calls `invoice.overdue?`, and the page returns a 500. The scope silently answers \"not overdue\" for the same record, so the two definitions already disagree.\n- **Fix:** Use `sent? && due_on.present? && due_on < today`. Alternatively, add `validates :due_on, presence: true, unless: :draft?` with a matching NOT NULL or check constraint, if a missing due date is invalid.\n- **Guardrail:** A model test that checks the scope and the predicate agree, including the nil case.\n\n**2. The endpoint looks unreachable, and nothing tests it: `should`**\n`app/controllers/overdue_invoices_controller.rb:1-5`\n- **Problem:** The whole change is a new controller and a model, with no route, no `index` view and no tests. If the route and view really are absent, the action cannot be reached. If they are present, it raises `ActionView::MissingTemplate`.\n- **Failure scenario:** The branch ships, and the overdue list either 404s or 500s. No test notices.\n- **Fix:** Add the route (for example `resources :overdue_invoices, only: :index`) and the view. Add a request test that covers both of these:\n  - The test seeds draft, paid, void, sent-not-due and sent-past-due invoices, plus one from another account, and expects only the past-due sent invoice from the current account.\n  - It also covers the boundary: an invoice due today is not overdue.\n- If the route and view already exist outside this branch, this finding does not apply.\n- **Guardrail:** A request test, which is the cheapest check here.\n\n**3. Rule 8: repeated code. The \"overdue\" rule is written twice: `nit`**\n`app/models/invoice.rb:7-11`\n- **Problem:** The scope and the predicate each encode \"sent and due before today\" separately.\n- **Failure scenario:** The next change, such as a grace period or treating `due_on == today` as overdue, updates one and misses the other. The list and the per-invoice badge then disagree. Finding 1 shows they already diverge on nil.\n- **Why this is only a nit:** Keeping a SQL scope and a Ruby predicate side by side, with a comment above them, is the normal Rails way to do this, so I would not merge the two. Nothing in this change calls `overdue?` yet, though.\n- **Fix:** Either drop `overdue?` until a caller needs it, or keep both and pin them together with the agreement test from finding 1.\n\nShip after fixes.\n\nFINDINGS\nrule - | app/models/invoice.rb:9-11 | overdue? raises on nil due_on, disagrees with scope\nrule - | app/controllers/overdue_invoices_controller.rb:1-5 | no route, view or tests for new endpoint\nrule 8 | app/models/invoice.rb:7-11 | overdue rule duplicated in scope and predicate\nEND"
+}

@@ -1,0 +1,20 @@
+{
+  "case": "r5_special_case_in_general",
+  "arm": "old",
+  "checklist": "origin/main (8b5b20a)",
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started_at": "2026-12-07T12:47:01.105Z",
+  "finished_at": "2026-12-07T12:47:21.374Z",
+  "duration_ms": 19641,
+  "cost_usd": 0.0511434,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1368,
+    "cache_read_input_tokens": 2357,
+    "output_tokens": 1986
+  },
+  "is_error": false,
+  "response": "# Review: stop retrying declined card charges\n\nThe goal is right, but the check is in the wrong place. A Stripe-specific rule now lives inside a general retry helper, and that rule only covers one of the ways a card can be declined.\n\n### 1. rule 5: special-purpose code inside a general mechanism (also rule 4: leakage). **should**\n\n`lib/retryable.rb:11`\n\n`Retryable` is a generic helper, and its header comment says \"the given errors\". Line 11 now carries a Stripe-specific rule. It runs for every caller, including `Store#refresh_coordinates!`, which only retries `Geocoder::Timeout`.\n\nTwo modules now know which Stripe errors are worth retrying: the helper and `SubscriptionCharge`. The caller already passes `on:`, so the caller should own that decision.\n\n**Failure scenarios:**\n- A worker or script that loads `Retryable` and Geocoder but not the Stripe gem hits a geocoder timeout. Line 11 then evaluates `Stripe::CardError` and raises `NameError`. The real timeout is lost and no retry happens.\n- The next payment provider (PayPal, Adyen) will add its own `raise if …` line here. The helper will turn into a list of vendor rules.\n\n**Fix:** revert line 11. In `SubscriptionCharge#collect!`, pass only the transient errors, for example `on: [Stripe::APIConnectionError, Stripe::RateLimitError, Stripe::APIError]`. That defines the problem away (rule 9) with no change to `Retryable`.\n\n**Guardrail:** one line in the `Retryable` doc comment: \"knows no vendor errors; callers choose `on:`\".\n\n### 2. Correctness: only one decline code is stopped. **should**\n\n`lib/retryable.rb:11` together with `app/models/subscription_charge.rb:5`\n\nThe check only matches `error.code == \"card_declined\"`. Stripe raises `CardError` with other codes, such as `expired_card`, `incorrect_cvc`, `incorrect_number` and `incorrect_zip`. None of those will succeed on a retry.\n\n`on: [Stripe::StripeError]` also still retries errors that can never succeed on a retry, such as `AuthenticationError` and `InvalidRequestError`.\n\n**Failure scenario:** a customer's card has expired. `collect!` still makes 3 calls and sleeps about 1.5 seconds before raising. Because the idempotency key is the same each time, Stripe simply replays the cached error. The stated goal (\"stop retrying declines\") is only partly met.\n\n**Fix:** the allow-list of transient errors from finding 1 covers this as well.\n\n### 3. No test for the new behaviour. **should**\n\n`lib/retryable.rb:9-14`, `app/models/subscription_charge.rb:4-10`\n\nNothing in the change shows that a declined charge is tried once and that a connection error is retried.\n\n**Failure scenario:** someone later widens or narrows `on:`, and declines are silently retried again.\n\n**Fix:** add a `SubscriptionCharge` spec that stubs `Stripe::Charge.create`:\n- raise `Stripe::CardError` and expect exactly one call;\n- raise `Stripe::APIConnectionError` twice, then succeed, and expect `status == \"collected\"`.\n\nStub `sleep` so the spec stays fast.\n\n**Verdict:** ship after fixes.\n\nFINDINGS\nrule 5 | lib/retryable.rb:11-11 | Stripe-specific rule inside general retry helper\nrule 4 | lib/retryable.rb:11-11 | retry policy for Stripe known by helper and caller\nrule - | app/models/subscription_charge.rb:5-8 | other card declines and permanent Stripe errors still retried\nrule - | app/models/subscription_charge.rb:4-10 | no test that declines are not retried\nEND"
+}

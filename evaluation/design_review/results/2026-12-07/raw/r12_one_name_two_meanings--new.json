@@ -1,0 +1,20 @@
+{
+  "case": "r12_one_name_two_meanings",
+  "arm": "new",
+  "checklist": "working tree",
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started_at": "2026-12-07T12:43:57.262Z",
+  "finished_at": "2026-12-07T12:44:14.700Z",
+  "duration_ms": 16745,
+  "cost_usd": 0.042742,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1121,
+    "cache_read_input_tokens": 4230,
+    "output_tokens": 1646
+  },
+  "is_error": false,
+  "response": "# Review: order summary endpoint (`OrderSummary` serializer)\n\nThe change adds `OrderSummary`, which turns an `Order` into JSON for the mobile app's order list. The diff contains the serializer and the `Order` enums. It does not include the controller or route for the \"endpoint\". If they exist elsewhere, they are outside what I reviewed.\n\n## Findings\n\n### 1. blocker. Rule 12: one name used for two things (`status` returns payment state)\n`app/serializers/order_summary.rb:11`\n\n- **Problem:** `Order` has two enums. `status` is fulfilment state and `payment_status` is payment state. The serializer emits `status: @order.payment_status`, so the JSON key `status` holds the payment state.\n- **Failure scenario:** An order that is paid but still `pending` reaches the app as `\"status\": \"paid\"`. A shipped, unpaid order shows `\"unpaid\"`. The app labels orders wrong and filters them wrong. Once the mobile app ships against this, fixing the contract becomes a versioning problem.\n- **Fix:** Emit `status: @order.status`. If the app also needs payment state, add `payment_status: @order.payment_status`. JSON keys should match the model attribute names.\n- **Guardrail:** A serializer spec that builds an order with different fulfilment and payment states (e.g. `packed` / `paid`) and asserts each key.\n\n### 2. should. Rule 4: leakage (the serializer knows the fulfilment order)\n`app/serializers/order_summary.rb:12`\n\n- **Problem:** `shipped? || delivered?` encodes a model rule: these states come at or after shipping. The serializer is the only place that knows it.\n- **Failure scenario:** Someone adds `out_for_delivery` or `returned` to the enum. `shipped` silently becomes `false` for those orders. Another caller that needs the same question will copy this line, and the copies will drift apart.\n- **Naming:** The key `shipped` is also true for `delivered` orders, so it no longer means the same thing as `Order#shipped?`.\n- **Fix:** Add an `Order` method that owns the rule, for example `def shipped_or_later? = shipped? || delivered?`, or a name like `dispatched?`. Write the comment next to the enum, and call that method here.\n- **Guardrail:** A clear method name on the model, plus a model spec that iterates over `Order.statuses` and asserts the expected value for each state. That spec fails when a new state is added without a decision.\n\n### 3. should. No tests for the new JSON contract\n`app/serializers/order_summary.rb:7-15`\n\n- **Problem:** This is a public contract for a mobile client, and nothing pins it down. Finding 1 is exactly the kind of bug such a test catches.\n- **Fix:** Add a serializer spec asserting the exact key set and values. Add a request spec for the endpoint itself.\n- **Guardrail:** The tests themselves. Optionally, a JSON schema check in CI for mobile-facing payloads.\n\nNo other rule applies. The serializer is a small, deep enough class with one job, and the `prefix: :payment` on the enum correctly avoids predicate collisions between the two enums.\n\n**Verdict:** ship after fixes.\n\nFINDINGS\nrule 12 | app/serializers/order_summary.rb:11-11 | status key emits payment_status\nrule 4 | app/serializers/order_summary.rb:12-12 | serializer owns shipped-state rule\nrule - | app/serializers/order_summary.rb:7-15 | no tests for JSON contract\nEND"
+}

@@ -1,0 +1,9 @@
+kind: true_positive
+rule: 6
+description: Let accounts subscribe to a plan and cancel it.
+why: Every SubscriptionService method only passes its arguments to the gateway.
+expected:
+  - rules: [6, 1]
+    flag: pass-through methods
+    locations:
+      - app/services/subscription_service.rb:1-17
