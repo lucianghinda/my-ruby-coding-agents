@@ -41,15 +41,30 @@ class DigestTest < Minitest::Test
     assert_empty digest_of(turn(:user, text('Wait for CI, then merge'))).corrections
   end
 
-  def test_interrupts_are_counted_and_not_prompts
+  def test_claude_interrupts_are_counted_and_not_prompts
     digest = digest_of(
       turn(:user, text('Go')),
-      turn(:user, text('[Request interrupted by user for tool use]')),
-      turn(:user, text('<turn_aborted>'))
+      turn(:user, text('[Request interrupted by user for tool use]'))
     )
+
+    assert_equal 1, digest.interrupts
+    assert_equal ['Go'], digest.prompts
+  end
+
+  def test_only_recorded_user_stops_count_as_interrupts
+    stop = ->(reason) { Agent::Sessions::Interruption.new(at: nil, reason: reason, turn_id: 't', raw: {}) }
+    digest = digest_of(turn(:user, text('Go')), turn(:user, text('<turn_aborted>')), agent: :codex)
+    digest.add_interruptions([stop.call('interrupted'), stop.call('replaced'), stop.call('interrupted')])
 
     assert_equal 2, digest.interrupts
     assert_equal ['Go'], digest.prompts
+  end
+
+  def test_no_recorded_stops_leaves_the_count_alone
+    digest = digest_of(turn(:user, text('[Request interrupted by user]')))
+    digest.add_interruptions(nil)
+
+    assert_equal 1, digest.interrupts
   end
 
   def test_tool_calls_are_counted_by_name
@@ -63,10 +78,9 @@ class DigestTest < Minitest::Test
   end
 
   def test_a_flagged_tool_result_is_an_error_for_its_tool
-    raw = { 'message' => { 'content' => [{ 'type' => 'tool_result', 'tool_use_id' => 't1', 'is_error' => true }] } }
     digest = digest_of(
       turn(:assistant, call('Edit', '{}', 't1')),
-      turn(:user, result('String to replace not found', 't1'), raw: raw)
+      turn(:user, result('String to replace not found', 't1', error: true))
     )
 
     assert_equal [%w[Edit String\ to\ replace\ not\ found]], digest.errors.map { |f| [f.tool, f.text] }
@@ -86,9 +100,9 @@ class DigestTest < Minitest::Test
   def test_denied_calls_and_hook_blocks_are_told_apart_from_errors
     digest = digest_of(
       turn(:assistant, call('Bash', '{}', 't1'), call('Bash', '{}', 't2'), call('Write', '{}', 't3')),
-      turn(:user, result('Permission to use Bash with command rm -r tmp has been denied.', 't1')),
-      turn(:user, result('PreToolUse:Bash hook error: blocked a wildcard delete', 't2')),
-      turn(:user, result("The user doesn't want to proceed with this tool use.", 't3'))
+      turn(:user, result('Permission to use Bash with command rm -r tmp has been denied.', 't1', error: true)),
+      turn(:user, result('PreToolUse:Bash hook error: blocked a wildcard delete', 't2', error: true)),
+      turn(:user, result("The user doesn't want to proceed with this tool use.", 't3', error: true))
     )
 
     assert_equal %w[Bash Write], digest.denied.map(&:tool)
@@ -96,30 +110,38 @@ class DigestTest < Minitest::Test
     assert_empty digest.errors
   end
 
-  def test_an_unflagged_claude_result_is_never_a_failure
-    raw = { 'message' => { 'content' => [{ 'type' => 'tool_result', 'tool_use_id' => 't1' }] } }
+  def test_codex_denials_and_hook_blocks_come_from_the_text_alone
     digest = digest_of(
-      turn(:assistant, call('Bash', '{}', 't1')),
-      turn(:user, result('Exit code 1: grep found nothing, blocked by the pre-commit hook', 't1'), raw: raw)
+      turn(:assistant, call('exec', 'rm -r tmp', 'c1'), call('exec', 'git commit', 'c2')),
+      turn(:tool, result('The user rejected this command', 'c1')),
+      turn(:tool, result('blocked by the pre-commit hook', 'c2')), agent: :codex
+    )
+
+    assert_equal %w[denied hook], digest.failures.map { |failure| failure.kind.to_s }
+  end
+
+  def test_an_unflagged_claude_result_is_never_a_failure
+    digest = digest_of(
+      turn(:assistant, call('Bash', '{}', 't1'), call('Bash', '{}', 't2')),
+      turn(:user, result('Exit code 1: grep found nothing, blocked by the pre-commit hook', 't1')),
+      turn(:user, result('Exit code 1: grep found nothing', 't2', error: false))
     )
 
     assert_empty digest.failures
   end
 
-  def test_a_codex_output_held_as_text_items_is_read_as_text
-    raw = { 'payload' => { 'type' => 'function_call_output', 'call_id' => 'c1',
-                           'output' => [{ 'type' => 'input_text', 'text' => 'Wall time: 1.2 seconds' },
-                                        { 'type' => 'input_text', 'text' => '{"metadata":{"exit_code":2}}' }] } }
+  def test_a_codex_flag_wins_over_the_output_text
     digest = digest_of(
-      turn(:assistant, call('exec', 'bin/rails test', 'c1')),
-      turn(:tool, result(JSON.generate(raw.dig('payload', 'output')), 'c1'), raw: raw), agent: :codex
+      turn(:assistant, call('mcp', '{}', 'c1'), call('mcp', '{}', 'c2')),
+      turn(:tool, result('Exit code: 1 is part of the answer', 'c1', error: false)),
+      turn(:tool, result('tool returned an error', 'c2', error: true)), agent: :codex
     )
 
-    assert_equal ["Wall time: 1.2 seconds\n{\"metadata\":{\"exit_code\":2}}"], digest.errors.map(&:text)
+    assert_equal ['tool returned an error'], digest.errors.map(&:text)
   end
 
   def test_a_result_for_an_unknown_call_names_an_unknown_tool
-    digest = digest_of(turn(:user, result('Exit code 1', 'missing')))
+    digest = digest_of(turn(:user, result('Exit code 1', 'missing')), agent: :codex)
 
     assert_equal ['unknown'], digest.errors.map(&:tool)
   end

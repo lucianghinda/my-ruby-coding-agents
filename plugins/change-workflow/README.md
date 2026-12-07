@@ -63,4 +63,4 @@ my-ruby-coding-agents install --skills
 
 Or by hand: `claude plugin marketplace add lucianghinda/my-ruby-coding-agents`, then `claude plugin install change-workflow@my-ruby-coding-agents`; in Codex, `codex plugin marketplace add …` and `codex plugin add change-workflow@my-ruby-coding-agents`.
 
-The scripts need `ruby` on PATH and use only the standard library (`call_graph.rb` uses the `rubydex` gem when present and says so when it is not), except `session_digest.rb`, which needs the `agent_sessions` gem. Each skill has its own Minitest suite; `bundle exec rake skills` runs them.
+The scripts need `ruby` on PATH and use only the standard library (`call_graph.rb` uses the `rubydex` gem when present and says so when it is not), except `session_digest.rb`, which needs the `agent_sessions` gem (0.5 or newer). Each skill has its own Minitest suite; `bundle exec rake skills` runs them.

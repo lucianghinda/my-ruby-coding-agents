@@ -12,9 +12,10 @@ module SessionDigest
     INJECTED = [
       '<system-reminder>', '<local-command-', '<command-message>', '<task-notification>', 'Caveat:',
       '<environment_context>', '<user_instructions>', '<permissions instructions>', '<codex_internal_context',
-      '# AGENTS.md instructions', 'This session is being continued from a previous conversation'
+      '# AGENTS.md instructions', 'This session is being continued from a previous conversation', '<turn_aborted>'
     ].freeze
-    INTERRUPT = /\A\s*(\[Request interrupted by user|<turn_aborted>)/
+    # Claude Code's text marker for a stop. Codex stops come from reader.interruptions.
+    INTERRUPT = /\A\s*\[Request interrupted by user/
     SLASH_COMMAND = %r{<command-name>/?([^<\s]+)</command-name>}
     COMMAND_ARGS = %r{<command-args>(.*?)</command-args>}m
     SKILL_BLOCK = %r{\A\s*<skill>\s*<name>([^<]+)</name>}
@@ -40,6 +41,7 @@ module SessionDigest
     def self.from_reader(session, reader, usage: true)
       digest = new(session)
       reader.each_round_trip { |trip| digest.add_round_trip(trip) }
+      digest.add_interruptions(reader.interruptions)
       digest.usage = reader.usage if usage
       digest
     end
@@ -72,8 +74,15 @@ module SessionDigest
     def add_message(message)
       @messages += 1
       track_time(message.at)
-      message.parts.each { |part| add_part(message, part) }
+      message.parts.each { |part| add_part(part) }
       add_user_text(message) if message.role == :user
+    end
+
+    # Stops the agent recorded as events (Codex). Only "interrupted" is a user
+    # stop; replaced, review_ended and budget_limited are not. nil means the
+    # format has no such record, so the INTERRUPT text marker counts instead.
+    def add_interruptions(list)
+      @interrupts += list.count { |each| each.reason == 'interrupted' } if list
     end
 
     def start_time = @first_at || started_at
@@ -102,10 +111,10 @@ module SessionDigest
       @last_at = at if @last_at.nil? || at > @last_at
     end
 
-    def add_part(message, part)
+    def add_part(part)
       case part.type
       when :tool_use then add_call(part)
-      when :tool_result then add_result(message, part)
+      when :tool_result then add_result(part)
       end
     end
 
@@ -125,41 +134,26 @@ module SessionDigest
       nil
     end
 
-    def add_result(message, part)
-      text = result_text(message, part)
-      kind = failure_kind(error_flag(message.raw, part.call_id), text)
+    def add_result(part)
+      text = part.text.to_s
+      kind = failure_kind(part.error, text)
       return unless kind
 
       @failures << Failure.new(kind, @calls.fetch(part.call_id, 'unknown'), text)
     end
 
-    # Claude Code flags a failed tool call with is_error, so an unflagged result
-    # is never a failure, whatever its text says. Codex has no flag, so its
-    # output text has to say it.
+    # part.error is the agent's own flag: true, false, or nil when not recorded.
+    # Claude Code flags failed calls with is_error, so an unflagged Claude result
+    # is never a failure, whatever its text says. Codex flags only MCP calls and
+    # old shell output, so an unflagged Codex result is judged by its text; its
+    # newer "Exit code: N" is prose the gem does not parse. Codex records no
+    # denial or hook block at all, so for Codex those come from the text only.
     def failure_kind(flag, text)
-      return nil if flag == false
+      return nil if flag == false || (flag.nil? && agent == :claude)
       return :denied if text.match?(DENIED)
       return :hook if text.match?(HOOK_BLOCK)
 
       :error if flag || text.match?(FAILED_EXIT)
-    end
-
-    # true or false where the record carries Claude's is_error, nil where the
-    # format has no such flag.
-    def error_flag(raw, call_id)
-      content = raw.is_a?(Hash) ? raw.dig('message', 'content') : nil
-      return nil unless content.is_a?(Array)
-
-      content.any? { |item| item.is_a?(Hash) && item['tool_use_id'] == call_id && item['is_error'] == true }
-    end
-
-    # Codex stores some outputs as an array of text items; the reader hands
-    # that array over as JSON, so it is flattened back to its text here.
-    def result_text(message, part)
-      output = message.raw.is_a?(Hash) ? message.raw.dig('payload', 'output') : nil
-      return part.text.to_s unless output.is_a?(Array)
-
-      output.filter_map { |item| item['text'] if item.is_a?(Hash) }.join("\n")
     end
 
     def add_user_text(message)

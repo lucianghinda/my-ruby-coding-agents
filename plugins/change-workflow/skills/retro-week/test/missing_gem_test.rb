@@ -22,6 +22,16 @@ class MissingGemTest < Minitest::Test
     end
   end
 
+  def test_an_older_gem_gets_the_same_install_command
+    Dir.mktmpdir('retro-week-shim') do |shim|
+      File.write(File.join(shim, 'agent_sessions.rb'), "module Agent; module Sessions; VERSION = '0.4.1'; end; end\n")
+      _, err, status = Open3.capture3(ruby_env_cleared, RbConfig.ruby, '-I', shim, SCRIPT)
+
+      assert_equal 1, status.exitstatus
+      assert_includes err, 'agent_sessions gem, 0.5.0 or newer. Install it with: gem install agent_sessions'
+    end
+  end
+
   private
 
   # The child Ruby must not load this process's bundle.

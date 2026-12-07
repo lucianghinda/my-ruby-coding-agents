@@ -1,5 +1,20 @@
 ## [Unreleased]
 
+- `retro-week/scripts/session_digest.rb` uses `agent_sessions` 0.5 and drops
+  its own workarounds for 0.4: tool failures come from the gem's error flag,
+  Codex interrupts from its recorded stops (only user stops count), and
+  `--session` finds a session through the gem. An id prefix that matches
+  more than one session now names them all instead of picking one. Codex
+  still records no denials or hook blocks, so for Codex those come from the
+  output text only.
+- The gem now depends on `agent_sessions` (~> 0.5). The digest says
+  `gem install agent_sessions` when it finds an older version.
+- Upgrading: run `gem update my-ruby-coding-agents` (it brings
+  `agent_sessions` 0.5) and update the plugin
+  (`claude plugin marketplace update my-ruby-coding-agents`, then
+  `claude plugin update change-workflow@my-ruby-coding-agents`). You need
+  both.
+
 ## [0.6.0] - 2026-12-04
 
 - `change-workflow` 0.3.0 adds two retro skills, adapted from Matt Pocock's

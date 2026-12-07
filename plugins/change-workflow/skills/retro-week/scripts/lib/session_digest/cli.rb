@@ -12,7 +12,9 @@ module SessionDigest
   # the agent_sessions gem and prints a digest of each one.
   class CLI
     DEFAULT_AGENTS = %i[claude codex].freeze
-    INSTALL_HINT = 'session_digest.rb needs the agent_sessions gem. Install it with: gem install agent_sessions'
+    MINIMUM_GEM = '0.5.0'
+    INSTALL_HINT = "session_digest.rb needs the agent_sessions gem, #{MINIMUM_GEM} or newer. " \
+                   'Install it with: gem install agent_sessions'
 
     USAGE = <<~TEXT
       Usage: session_digest.rb [window] [options]
@@ -57,9 +59,11 @@ module SessionDigest
 
     private
 
+    # The plugin updates apart from the gem, so an older agent_sessions can
+    # still be the one installed.
     def load_gem
       require 'agent_sessions'
-      true
+      Gem::Version.new(Agent::Sessions::VERSION) >= Gem::Version.new(MINIMUM_GEM)
     rescue LoadError
       false
     end
@@ -123,10 +127,13 @@ module SessionDigest
 
     def run_one
       skipped = []
-      session = agents.lazy.flat_map { |agent| all_sessions(agent, skipped) }.find { |candidate| named?(candidate) }
+      session = agents.lazy.filter_map { |agent| find_session(agent, skipped) }.first
       return fail_with("No session matches #{@options.session} for #{agents.join(', ')}.") unless session
 
       print_sessions("session #{session.id}", [session], skipped)
+    rescue Agent::Sessions::AmbiguousSession => e
+      fail_with("#{@options.session} matches more than one session; give more of the id: " \
+                "#{e.candidates.map(&:id).join(', ')}")
     end
 
     def print_sessions(label, sessions, skipped)
@@ -167,15 +174,24 @@ module SessionDigest
       []
     end
 
-    def all_sessions(agent, skipped)
-      Agent::Sessions.sessions(agent, env: @env).to_a
+    # By exact id, an id prefix of 8 or more characters, or a path (with a "/"
+    # or a leading "~"). find raises ArgumentError for a shorter key that is no
+    # id, which here just means no match.
+    def find_session(agent, skipped)
+      Agent::Sessions.find(agent, @options.session, env: @env)
+    rescue ArgumentError
+      nil
+    rescue Agent::Sessions::AmbiguousSession
+      raise
     rescue Agent::Sessions::Error, SystemCallError => e
       skipped << "#{agent}: #{e.class.name.split('::').last}: #{e.message}"
-      []
+      nil
     end
 
+    # until: cannot replace this check: it drops a session that began in the
+    # window but was still changing after it closed.
     def began_before_end?(session)
-      first = reader_for(session).each_message.lazy.filter_map(&:at).first
+      first = reader_for(session).first_message_at
       (first || session.started_at || session.updated_at) < window.to
     rescue Agent::Sessions::Error, SystemCallError
       true
@@ -188,11 +204,10 @@ module SessionDigest
       nil
     end
 
-    # Only the Claude reader takes resolve_spills; the digest never needs the
-    # spilled tool output, so it is not read.
+    # The digest never needs spilled tool output, so it is not read. Readers
+    # that have no spills ignore the option.
     def reader_for(session)
-      options = session.agent == :claude ? { resolve_spills: false } : {}
-      Agent::Sessions.read(session, **options)
+      Agent::Sessions.read(session, resolve_spills: false)
     end
 
     def in_project?(session)
@@ -200,13 +215,6 @@ module SessionDigest
       wanted = @options.project
       expanded = File.expand_path(wanted)
       project == expanded || project.start_with?("#{expanded}/") || File.basename(project) == wanted
-    end
-
-    def named?(session)
-      wanted = @options.session
-      return true if session.id == wanted || session.path == File.expand_path(wanted)
-
-      wanted.length >= 8 && session.id.start_with?(wanted)
     end
   end
 end
