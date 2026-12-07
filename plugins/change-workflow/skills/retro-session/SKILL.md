@@ -50,7 +50,9 @@ is not set, stop and ask; never pick a folder, and never write into a repository
    - **"Yesterday's session in repo X":** `ruby "$DIGEST" --list --from yesterday --project X`.
      When more than one session matches, show the list and ask which one.
 
-   The script needs Ruby 3.2 or newer and the `agent_sessions` gem. When it prints
+   When `--session` says the id matches more than one session, show the ids it names and ask which one.
+
+   The script needs Ruby 3.2 or newer and the `agent_sessions` gem 0.5 or newer. When it prints
    `gem install agent_sessions`, tell the user that and stop; do not install gems yourself. When
    `$DIGEST` does not exist (this skill installed alone), use the gem's own command:
    `agent-sessions list --since 2d --json`.

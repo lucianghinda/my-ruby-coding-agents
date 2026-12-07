@@ -106,6 +106,28 @@ class CLITest < Minitest::Test
     assert_includes err, 'No session matches nope'
   end
 
+  def test_a_prefix_shared_by_two_sessions_names_both
+    twin = "#{CODEX_ID[0, 8]}-0000-7000-8000-000000000000"
+    write_codex(@home, twin, [{ timestamp: '2026-12-01T12:00:00Z', type: 'session_meta', payload: { id: twin } }],
+                mtime: Time.local(2026, 12, 1, 18))
+    status, _, err = run_digest(@home, '--session', CODEX_ID[0, 8])
+
+    assert_equal 1, status
+    assert_includes err, 'matches more than one session; give more of the id:'
+    assert_includes err, CODEX_ID
+    assert_includes err, twin
+  end
+
+  def test_codex_text_items_flags_and_user_stops_reach_the_digest
+    write_codex(@home, CODEX_ID, codex_records + codex_stops_and_text_items, mtime: Time.local(2026, 12, 1, 18))
+    _, out, = run_digest(@home, '--agents', 'codex')
+
+    assert_includes out, "errors (2):\n  - exec: {\"output\":\"1 failure\""
+    assert_includes out, '  - exec: Process exited with code 2 Wall time: 1.2s'
+    assert_includes out, 'interrupts: 1'
+    refute_includes out, 'turn_aborted'
+  end
+
   def test_the_listing_does_not_read_sessions
     _, out, = run_digest(@home, '--list')
 
@@ -204,6 +226,17 @@ class CLITest < Minitest::Test
       { timestamp: '2026-12-01T12:02:00Z', type: 'event_msg',
         payload: { type: 'token_count', info: { total_token_usage: { input_tokens: 100, cached_input_tokens: 40,
                                                                      output_tokens: 15 } } } }
+    ]
+  end
+
+  def codex_stops_and_text_items
+    output = [{ type: 'input_text', text: "Process exited with code 2\n" }, { type: 'input_text', text: 'Wall time: 1.2s' }]
+    [
+      codex_item(type: 'function_call', name: 'exec', call_id: 'c2', arguments: '{"cmd":"bin/rails test"}'),
+      codex_item(type: 'function_call_output', call_id: 'c2', output: output),
+      { timestamp: '2026-12-01T12:03:00Z', type: 'event_msg', payload: { type: 'turn_aborted', reason: 'interrupted' } },
+      codex_item(codex_text('user', '<turn_aborted>The user interrupted the turn.</turn_aborted>')),
+      { timestamp: '2026-12-01T12:04:00Z', type: 'event_msg', payload: { type: 'turn_aborted', reason: 'replaced' } }
     ]
   end
 

@@ -28,7 +28,7 @@ module DigestTestHelpers
 
   def text(value) = Sessions::Part.new(type: :text, text: value)
   def call(name, input, id) = Sessions::Part.new(type: :tool_use, name: name, text: input, call_id: id)
-  def result(value, id) = Sessions::Part.new(type: :tool_result, text: value, call_id: id)
+  def result(value, id, error: nil) = Sessions::Part.new(type: :tool_result, text: value, call_id: id, error: error)
 
   def trip(*messages) = Sessions::RoundTrip.new(index: 0, messages: messages, usage: nil, recorded: false)
 

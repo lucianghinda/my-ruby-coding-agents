@@ -26,5 +26,5 @@ Gem::Specification.new do |spec|
 
   # Read by the change-workflow retro-week digest script to find and read
   # Claude Code and Codex sessions.
-  spec.add_dependency "agent_sessions", "~> 0.4"
+  spec.add_dependency "agent_sessions", "~> 0.5"
 end

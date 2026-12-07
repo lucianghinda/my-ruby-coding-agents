@@ -53,7 +53,7 @@ repository. When the file exists, update it instead of writing a second one.
    machine, and `--agents claude` narrows it. For a long week, run `--list` first, then digest per
    `--project`, or lower `--max-prompts`. `--json` gives the same data as JSON.
 
-   The script needs Ruby 3.2 or newer and the `agent_sessions` gem, which comes with the
+   The script needs Ruby 3.2 or newer and the `agent_sessions` gem 0.5 or newer, which comes with the
    `my-ruby-coding-agents` gem. When it prints `gem install agent_sessions`, tell the user that and
    stop; do not install gems yourself. A session the gem cannot read is listed as `skipped` and the
    rest still run; name the skipped ones in the retro.
@@ -61,6 +61,8 @@ repository. When the file exists, update it instead of writing a second one.
    Each digest block holds the agent, project, start and end time, the user's prompts (truncated),
    tool calls by name, failed calls, denied calls, hook blocks, corrections (a later prompt that
    pushes back, a heuristic), interrupts, skills used and token usage when the store records it.
+   Codex does not record denials or hook blocks, so for Codex those two come from the tool output
+   text only and can be missed.
 
 2. **Find repeated friction first.** The same failure, denial, hook block or correction in two or
    more sessions is the most valuable finding of the week. Then the one-off failures that cost the

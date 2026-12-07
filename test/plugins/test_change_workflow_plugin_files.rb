@@ -74,7 +74,8 @@ class TestChangeWorkflowPluginFiles < Minitest::Test
     spec = Gem::Specification.load(File.join(REPO, "my-ruby-coding-agents.gemspec"))
     dependency = spec.runtime_dependencies.find { |dep| dep.name == "agent_sessions" }
     assert dependency, "agent_sessions must be a runtime dependency"
-    assert dependency.requirement.satisfied_by?(Gem::Version.new("0.4.1"))
+    assert dependency.requirement.satisfied_by?(Gem::Version.new("0.5.0"))
+    refute dependency.requirement.satisfied_by?(Gem::Version.new("0.4.1")), "the digest needs agent_sessions 0.5"
   end
 
   def test_the_readme_credits_the_retro_source_with_its_license
