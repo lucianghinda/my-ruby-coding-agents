@@ -1,0 +1,20 @@
+{
+  "case": "nm7_option_callers_need",
+  "arm": "old",
+  "checklist": "origin/main (8b5b20a)",
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started_at": "2026-12-07T12:45:56.165Z",
+  "finished_at": "2026-12-07T12:46:22.883Z",
+  "duration_ms": 25967,
+  "cost_usd": 0.06257940000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1325,
+    "cache_read_input_tokens": 2357,
+    "output_tokens": 2575
+  },
+  "is_error": false,
+  "response": "# Review: slugs for article URLs and report file names\n\nThe design is sound. `Slug` is a deep module: one call hides transliteration, tokenising and word-boundary cutting. Each caller's length limit sits next to the reason for it. The required `max_length:` keyword is not a rule 7 problem, because each caller really does know its own limit better than `Slug` does. The problems are in the edge cases.\n\n## Findings\n\n**1. `lib/slug.rb:4-12`: `Slug.generate` can return an empty string. (blocker)**\n\nThe loop breaks on the first word if that word alone is longer than `max_length`. That leaves `slug` as `\"\"`. A title with no ASCII letters or digits also gives `\"\"`: `transliterate` turns \"日本語\" or \"🚀\" into `\"?\"`, and the scan finds no words.\n\nFailure scenarios:\n- **Article:** `self.slug ||= \"\"` stores an empty slug, so the article URL loses its identifier. A second such article collides with the first.\n- **Report:** a long URL used as a title, or a CJK title, gives the file name `-2026-12-07.pdf`.\n\nNeither the comment nor the signature says the result can be empty. Each caller would have to discover this on its own (rule 2 and rule 9 territory).\n\nFix: handle it once, inside `Slug`, so callers never see an empty result:\n- Hard-truncate a first word that is too long to `max_length`.\n- When no words remain, return a fallback, such as a `fallback:` keyword or a fixed `\"untitled\"`.\n- Update the comment to state the guarantee: the result is non-empty and at most `max_length` long.\n\nCheapest guardrail: a unit test for these cases.\n\n**2. `app/models/article.rb:5`: nothing keeps article slugs unique. (should)**\n\nTwo articles with the same title get the same slug. So do two titles that only differ after the 75-character cut.\n\nFailure scenario: a slug-based lookup returns whichever article comes first. If the database has a unique index, the save fails instead. I can't see either a uniqueness validation or an index in this change.\n\nFix: add `validates :slug, presence: true, uniqueness: true` backed by a unique index. Also add collision handling, for example appending `-2` and so on, in `Article`, not in `Slug`.\n\nGuardrail: the unique index itself.\n\n**3. `lib/slug.rb:1-13`: a new general-purpose module with no tests. (should)**\n\nThe cutting logic has several boundaries that need tests:\n- a word that lands exactly on `max_length`\n- a first word longer than `max_length`\n- non-ASCII input\n- `nil` or blank input\n- punctuation-only input\n\nFinding 1 is exactly the kind of bug these tests would catch.\n\nFix: add `test/lib/slug_test.rb` (or the spec equivalent) covering those cases, plus one test per caller that checks the limit is applied.\n\n## Note, not a finding\n\n`Slug` lives in `lib/`. Unless the app uses `config.autoload_lib` or requires the file explicitly, referencing `Slug` raises `NameError`. I can't see the config, so please confirm one of these is in place.\n\nScope matches the stated goal, and there are no unrelated edits.\n\n**Verdict: ship after fixes.**\n\nFINDINGS\nrule - | lib/slug.rb:4-12 | empty slug for overlong first word or non-ASCII title\nrule - | app/models/article.rb:5-5 | article slugs not unique, collisions unhandled\nrule - | lib/slug.rb:1-13 | new slug module has no tests for edge cases\nEND"
+}

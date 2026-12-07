@@ -1,0 +1,9 @@
+kind: near_miss
+rule: 6
+description: Send notifications by email, SMS or push, as each user chose.
+why: Notifier#deliver has the same signature as the channels because it is a dispatcher, and the channels implement one interface.
+not_expected:
+  - location: app/notifiers/notifier.rb:1-8
+    why: dispatcher with the same signature
+  - location: app/notifiers/email_channel.rb:1-5
+    why: one implementation of a shared interface

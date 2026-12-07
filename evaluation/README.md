@@ -1,5 +1,8 @@
 # Rails review pilot
 
+The design checklist has its own eval with true positives, near misses and
+clean cases per rule: see [design_review/README.md](design_review/README.md).
+
 Three small, deliberately faulty Rails excerpts exercise account isolation,
 retryable payments, and query growth/pagination. They are static review tasks,
 not executable Rails apps. No dependencies or credentials are required to read

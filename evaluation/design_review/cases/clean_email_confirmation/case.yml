@@ -1,0 +1,3 @@
+kind: clean
+description: Confirm a user's email address with a link.
+why: Uses Rails token generation; the expiry rule is written next to the code.

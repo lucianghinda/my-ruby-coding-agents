@@ -1,0 +1,20 @@
+{
+  "case": "r8_repeated_block",
+  "arm": "new",
+  "checklist": "working tree",
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started_at": "2026-12-07T12:45:01.724Z",
+  "finished_at": "2026-12-07T12:45:17.560Z",
+  "duration_ms": 15049,
+  "cost_usd": 0.040318,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1328,
+    "cache_read_input_tokens": 4230,
+    "output_tokens": 1442
+  },
+  "is_error": false,
+  "response": "# Review: print the billing address on invoice PDFs\n\n## Findings\n\n### 1. `should`: address formatting now lives in two classes\n\n**rule 4: two modules both know one format (leakage); also rule 8: repeated code**\n\n- **Where:** `app/pdfs/invoice_address.rb:6-17` repeats `app/labels/shipping_label.rb:6-17` line for line. The only difference is which country counts as \"home\": `seller_country_code` in one, `origin_country_code` in the other.\n- **What is duplicated:** the postal format rules. These are the line order, the optional `line2`, the US/CA/AU \"city region postal\" pattern versus \"postal city\" for everyone else, and the upper-cased country line for foreign addresses.\n- **Failure scenario:** someone adds GB, which puts the postcode on its own line, or JP, or a missing `region_code` guard. They fix it in `ShippingLabel` because that is where the carrier complained. Invoices keep printing the old format, so a customer's invoice and shipping label show the same address differently. The next copy (packing slips, order emails) will be pasted from whichever version is nearest, and the copies drift further apart.\n- **Fix:** move the formatting into one place that owns it. For example, `Address#postal_lines(home_country_code:)`, or a small `PostalAddressFormatter.new(address, home_country_code:).lines`. Then:\n  - `ShippingLabel#address_lines` becomes `@shipment.address.postal_lines(home_country_code: @shipment.origin_country_code)`.\n  - `InvoiceAddress#lines` becomes `@invoice.billing_address.postal_lines(home_country_code: @invoice.seller_country_code)`.\n  - After that, `InvoiceAddress` is shallow and can be inlined into the invoice PDF code (rule 1).\n  - The home country is a parameter on purpose, because the two callers truly need different values (rule 7 \"Don't flag\").\n- **Cheapest guardrail:**\n  1. A test for the shared formatter that covers domestic, US/CA/AU, other-country and blank-`line2` cases.\n  2. `flay` in CI, which would flag this 10-line copy straight away.\n\n## Not flagged\n\n- I did not report missing tests as a separate finding. With no other rules in the repository, I folded them into the guardrail above.\n- The local variable `lines` shadows the method `lines` in `InvoiceAddress`. It is harmless and goes away with the fix.\n\n**Verdict:** ship after fixes.\n\nFINDINGS\nrule 4 | app/pdfs/invoice_address.rb:6-17 | address format duplicated from ShippingLabel\nEND"
+}

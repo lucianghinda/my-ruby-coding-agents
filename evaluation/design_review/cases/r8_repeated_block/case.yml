@@ -1,0 +1,10 @@
+kind: true_positive
+rule: 8
+description: Print the billing address on invoice PDFs.
+why: The same nine-line address formatting is copied in two classes.
+expected:
+  - rules: [8, 4]
+    flag: repeated code
+    locations:
+      - app/labels/shipping_label.rb:7-16
+      - app/pdfs/invoice_address.rb:7-16

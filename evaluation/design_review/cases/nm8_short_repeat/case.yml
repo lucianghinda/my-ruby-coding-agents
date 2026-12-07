@@ -1,0 +1,9 @@
+kind: near_miss
+rule: 8
+description: Add a monthly usage report email and a storage cleanup job.
+why: The repeated guard is one line; extracting it adds a method and saves nothing.
+not_expected:
+  - location: app/jobs/usage_report_job.rb:3
+    why: one repeated line
+  - location: app/jobs/storage_cleanup_job.rb:3
+    why: one repeated line

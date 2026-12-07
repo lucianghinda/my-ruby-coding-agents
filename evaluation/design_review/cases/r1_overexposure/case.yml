@@ -1,0 +1,11 @@
+kind: true_positive
+rule: 1
+description: Add CSV export for orders and customers.
+why: Every caller must pass six CSV options although both use the same values (overexposure; no defaults).
+expected:
+  - rules: [1, 7]
+    flag: common use must pass every rare CSV option
+    locations:
+      - app/services/csv_export.rb:4-12
+      - app/controllers/exports_controller.rb:3-4
+      - app/controllers/exports_controller.rb:9-10

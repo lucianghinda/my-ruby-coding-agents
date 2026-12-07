@@ -1,0 +1,10 @@
+kind: true_positive
+rule: 3
+description: Pay sellers out in their bank account's currency.
+why: Currency.convert looks exact but may use a rate up to a day old; payouts depend on that detail and cannot see or control it.
+expected:
+  - rules: [3]
+    flag: simple-looking convert hides a cached rate up to 24h old
+    locations:
+      - app/services/currency.rb:2-10
+      - app/jobs/payout_job.rb:3

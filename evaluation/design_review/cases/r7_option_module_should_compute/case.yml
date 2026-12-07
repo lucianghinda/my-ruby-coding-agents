@@ -1,0 +1,11 @@
+kind: true_positive
+rule: 7
+description: Rate limit login and password reset attempts per IP.
+why: redis_key_ttl_seconds must always equal the window; callers cannot choose it better than RateLimiter can.
+expected:
+  - rules: [7, 1]
+    flag: option the module should compute
+    locations:
+      - app/services/rate_limiter.rb:3
+      - app/controllers/sessions_controller.rb:3
+      - app/controllers/password_resets_controller.rb:3-4

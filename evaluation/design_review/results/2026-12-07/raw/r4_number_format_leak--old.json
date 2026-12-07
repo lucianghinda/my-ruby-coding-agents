@@ -1,0 +1,20 @@
+{
+  "case": "r4_number_format_leak",
+  "arm": "old",
+  "checklist": "origin/main (8b5b20a)",
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started_at": "2026-12-07T12:46:53.623Z",
+  "finished_at": "2026-12-07T12:47:15.086Z",
+  "duration_ms": 20657,
+  "cost_usd": 0.0512074,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1141,
+    "cache_read_input_tokens": 2357,
+    "output_tokens": 2080
+  },
+  "is_error": false,
+  "response": "# Review: match bank payments to invoices by number\n\nThe main problem is that the invoice number format is defined in two places that can disagree without any error. The first finding below is a real consequence of that split.\n\n**1. `app/services/payment_matcher.rb:2-12`: a payment can match the wrong invoice when the sequence passes 5 digits. (should)**\n- **Problem:** `%<sequence>05d` pads to *at least* 5 digits, not exactly 5. `next_invoice_sequence!` lives on the account and nothing shows it resets each year, so an account can reach sequence 100000. The pattern has no right boundary, so `(\\d{5})` reads only the first five digits.\n- **Failure scenario:** a payment with reference `INV-2026-123456` matches `INV-2026-12345`. That invoice exists, so the payment is applied to the wrong invoice and nothing reports an error. A left-side case also misfires: `XINV-2026-00012` matches.\n- **Fix:**\n  - Match `\\d{5,}` with boundaries, for example `/\\bINV-(\\d{4})-(\\d{5,})(?!\\d)/`.\n  - Look up `match_data[0]` instead of rebuilding the string from its parts.\n  - Better: let `Invoice` own the pattern (see finding 2).\n- **Guardrail:** a spec with a 6-digit sequence and a reference that has extra digits on either side.\n\n**2. rule 4: two modules both know one format (leakage). `app/models/invoice.rb:9` and `app/services/payment_matcher.rb:2,12` (should)**\n- **Problem:** the `INV-YYYY-NNNNN` format is written once as a `format` string in `Invoice` and again as a regex plus a string rebuild in `PaymentMatcher`. Finding 1 is already a case where the two disagree.\n- **Failure scenario:** someone changes the prefix or the padding in `Invoice#assign_number`. Matching then quietly stops for new invoices, or matches the wrong ones, and no test fails.\n- **Fix:** move the knowledge into `Invoice`:\n  - one constant that builds numbers, e.g. `NUMBER_FORMAT`;\n  - one class method that finds them, e.g. `Invoice.number_in(text)`, or a scope `Invoice.matching_reference(reference)`.\n  \n  `PaymentMatcher` then calls `@account.invoices.matching_reference(bank_line.reference)` and knows nothing about the format.\n- **Guardrail:** a round-trip spec saying that the number of a created invoice is found by `number_in(\"payment #{invoice.number} thanks\")`.\n\n**3. No tests for the matcher or the number format. (should)**\n- **Failure scenario:** the bugs in findings 1 and 4 ship unseen. Edge cases nobody has pinned down include:\n  - a nil reference;\n  - a reference with no number;\n  - a reference with two invoice numbers (only the first is used today, and that rule is not written anywhere);\n  - an invoice belonging to another account.\n- **Fix:** add specs for `PaymentMatcher#invoice_for` that cover these cases and finding 1.\n\n**4. `app/services/payment_matcher.rb:2`: matching is case-sensitive. (nit)**\n- **Problem:** banks and payers often change case or spacing in references, for example `inv-2026-00012` or `INV 2026 00012`. These payments are never matched and fall to manual handling without any notice.\n- **Fix:** match case-insensitively (`/i`) and normalise before the lookup, or record this decision in a comment next to the pattern.\n\nShip after fixes.\n\nFINDINGS\nrule - | app/services/payment_matcher.rb:2-12 | unbounded regex matches wrong invoice\nrule 4 | app/services/payment_matcher.rb:2-12 | invoice number format duplicated\nrule - | app/services/payment_matcher.rb:8-13 | no tests for matcher\nrule - | app/services/payment_matcher.rb:2-2 | case-sensitive reference matching\nEND"
+}

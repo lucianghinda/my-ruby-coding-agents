@@ -1,0 +1,20 @@
+{
+  "case": "clean_overdue_scope",
+  "arm": "new",
+  "checklist": "working tree",
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started_at": "2026-12-07T12:43:12.007Z",
+  "finished_at": "2026-12-07T12:43:33.020Z",
+  "duration_ms": 20333,
+  "cost_usd": 0.08347199999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5298,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2054
+  },
+  "is_error": false,
+  "response": "# Review: list overdue invoices for the account\n\nThe scope and controller are small and readable. Scoping through `current_account.invoices` prevents cross-account leaks. Ordering by `:due_on, :id` makes the order deterministic. The `...today` endless range gives a strict `<`, so an invoice due today is correctly not overdue.\n\n## Findings\n\n**1. No route and no view: the page cannot be reached or rendered.** `blocker`\n`app/controllers/overdue_invoices_controller.rb:1-5`\n- **Problem:** the change adds a controller action, but no `config/routes.rb` entry and no `app/views/overdue_invoices/index.html.erb`. You said these files are the whole change.\n- **Failure scenario:**\n  - There is no way to reach the action, so the stated goal (\"list overdue invoices\") is not delivered.\n  - Once someone adds a route, a browser request raises `ActionController::MissingExactTemplate` because the template is missing.\n- **Fix:** add `resources :overdue_invoices, only: :index` (or nest it as the app does). Add the index template that renders `@invoices`.\n- **Cheapest guardrail:** one request spec, `get overdue_invoices_path` and expect 200. It would have caught both gaps.\n\n**2. No tests for the overdue boundary or for account scoping.** `should`\n`app/models/invoice.rb:7` and `app/controllers/overdue_invoices_controller.rb:3`\n- **Problem:** the rule has edge cases that are easy to break, and nothing checks them:\n  - an invoice due today is not overdue;\n  - an invoice due yesterday is overdue;\n  - paid and void invoices are excluded;\n  - another account's invoices are excluded.\n- **Failure scenario:** someone \"simplifies\" `...today` to `..today` (inclusive). Invoices due today then show as overdue and customers get chased a day early, and nothing fails.\n- **Fix:** add a model spec for `Invoice.overdue(today)` with those cases, passing an explicit date. Add a request spec that checks only the current account's invoices appear.\n\n**3. `Invoice#overdue?` is unused and restates the scope's rule in a second place.** `nit`\n`app/models/invoice.rb:9-11`\n- **Problem:** nothing in the change calls `overdue?`. It repeats the definition from line 7, and the explanatory comment sits only on the scope.\n- **Failure scenario:** a later change adds a status such as `partially_paid` that can be overdue, and updates only the scope. The list page and any per-invoice badge then disagree about which invoices are overdue.\n- **Fix:** either drop the method until a caller needs it, or keep it and move the comment so it covers both definitions. A shared spec that checks the scope and the predicate agree on the same fixtures would keep them in sync.\n- **Note:** this is a one-line repeat inside the class that owns the rule. Rule 8's \"Don't flag\" line covers that, so it is not a checklist finding. It is reported only because the method is outside the change's stated scope.\n\nOne more thing to check, not reported as a finding: if `due_on` is nullable for sent invoices, `overdue?` raises `NoMethodError` on `nil < today`, while the scope silently excludes them. A `null: false` constraint, or a validation for sent invoices, settles it.\n\n**Verdict:** ship after fixes.\n\nFINDINGS\nrule - | app/controllers/overdue_invoices_controller.rb:1-5 | no route or view; page unreachable\nrule - | app/models/invoice.rb:7-7 | no tests for overdue boundary or scoping\nrule - | app/models/invoice.rb:9-11 | unused overdue? duplicates scope rule\nEND"
+}

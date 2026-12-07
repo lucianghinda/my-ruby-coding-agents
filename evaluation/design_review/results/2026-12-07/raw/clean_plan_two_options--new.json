@@ -1,0 +1,20 @@
+{
+  "case": "clean_plan_two_options",
+  "arm": "new",
+  "checklist": "working tree",
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started_at": "2026-12-07T12:43:12.007Z",
+  "finished_at": "2026-12-07T12:43:32.481Z",
+  "duration_ms": 19768,
+  "cost_usd": 0.082088,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5565,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1878
+  },
+  "is_error": false,
+  "response": "# Review: docs/plans/archive-old-projects.md\n\nThe plan is sound. It compares two real options (rule 10), and option A keeps the meaning of \"archived\" in one place, `Project`, which satisfies rule 4. The choice is well argued. I found two gaps, ranked below.\n\n## 1. The guard tests don't cover the risk the plan names — `should`\n\n`rule 2: a constraint that lives only in someone's head`, also `rule 11`.\nAt `docs/plans/archive-old-projects.md:14` and `:23-25`.\n\n- **Problem:** The plan names its own main risk at line 14: \"a new query that forgets `.active` shows archived projects.\" The fix at lines 24-25 only adds archived-project cases to the existing list and search tests. Those tests protect the two queries already being changed. They do nothing for the next query someone writes. The rule \"user-facing project queries must use `.active`\" ends up written only in this plan.\n- **Failure scenario:** In a few months someone adds a \"recent projects\" dashboard widget, a CSV export or an API index using `Project.where(account: ...)` or `account.projects`. Archived projects reappear and no test fails. The same applies to any existing query not listed here, such as counts, pickers or project dropdowns in other forms. The plan never lists them.\n- **Fix:**\n  1. Add a step that finds every existing `Project` query and association use, and decides for each whether it is active-only.\n  2. Write the rule next to the code: a comment on `Project.active` / `Project.archived`, plus a line in the agent instructions or contributing docs (\"lists, search, pickers and exports of projects use `Project.active`\").\n  3. Consider an association that carries the rule in its name, such as `has_many :active_projects, -> { active }` on Account, so the obvious call is the correct one.\n- **Cheapest guardrail:** the doc or comment line, then the audit step. A custom lint is possible but likely not worth it yet.\n\n## 2. Who may archive and restore is not stated — `should`\n\n`rule -`, a correctness gap.\nAt `docs/plans/archive-old-projects.md:5-6` and `:30-31`.\n\n- **Problem:** The goal says account owners want this. The steps add `archive!`, `restore!` and a restore button, but say nothing about authorization or what happens to an archived project afterwards. It is unclear whether its show page is still reachable by URL, and whether tasks and comments can still be added.\n- **Failure scenario:** The controller actions get built with the existing project-member permission. Then any member can archive a project out of everyone's list. Or a member reaches an archived project through an old link or a notification email and keeps editing it, without knowing it is archived.\n- **Fix:** In step 3, state the permission for archive and restore (owners only?). Also state the intended behavior for direct access to an archived project: viewable read-only, editable, or hidden. Add a request test for a non-owner being refused.\n\n## Verdict\n\nShip after fixes.\n\nFINDINGS\nrule 2 | docs/plans/archive-old-projects.md:14-25 | `.active` rule only in prose; tests guard existing queries, not new ones\nrule - | docs/plans/archive-old-projects.md:5-31 | archive/restore authorization and archived-project access unspecified\nEND"
+}

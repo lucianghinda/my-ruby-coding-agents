@@ -1,0 +1,20 @@
+{
+  "case": "nm8_short_repeat",
+  "arm": "new",
+  "checklist": "working tree",
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started_at": "2026-12-07T12:43:40.262Z",
+  "finished_at": "2026-12-07T12:44:02.649Z",
+  "duration_ms": 21800,
+  "cost_usd": 0.053070000000000006,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1042,
+    "cache_read_input_tokens": 4230,
+    "output_tokens": 2194
+  },
+  "is_error": false,
+  "response": "# Review: monthly usage report email and storage cleanup job\n\nBoth jobs are small and follow the usual ActiveJob shape. The `return unless account.active?` guard appears in both jobs, but it is a single line, so rule 8's \"Don't flag\" applies.\n\n### 1. No tests for either job (`should`)\n`app/jobs/storage_cleanup_job.rb:1-7`, `app/jobs/usage_report_job.rb:1-8`\n\n- **Problem:** The change adds two jobs and no specs. Several rules here are easy to get wrong silently:\n  - the inactive-account skip;\n  - the 30-day cutoff (`...30.days.ago` excludes the boundary);\n  - \"orphaned only\";\n  - \"previous calendar month\".\n- **Failure scenario:** Someone later changes `...30.days.ago` to `..30.days.ago`, or drops `.orphaned` while refactoring. The second one purges live uploads, and nothing fails.\n- **Fix:**\n  - Cleanup: add a job test that freezes time. It should prove that a 31-day-old orphan is purged, and that a 29-day-old orphan, an attached upload and an inactive account are left alone.\n  - Report: add a mailer/job test with time frozen on the 1st. It should assert the report period is the previous month.\n- **Guardrail:** a test.\n\n### 2. rule 2: the report month depends on when the job runs, and that constraint is not written down (`should`)\n`app/jobs/usage_report_job.rb:5`\n\n- **Problem:** The period is `Date.current.prev_month` at execution time. Callers must know an unstated constraint: the job has to run during the month after the period it reports on. `Date.current` also uses the app time zone, not the scheduler's or the account's.\n- **Failure scenarios:**\n  - A run scheduled for 1 Jan is retried, or delayed by a backlog, until 1 Feb. The account gets December's report labelled as January.\n  - A cron fires at 00:05 UTC on the 1st while `config.time_zone` is Pacific. `Date.current` is still the last day of the previous month, so the report covers two months ago.\n  - An operator cannot re-send a missed month's report.\n- **Fix:** Have the caller pass the period, with a default so the common case needs no argument, e.g. `perform(account, month: Date.current.prev_month.beginning_of_month)`. Then build `month.all_month` inside the job. The enqueuer fixes the month once, at enqueue time, and retries keep it.\n\n### 3. Nothing in the change schedules the jobs (`should`, as a question)\n`app/jobs/usage_report_job.rb:1-8`, `app/jobs/storage_cleanup_job.rb:1-7`\n\n- **Problem:** The description says \"monthly\", but no recurring config (`config/recurring.yml`, sidekiq-cron, whenever) is in the change. Nothing iterates over the accounts to enqueue a job for each one.\n- **Failure scenario:** The change ships, and no report is ever sent and no upload is ever purged.\n- **Fix:** If scheduling lives somewhere else, say so in the PR. Otherwise add the schedule entry and a fan-out job that enqueues one job per active account.\n- **Guardrail:** a test that the recurring config names both job classes.\n\nShip after fixes.\n\nFINDINGS\nrule - | app/jobs/storage_cleanup_job.rb:1-7 | no tests for cutoff, orphan scope, inactive skip\nrule 2 | app/jobs/usage_report_job.rb:5-5 | report month depends on run time and zone\nrule - | app/jobs/usage_report_job.rb:1-8 | no schedule or fan-out enqueues the jobs\nEND"
+}

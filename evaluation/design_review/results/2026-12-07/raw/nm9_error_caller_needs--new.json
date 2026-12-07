@@ -1,0 +1,20 @@
+{
+  "case": "nm9_error_caller_needs",
+  "arm": "new",
+  "checklist": "working tree",
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started_at": "2026-12-07T12:43:40.325Z",
+  "finished_at": "2026-12-07T12:44:00.390Z",
+  "duration_ms": 19359,
+  "cost_usd": 0.04917,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1197,
+    "cache_read_input_tokens": 4230,
+    "output_tokens": 1937
+  },
+  "is_error": false,
+  "response": "# Review: show the decline reason at checkout\n\nRule 9 does not apply here. Its \"Don't flag\" line names a declined payment as an error the caller needs to see. `Checkout::CardDeclined` is one documented exception, and the controller handles it in one place.\n\n## 1. A retry with another card reuses the declined attempt's idempotency key (blocker)\n\n`app/services/checkout.rb:7-9`\n\n- **Problem:** The idempotency key `\"order-#{order.id}\"` is the same for every charge attempt on an order. This change is meant to let the buyer read why the card was declined and try again, but every retry sends the same key.\n- **Failure scenario:**\n  1. The buyer's first card is declined, and they see \"Your card has insufficient funds.\"\n  2. They enter a second card and submit again.\n  3. The gateway sees a key it already used with different parameters (`payment_method`). Stripe-style gateways then either replay the stored decline or reject the request as an idempotency conflict.\n  4. If the old decline is replayed, the buyer sees the first card's decline message again. If the request is rejected, the gateway's error is not `CardDeclined`, so it is not rescued and becomes a 500.\n  5. Either way, the order can never be paid.\n- **Fix:** Scope the key to one attempt, for example `\"order-#{order.id}-#{payment_method_id}\"`. Better, generate a key per checkout attempt and carry it in the form, so a double submit is still deduplicated.\n- **Guardrail:** A request or service test that declines once, retries with another payment method, and expects success. A comment next to the key saying what it deduplicates would also help.\n\n## 2. The buyer can see the class name instead of a reason (should)\n\n`app/services/checkout.rb:9`, `app/controllers/checkouts_controller.rb:7`\n\n- **Problem:** Nothing handles a declined charge whose `decline_message` is `nil` or empty, which gateways often send for generic declines. `raise CardDeclined, nil` makes `declined.message` return `\"Checkout::CardDeclined\"`.\n- **Failure scenario:** A generic decline comes back without a message, and the buyer sees the alert \"Checkout::CardDeclined\". That breaks the comment's promise that the message is \"safe to show to the buyer\".\n- **Fix:** Fall back to a fixed buyer-facing text in the service, for example `charge.decline_message.presence || \"Your card was declined.\"`. Or give `CardDeclined` a default message.\n- **Guardrail:** A test for a decline with no message.\n\n## 3. The new behaviour has no test (should)\n\n`app/controllers/checkouts_controller.rb:6-8`, `app/services/checkout.rb:9`\n\n- **Problem:** The change adds a new error path, a new user-visible message and a 422 render, and no test covers any of them.\n- **Failure scenario:** Someone renames the exception or changes the rescue. Declines silently become 500s, and no test fails.\n- **Fix:** Add a request spec that stubs `PaymentGateway.charge` to return a declined charge. It should assert status 422, the decline reason in the page, and that the order is still unpaid.\n- **Guardrail:** That test.\n\n**Verdict:** ship after fixes\n\nFINDINGS\nrule - | app/services/checkout.rb:7-9 | idempotency key reused across retries\nrule - | app/services/checkout.rb:9-9 | nil decline message shows class name\nrule - | app/controllers/checkouts_controller.rb:6-8 | decline path has no test\nEND"
+}

@@ -1,0 +1,20 @@
+{
+  "case": "r6_pass_through_variable",
+  "arm": "old",
+  "checklist": "origin/main (8b5b20a)",
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started_at": "2026-12-07T12:47:15.087Z",
+  "finished_at": "2026-12-07T12:47:38.078Z",
+  "duration_ms": 22222,
+  "cost_usd": 0.05802739999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1526,
+    "cache_read_input_tokens": 2357,
+    "output_tokens": 2267
+  },
+  "is_error": false,
+  "response": "# Review: delivery dates in the user's time zone on invoice PDFs\n\nThe conversion is correct. `in_time_zone(@time_zone).to_date` is the right way to get the local calendar date of a UTC timestamp. If `current_user.time_zone` is nil, ActiveSupport returns the time unchanged, so nothing crashes. The concerns are about design and test coverage, not behaviour today.\n\n### 1. rule 6: a variable threaded through many calls (`should`)\n\n**Where:** `app/pdfs/invoice_pdf.rb:2-10` and `app/pdfs/invoice_body.rb:2-9`\n\n**Problem:** `time_zone` now travels controller → `InvoicePdf` → `InvoiceBody` → `InvoiceItemsTable`. Only the last class uses it. `InvoicePdf` and `InvoiceBody` gain a keyword argument, an ivar and a pass-through just to hand it on. The rule that \"dates on a PDF are shown in the reader's zone\" is now spread across every constructor in the chain.\n\n**Failure scenario:** someone adds an issue date or due date to `InvoiceHeader`, or a \"paid at\" line to a footer. That component has no `time_zone`, so the easy path is `invoice.issued_at.to_date`, which uses the server's zone. The PDF then shows the header date in UTC and the item dates in the user's zone, and an invoice issued at 23:30 local time shows two different days. The other option is threading yet another kwarg through `InvoicePdf`. Each new date-showing component repeats the same edit across files (change amplification).\n\n**Fix:** use the object that already reaches every component. `PdfDocument` is passed to every `draw`.\n- Construct it with `PdfDocument.new(title: @invoice.number, time_zone: @time_zone)`.\n- Give it a `document.date(time)` helper that does `time.in_time_zone(time_zone).to_date.iso8601`.\n- `InvoiceBody` and `InvoiceItemsTable` then drop their `time_zone:` argument.\n- Any future date on the PDF goes through one formatter, so the zone and the format are decided in one place.\n\nIf `PdfDocument` is shared with non-invoice PDFs, a small render-context object passed alongside `document` does the same job.\n\n**Guardrail:** one line in the docs or the class comment: \"PDF dates go through `document.date`; never call `to_date` in a PDF component.\"\n\n### 2. rule -: no test for the behaviour the change is about (`should`)\n\n**Where:** `app/pdfs/invoice_items_table.rb:10`\n\n**Problem:** the change contains no test. The point of the change is the date-boundary case, and nothing pins it.\n\n**Failure scenario:** someone later \"simplifies\" the line to `item.delivered_at.to_date`. A test run in UTC still passes and the regression ships. A user in Pacific/Auckland then sees yesterday's date for items delivered in their morning.\n\n**Fix:** add a test that renders the table or PDF with a `delivered_at` near midnight UTC. For example, `2026-01-01 22:00 UTC` with `time_zone: \"Pacific/Auckland\"` should show `2026-01-02`, and the same item with `\"UTC\"` should show `2026-01-01`. With finding 1's fix, the test targets `document.date` directly.\n\n**Guardrail:** the test itself.\n\n### Scope\n\nThe four files all serve the stated goal, and there are no unrelated edits.\n\n**Verdict:** ship after fixes.\n\nFINDINGS\nrule 6 | app/pdfs/invoice_pdf.rb:2-10 | time_zone threaded through, only passed on\nrule 6 | app/pdfs/invoice_body.rb:2-9 | pass-through time_zone argument\nrule - | app/pdfs/invoice_items_table.rb:10-10 | no test for time-zone date boundary\nEND"
+}

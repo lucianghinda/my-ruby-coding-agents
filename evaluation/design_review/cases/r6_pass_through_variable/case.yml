@@ -1,0 +1,10 @@
+kind: true_positive
+rule: 6
+description: Show item delivery dates in the user's time zone on invoice PDFs.
+why: time_zone is threaded through InvoicePdf and InvoiceBody, which never use it, to reach the table.
+expected:
+  - rules: [6]
+    flag: pass-through variable
+    locations:
+      - app/pdfs/invoice_pdf.rb:2-10
+      - app/pdfs/invoice_body.rb:2-9

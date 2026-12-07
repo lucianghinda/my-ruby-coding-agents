@@ -1,0 +1,9 @@
+kind: true_positive
+rule: 12
+description: Add an order summary endpoint for the mobile app.
+why: status means fulfilment on Order but payment in OrderSummary.
+expected:
+  - rules: [12]
+    flag: one name used for two things
+    locations:
+      - app/serializers/order_summary.rb:11

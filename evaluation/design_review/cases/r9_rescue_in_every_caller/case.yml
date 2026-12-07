@@ -1,0 +1,12 @@
+kind: true_positive
+rule: 9
+description: Store coordinates for customers, stores and delivery zones.
+why: Geocoding raises NotFound and every caller rescues it the same way; returning nil would define the error away.
+expected:
+  - rules: [9]
+    flag: exception every caller must handle
+    locations:
+      - app/services/geocoding.rb:2-7
+      - app/models/customer.rb:8-9
+      - app/controllers/stores_controller.rb:6-7
+      - app/jobs/delivery_zone_job.rb:5-6

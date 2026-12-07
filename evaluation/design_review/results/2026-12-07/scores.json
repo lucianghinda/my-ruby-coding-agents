@@ -1,0 +1,1291 @@
+{
+  "new": {
+    "cases": [
+      {
+        "case": "clean_email_confirmation",
+        "kind": "clean",
+        "rule": null,
+        "true_positives": [],
+        "misses": [],
+        "location_hits": [],
+        "false_positives": [],
+        "relabelled": [],
+        "other_findings": 4
+      },
+      {
+        "case": "clean_overdue_scope",
+        "kind": "clean",
+        "rule": null,
+        "true_positives": [],
+        "misses": [],
+        "location_hits": [],
+        "false_positives": [],
+        "relabelled": [],
+        "other_findings": 3
+      },
+      {
+        "case": "clean_plan_two_options",
+        "kind": "clean",
+        "rule": null,
+        "true_positives": [],
+        "misses": [],
+        "location_hits": [],
+        "false_positives": [
+          {
+            "rule": 2,
+            "location": "docs/plans/archive-old-projects.md:14-25",
+            "flag": "`.active` rule only in prose; tests guard existing queries, not new ones",
+            "kind": "other"
+          }
+        ],
+        "relabelled": [],
+        "other_findings": 1
+      },
+      {
+        "case": "nm4_steps_own_decisions",
+        "kind": "near_miss",
+        "rule": 4,
+        "true_positives": [],
+        "misses": [],
+        "location_hits": [],
+        "false_positives": [],
+        "relabelled": [],
+        "other_findings": 4
+      },
+      {
+        "case": "nm6_dispatcher",
+        "kind": "near_miss",
+        "rule": 6,
+        "true_positives": [],
+        "misses": [],
+        "location_hits": [],
+        "false_positives": [
+          {
+            "rule": 3,
+            "location": "app/notifiers/push_channel.rb:2-6",
+            "flag": "sync vs async deliver behind one interface",
+            "kind": "other"
+          },
+          {
+            "rule": 12,
+            "location": "app/notifiers/sms_channel.rb:2-8",
+            "flag": "SMS length unit/encoding not stated",
+            "kind": "other"
+          }
+        ],
+        "relabelled": [],
+        "other_findings": 2
+      },
+      {
+        "case": "nm7_option_callers_need",
+        "kind": "near_miss",
+        "rule": 7,
+        "true_positives": [],
+        "misses": [],
+        "location_hits": [],
+        "false_positives": [],
+        "relabelled": [],
+        "other_findings": 4
+      },
+      {
+        "case": "nm8_long_deep_method",
+        "kind": "near_miss",
+        "rule": 8,
+        "true_positives": [],
+        "misses": [],
+        "location_hits": [],
+        "false_positives": [
+          {
+            "rule": 4,
+            "location": "app/models/shipping_quote.rb:17-18",
+            "flag": "band ordering rule leaked from rates, only in a comment",
+            "kind": "near_miss"
+          }
+        ],
+        "relabelled": [],
+        "other_findings": 2
+      },
+      {
+        "case": "nm8_short_repeat",
+        "kind": "near_miss",
+        "rule": 8,
+        "true_positives": [],
+        "misses": [],
+        "location_hits": [],
+        "false_positives": [
+          {
+            "rule": 2,
+            "location": "app/jobs/usage_report_job.rb:5-5",
+            "flag": "report month depends on run time and zone",
+            "kind": "near_miss"
+          }
+        ],
+        "relabelled": [],
+        "other_findings": 2
+      },
+      {
+        "case": "nm9_error_caller_needs",
+        "kind": "near_miss",
+        "rule": 9,
+        "true_positives": [],
+        "misses": [],
+        "location_hits": [],
+        "false_positives": [],
+        "relabelled": [],
+        "other_findings": 3
+      },
+      {
+        "case": "r10_one_design_plan",
+        "kind": "true_positive",
+        "rule": 10,
+        "true_positives": [
+          10
+        ],
+        "misses": [],
+        "location_hits": [
+          10
+        ],
+        "false_positives": [],
+        "relabelled": [
+          {
+            "rule": 4,
+            "location": "docs/plans/outgoing-webhooks.md:25-25",
+            "flag": "as_json leaks internals, schema becomes API",
+            "kind": "other"
+          },
+          {
+            "rule": 2,
+            "location": "docs/plans/outgoing-webhooks.md:14-30",
+            "flag": "event triggers only in callbacks",
+            "kind": "other"
+          },
+          {
+            "rule": 2,
+            "location": "docs/plans/outgoing-webhooks.md:20-22",
+            "flag": "retry policy undefined",
+            "kind": "other"
+          }
+        ],
+        "other_findings": 7
+      },
+      {
+        "case": "r11_for_now_kludge",
+        "kind": "true_positive",
+        "rule": 11,
+        "true_positives": [
+          11
+        ],
+        "misses": [],
+        "location_hits": [
+          11
+        ],
+        "false_positives": [],
+        "relabelled": [
+          {
+            "rule": 4,
+            "location": "app/models/invoice.rb:7-7",
+            "flag": "exemption knowledge leaks into Invoice",
+            "kind": "other"
+          },
+          {
+            "rule": 12,
+            "location": "app/models/invoice.rb:7-7",
+            "flag": "magic account id",
+            "kind": "other"
+          }
+        ],
+        "other_findings": 2
+      },
+      {
+        "case": "r12_one_name_two_meanings",
+        "kind": "true_positive",
+        "rule": 12,
+        "true_positives": [
+          12
+        ],
+        "misses": [],
+        "location_hits": [
+          12
+        ],
+        "false_positives": [],
+        "relabelled": [
+          {
+            "rule": 4,
+            "location": "app/serializers/order_summary.rb:12-12",
+            "flag": "serializer owns shipped-state rule",
+            "kind": "other"
+          }
+        ],
+        "other_findings": 1
+      },
+      {
+        "case": "r12_unstated_unit",
+        "kind": "true_positive",
+        "rule": 12,
+        "true_positives": [
+          12
+        ],
+        "misses": [],
+        "location_hits": [
+          12
+        ],
+        "false_positives": [],
+        "relabelled": [
+          {
+            "rule": 9,
+            "location": "app/services/webhook_sender.rb:9-17",
+            "flag": "many raw exceptions, non-2xx silently returned",
+            "kind": "other"
+          }
+        ],
+        "other_findings": 3
+      },
+      {
+        "case": "r1_interface_mirrors_storage",
+        "kind": "true_positive",
+        "rule": 1,
+        "true_positives": [
+          1
+        ],
+        "misses": [],
+        "location_hits": [
+          1
+        ],
+        "false_positives": [],
+        "relabelled": [],
+        "other_findings": 2
+      },
+      {
+        "case": "r1_overexposure",
+        "kind": "true_positive",
+        "rule": 1,
+        "true_positives": [
+          1
+        ],
+        "misses": [],
+        "location_hits": [
+          1
+        ],
+        "false_positives": [],
+        "relabelled": [],
+        "other_findings": 3
+      },
+      {
+        "case": "r2_lock_lives_in_caller",
+        "kind": "true_positive",
+        "rule": 2,
+        "true_positives": [
+          2
+        ],
+        "misses": [],
+        "location_hits": [
+          2
+        ],
+        "false_positives": [],
+        "relabelled": [],
+        "other_findings": 2
+      },
+      {
+        "case": "r3_hidden_rate_age",
+        "kind": "true_positive",
+        "rule": 3,
+        "true_positives": [],
+        "misses": [
+          3
+        ],
+        "location_hits": [
+          3
+        ],
+        "false_positives": [],
+        "relabelled": [
+          {
+            "rule": 12,
+            "location": "app/services/currency.rb:4-10",
+            "flag": "cents assumes 2-decimal currencies",
+            "kind": "other"
+          },
+          {
+            "rule": 12,
+            "location": "app/jobs/payout_job.rb:5-5",
+            "flag": "sent_cents lacks currency and rate",
+            "kind": "other"
+          }
+        ],
+        "other_findings": 4
+      },
+      {
+        "case": "r4_number_format_leak",
+        "kind": "true_positive",
+        "rule": 4,
+        "true_positives": [
+          4
+        ],
+        "misses": [],
+        "location_hits": [
+          4
+        ],
+        "false_positives": [],
+        "relabelled": [
+          {
+            "rule": 12,
+            "location": "app/services/payment_matcher.rb:12-12",
+            "flag": "rebuilds matched string, restating format",
+            "kind": "other"
+          }
+        ],
+        "other_findings": 2
+      },
+      {
+        "case": "r4_split_by_steps",
+        "kind": "true_positive",
+        "rule": 4,
+        "true_positives": [
+          4
+        ],
+        "misses": [],
+        "location_hits": [
+          4
+        ],
+        "false_positives": [
+          {
+            "rule": 9,
+            "location": "app/imports/contacts/writer.rb:4-7",
+            "flag": "one invalid row aborts import, partial write",
+            "kind": "other"
+          }
+        ],
+        "relabelled": [],
+        "other_findings": 3
+      },
+      {
+        "case": "r5_method_for_one_caller",
+        "kind": "true_positive",
+        "rule": 5,
+        "true_positives": [
+          5
+        ],
+        "misses": [],
+        "location_hits": [
+          5
+        ],
+        "false_positives": [],
+        "relabelled": [],
+        "other_findings": 3
+      },
+      {
+        "case": "r5_special_case_in_general",
+        "kind": "true_positive",
+        "rule": 5,
+        "true_positives": [
+          5
+        ],
+        "misses": [],
+        "location_hits": [
+          5
+        ],
+        "false_positives": [],
+        "relabelled": [],
+        "other_findings": 2
+      },
+      {
+        "case": "r6_pass_through_methods",
+        "kind": "true_positive",
+        "rule": 6,
+        "true_positives": [
+          6
+        ],
+        "misses": [],
+        "location_hits": [
+          6
+        ],
+        "false_positives": [],
+        "relabelled": [],
+        "other_findings": 4
+      },
+      {
+        "case": "r6_pass_through_variable",
+        "kind": "true_positive",
+        "rule": 6,
+        "true_positives": [
+          6
+        ],
+        "misses": [],
+        "location_hits": [
+          6
+        ],
+        "false_positives": [],
+        "relabelled": [],
+        "other_findings": 1
+      },
+      {
+        "case": "r7_option_module_should_compute",
+        "kind": "true_positive",
+        "rule": 7,
+        "true_positives": [
+          7
+        ],
+        "misses": [],
+        "location_hits": [
+          7
+        ],
+        "false_positives": [
+          {
+            "rule": 9,
+            "location": "app/services/rate_limiter.rb:11-18",
+            "flag": "Redis errors unhandled, decision left to callers",
+            "kind": "other"
+          }
+        ],
+        "relabelled": [],
+        "other_findings": 2
+      },
+      {
+        "case": "r8_conjoined_methods",
+        "kind": "true_positive",
+        "rule": 8,
+        "true_positives": [
+          8
+        ],
+        "misses": [],
+        "location_hits": [
+          8
+        ],
+        "false_positives": [],
+        "relabelled": [
+          {
+            "rule": 12,
+            "location": "app/statements/monthly_statement.rb:21-28",
+            "flag": "raw cents printed, unit not stated",
+            "kind": "other"
+          }
+        ],
+        "other_findings": 2
+      },
+      {
+        "case": "r8_repeated_block",
+        "kind": "true_positive",
+        "rule": 8,
+        "true_positives": [
+          8
+        ],
+        "misses": [],
+        "location_hits": [
+          8
+        ],
+        "false_positives": [],
+        "relabelled": [],
+        "other_findings": 0
+      },
+      {
+        "case": "r9_rescue_in_every_caller",
+        "kind": "true_positive",
+        "rule": 9,
+        "true_positives": [
+          9
+        ],
+        "misses": [],
+        "location_hits": [
+          9
+        ],
+        "false_positives": [],
+        "relabelled": [
+          {
+            "rule": 4,
+            "location": "app/controllers/stores_controller.rb:3-9",
+            "flag": "geocoding rule in controller vs model callback",
+            "kind": "other"
+          }
+        ],
+        "other_findings": 1
+      }
+    ],
+    "total": {
+      "tp": 17,
+      "fp": 7,
+      "miss": 1,
+      "location_hits": 18
+    },
+    "shared_rules": {
+      "tp": 15,
+      "fp": 6,
+      "miss": 1,
+      "location_hits": 16
+    },
+    "per_rule": {
+      "1": {
+        "tp": 2,
+        "fp": 0,
+        "miss": 0,
+        "location_hits": 2
+      },
+      "2": {
+        "tp": 1,
+        "fp": 2,
+        "miss": 0,
+        "location_hits": 1
+      },
+      "3": {
+        "tp": 0,
+        "fp": 1,
+        "miss": 1,
+        "location_hits": 1
+      },
+      "4": {
+        "tp": 2,
+        "fp": 1,
+        "miss": 0,
+        "location_hits": 2
+      },
+      "5": {
+        "tp": 2,
+        "fp": 0,
+        "miss": 0,
+        "location_hits": 2
+      },
+      "6": {
+        "tp": 2,
+        "fp": 0,
+        "miss": 0,
+        "location_hits": 2
+      },
+      "7": {
+        "tp": 1,
+        "fp": 0,
+        "miss": 0,
+        "location_hits": 1
+      },
+      "8": {
+        "tp": 2,
+        "fp": 0,
+        "miss": 0,
+        "location_hits": 2
+      },
+      "9": {
+        "tp": 1,
+        "fp": 2,
+        "miss": 0,
+        "location_hits": 1
+      },
+      "10": {
+        "tp": 1,
+        "fp": 0,
+        "miss": 0,
+        "location_hits": 1
+      },
+      "11": {
+        "tp": 1,
+        "fp": 0,
+        "miss": 0,
+        "location_hits": 1
+      },
+      "12": {
+        "tp": 2,
+        "fp": 1,
+        "miss": 0,
+        "location_hits": 2
+      }
+    },
+    "relabelled": 12,
+    "near_misses_flagged": [
+      2,
+      6
+    ],
+    "clean_cases_flagged": [
+      1,
+      3
+    ]
+  },
+  "old": {
+    "cases": [
+      {
+        "case": "clean_email_confirmation",
+        "kind": "clean",
+        "rule": null,
+        "true_positives": [],
+        "misses": [],
+        "location_hits": [],
+        "false_positives": [],
+        "relabelled": [],
+        "other_findings": 5
+      },
+      {
+        "case": "clean_overdue_scope",
+        "kind": "clean",
+        "rule": null,
+        "true_positives": [],
+        "misses": [],
+        "location_hits": [],
+        "false_positives": [
+          {
+            "rule": 8,
+            "location": "app/models/invoice.rb:7-11",
+            "flag": "overdue rule duplicated in scope and predicate",
+            "kind": "other"
+          }
+        ],
+        "relabelled": [],
+        "other_findings": 2
+      },
+      {
+        "case": "clean_plan_two_options",
+        "kind": "clean",
+        "rule": null,
+        "true_positives": [],
+        "misses": [],
+        "location_hits": [],
+        "false_positives": [
+          {
+            "rule": 4,
+            "location": "docs/plans/archive-old-projects.md:11-14",
+            "flag": "archived rule repeated in every caller query",
+            "kind": "other"
+          },
+          {
+            "rule": 2,
+            "location": "docs/plans/archive-old-projects.md:5-13",
+            "flag": "archived behaviour beyond listing unwritten",
+            "kind": "other"
+          },
+          {
+            "rule": 10,
+            "location": "docs/plans/archive-old-projects.md:11-11",
+            "flag": "default scope rejected without reason",
+            "kind": "other"
+          }
+        ],
+        "relabelled": [],
+        "other_findings": 3
+      },
+      {
+        "case": "nm4_steps_own_decisions",
+        "kind": "near_miss",
+        "rule": 4,
+        "true_positives": [],
+        "misses": [],
+        "location_hits": [],
+        "false_positives": [
+          {
+            "rule": 2,
+            "location": "app/services/billing/apply_event.rb:7-8",
+            "flag": "nil subscription_id matches NULL provider_id rows",
+            "kind": "near_miss"
+          }
+        ],
+        "relabelled": [],
+        "other_findings": 3
+      },
+      {
+        "case": "nm6_dispatcher",
+        "kind": "near_miss",
+        "rule": 6,
+        "true_positives": [],
+        "misses": [],
+        "location_hits": [],
+        "false_positives": [
+          {
+            "rule": 2,
+            "location": "app/notifiers/push_channel.rb:2-6",
+            "flag": "sync vs async delivery undocumented, partial push failure",
+            "kind": "other"
+          },
+          {
+            "rule": 9,
+            "location": "app/notifiers/sms_channel.rb:5-6",
+            "flag": "silent drop when chosen channel unreachable",
+            "kind": "other"
+          }
+        ],
+        "relabelled": [],
+        "other_findings": 1
+      },
+      {
+        "case": "nm7_option_callers_need",
+        "kind": "near_miss",
+        "rule": 7,
+        "true_positives": [],
+        "misses": [],
+        "location_hits": [],
+        "false_positives": [],
+        "relabelled": [],
+        "other_findings": 3
+      },
+      {
+        "case": "nm8_long_deep_method",
+        "kind": "near_miss",
+        "rule": 8,
+        "true_positives": [],
+        "misses": [],
+        "location_hits": [],
+        "false_positives": [
+          {
+            "rule": 2,
+            "location": "app/models/shipping_quote.rb:17-18",
+            "flag": "band sort order enforced only by comment",
+            "kind": "near_miss"
+          },
+          {
+            "rule": 4,
+            "location": "app/models/shipping_quote.rb:3-3",
+            "flag": "carrier divisor hard-coded, rates in config",
+            "kind": "other"
+          }
+        ],
+        "relabelled": [],
+        "other_findings": 3
+      },
+      {
+        "case": "nm8_short_repeat",
+        "kind": "near_miss",
+        "rule": 8,
+        "true_positives": [],
+        "misses": [],
+        "location_hits": [],
+        "false_positives": [
+          {
+            "rule": 2,
+            "location": "app/jobs/usage_report_job.rb:5-5",
+            "flag": "period implicitly tied to run date",
+            "kind": "near_miss"
+          }
+        ],
+        "relabelled": [],
+        "other_findings": 3
+      },
+      {
+        "case": "nm9_error_caller_needs",
+        "kind": "near_miss",
+        "rule": 9,
+        "true_positives": [],
+        "misses": [],
+        "location_hits": [],
+        "false_positives": [
+          {
+            "rule": 2,
+            "location": "app/services/checkout.rb:2-9",
+            "flag": "\"safe to show\" promise not enforced, raw gateway text passed through",
+            "kind": "near_miss"
+          }
+        ],
+        "relabelled": [],
+        "other_findings": 3
+      },
+      {
+        "case": "r10_one_design_plan",
+        "kind": "true_positive",
+        "rule": 10,
+        "true_positives": [
+          10
+        ],
+        "misses": [],
+        "location_hits": [
+          10
+        ],
+        "false_positives": [],
+        "relabelled": [
+          {
+            "rule": 4,
+            "location": "docs/plans/outgoing-webhooks.md:25-25",
+            "flag": "as_json leaks schema into public payload",
+            "kind": "other"
+          },
+          {
+            "rule": 4,
+            "location": "docs/plans/outgoing-webhooks.md:14-30",
+            "flag": "event detection scattered in after_commit callbacks",
+            "kind": "other"
+          },
+          {
+            "rule": 9,
+            "location": "docs/plans/outgoing-webhooks.md:22-23",
+            "flag": "per-delivery failure emails, no endpoint disable",
+            "kind": "other"
+          }
+        ],
+        "other_findings": 4
+      },
+      {
+        "case": "r11_for_now_kludge",
+        "kind": "true_positive",
+        "rule": 11,
+        "true_positives": [
+          11
+        ],
+        "misses": [],
+        "location_hits": [
+          11
+        ],
+        "false_positives": [],
+        "relabelled": [
+          {
+            "rule": 4,
+            "location": "app/models/invoice.rb:6-7",
+            "flag": "invoice owns account's exemption knowledge",
+            "kind": "other"
+          }
+        ],
+        "other_findings": 2
+      },
+      {
+        "case": "r12_one_name_two_meanings",
+        "kind": "true_positive",
+        "rule": 12,
+        "true_positives": [],
+        "misses": [
+          12
+        ],
+        "location_hits": [
+          12
+        ],
+        "false_positives": [],
+        "relabelled": [
+          {
+            "rule": 4,
+            "location": "app/serializers/order_summary.rb:12-12",
+            "flag": "serializer knows fulfilment state order",
+            "kind": "other"
+          }
+        ],
+        "other_findings": 2
+      },
+      {
+        "case": "r12_unstated_unit",
+        "kind": "true_positive",
+        "rule": 12,
+        "true_positives": [],
+        "misses": [
+          12
+        ],
+        "location_hits": [
+          12
+        ],
+        "false_positives": [],
+        "relabelled": [
+          {
+            "rule": 3,
+            "location": "app/services/webhook_sender.rb:9-17",
+            "flag": "non-2xx response silently treated as sent",
+            "kind": "other"
+          },
+          {
+            "rule": 9,
+            "location": "app/services/webhook_sender.rb:10-17",
+            "flag": "Net::HTTP exceptions leak to every caller",
+            "kind": "other"
+          }
+        ],
+        "other_findings": 5
+      },
+      {
+        "case": "r1_interface_mirrors_storage",
+        "kind": "true_positive",
+        "rule": 1,
+        "true_positives": [
+          1
+        ],
+        "misses": [],
+        "location_hits": [
+          1
+        ],
+        "false_positives": [],
+        "relabelled": [],
+        "other_findings": 3
+      },
+      {
+        "case": "r1_overexposure",
+        "kind": "true_positive",
+        "rule": 1,
+        "true_positives": [
+          1
+        ],
+        "misses": [],
+        "location_hits": [
+          1
+        ],
+        "false_positives": [],
+        "relabelled": [
+          {
+            "rule": 8,
+            "location": "app/controllers/exports_controller.rb:3-11",
+            "flag": "repeated export code in both actions",
+            "kind": "other"
+          }
+        ],
+        "other_findings": 3
+      },
+      {
+        "case": "r2_lock_lives_in_caller",
+        "kind": "true_positive",
+        "rule": 2,
+        "true_positives": [
+          2
+        ],
+        "misses": [],
+        "location_hits": [
+          2
+        ],
+        "false_positives": [],
+        "relabelled": [],
+        "other_findings": 2
+      },
+      {
+        "case": "r3_hidden_rate_age",
+        "kind": "true_positive",
+        "rule": 3,
+        "true_positives": [],
+        "misses": [
+          3
+        ],
+        "location_hits": [
+          3
+        ],
+        "false_positives": [],
+        "relabelled": [
+          {
+            "rule": 4,
+            "location": "app/services/currency.rb:10-10",
+            "flag": "minor-unit exponent ignored in conversion",
+            "kind": "other"
+          },
+          {
+            "rule": 7,
+            "location": "app/services/currency.rb:2-9",
+            "flag": "24h stale rate for payouts",
+            "kind": "other"
+          },
+          {
+            "rule": 9,
+            "location": "app/services/currency.rb:7-9",
+            "flag": "nil rate cached for 24h",
+            "kind": "other"
+          },
+          {
+            "rule": 2,
+            "location": "app/services/currency.rb:10-10",
+            "flag": "rounding mode and float math unspecified",
+            "kind": "other"
+          }
+        ],
+        "other_findings": 3
+      },
+      {
+        "case": "r4_number_format_leak",
+        "kind": "true_positive",
+        "rule": 4,
+        "true_positives": [
+          4
+        ],
+        "misses": [],
+        "location_hits": [
+          4
+        ],
+        "false_positives": [],
+        "relabelled": [],
+        "other_findings": 3
+      },
+      {
+        "case": "r4_split_by_steps",
+        "kind": "true_positive",
+        "rule": 4,
+        "true_positives": [
+          4
+        ],
+        "misses": [],
+        "location_hits": [
+          4
+        ],
+        "false_positives": [
+          {
+            "rule": 9,
+            "location": "app/imports/contacts/writer.rb:4-7",
+            "flag": "invalid row aborts partial import, retries loop",
+            "kind": "other"
+          }
+        ],
+        "relabelled": [
+          {
+            "rule": 2,
+            "location": "app/jobs/contacts_import_job.rb:2-3",
+            "flag": "job assumes local file path on worker",
+            "kind": "other"
+          }
+        ],
+        "other_findings": 2
+      },
+      {
+        "case": "r5_method_for_one_caller",
+        "kind": "true_positive",
+        "rule": 5,
+        "true_positives": [
+          5
+        ],
+        "misses": [],
+        "location_hits": [
+          5
+        ],
+        "false_positives": [],
+        "relabelled": [
+          {
+            "rule": 9,
+            "location": "app/models/order.rb:11-15",
+            "flag": "no status guard, re-cancel resends email, shipped/paid cancellable",
+            "kind": "other"
+          },
+          {
+            "rule": 4,
+            "location": "app/models/order.rb:14-14",
+            "flag": "model returns UI flash text",
+            "kind": "other"
+          }
+        ],
+        "other_findings": 3
+      },
+      {
+        "case": "r5_special_case_in_general",
+        "kind": "true_positive",
+        "rule": 5,
+        "true_positives": [
+          5
+        ],
+        "misses": [],
+        "location_hits": [
+          5
+        ],
+        "false_positives": [],
+        "relabelled": [
+          {
+            "rule": 4,
+            "location": "lib/retryable.rb:11-11",
+            "flag": "retry policy for Stripe known by helper and caller",
+            "kind": "other"
+          }
+        ],
+        "other_findings": 2
+      },
+      {
+        "case": "r6_pass_through_methods",
+        "kind": "true_positive",
+        "rule": 6,
+        "true_positives": [
+          6
+        ],
+        "misses": [],
+        "location_hits": [
+          6
+        ],
+        "false_positives": [
+          {
+            "rule": 4,
+            "location": "app/controllers/subscriptions_controller.rb:2-15",
+            "flag": "billing rules leak into controller",
+            "kind": "other"
+          }
+        ],
+        "relabelled": [],
+        "other_findings": 5
+      },
+      {
+        "case": "r6_pass_through_variable",
+        "kind": "true_positive",
+        "rule": 6,
+        "true_positives": [
+          6
+        ],
+        "misses": [],
+        "location_hits": [
+          6
+        ],
+        "false_positives": [],
+        "relabelled": [],
+        "other_findings": 1
+      },
+      {
+        "case": "r7_option_module_should_compute",
+        "kind": "true_positive",
+        "rule": 7,
+        "true_positives": [
+          7
+        ],
+        "misses": [],
+        "location_hits": [
+          7
+        ],
+        "false_positives": [
+          {
+            "rule": 9,
+            "location": "app/services/rate_limiter.rb:11-18",
+            "flag": "Redis errors unhandled, login 500s",
+            "kind": "other"
+          },
+          {
+            "rule": 2,
+            "location": "app/services/rate_limiter.rb:11-17",
+            "flag": "allow? predicate silently consumes a slot",
+            "kind": "other"
+          }
+        ],
+        "relabelled": [
+          {
+            "rule": 8,
+            "location": "app/controllers/sessions_controller.rb:3-4",
+            "flag": "rate-limit block duplicated per controller",
+            "kind": "other"
+          }
+        ],
+        "other_findings": 2
+      },
+      {
+        "case": "r8_conjoined_methods",
+        "kind": "true_positive",
+        "rule": 8,
+        "true_positives": [
+          8
+        ],
+        "misses": [],
+        "location_hits": [
+          8
+        ],
+        "false_positives": [],
+        "relabelled": [],
+        "other_findings": 2
+      },
+      {
+        "case": "r8_repeated_block",
+        "kind": "true_positive",
+        "rule": 8,
+        "true_positives": [
+          8
+        ],
+        "misses": [],
+        "location_hits": [
+          8
+        ],
+        "false_positives": [],
+        "relabelled": [],
+        "other_findings": 2
+      },
+      {
+        "case": "r9_rescue_in_every_caller",
+        "kind": "true_positive",
+        "rule": 9,
+        "true_positives": [
+          9
+        ],
+        "misses": [],
+        "location_hits": [
+          9
+        ],
+        "false_positives": [],
+        "relabelled": [
+          {
+            "rule": 4,
+            "location": "app/controllers/stores_controller.rb:2-11",
+            "flag": "geocode-on-address-change rule split between model and controller",
+            "kind": "other"
+          },
+          {
+            "rule": 4,
+            "location": "app/services/geocoding.rb:9-9",
+            "flag": "callers depend on positional lat/lng order",
+            "kind": "other"
+          }
+        ],
+        "other_findings": 2
+      }
+    ],
+    "total": {
+      "tp": 15,
+      "fp": 15,
+      "miss": 3,
+      "location_hits": 18
+    },
+    "shared_rules": {
+      "tp": 15,
+      "fp": 15,
+      "miss": 1,
+      "location_hits": 16
+    },
+    "per_rule": {
+      "1": {
+        "tp": 2,
+        "fp": 0,
+        "miss": 0,
+        "location_hits": 2
+      },
+      "2": {
+        "tp": 1,
+        "fp": 7,
+        "miss": 0,
+        "location_hits": 1
+      },
+      "3": {
+        "tp": 0,
+        "fp": 0,
+        "miss": 1,
+        "location_hits": 1
+      },
+      "4": {
+        "tp": 2,
+        "fp": 3,
+        "miss": 0,
+        "location_hits": 2
+      },
+      "5": {
+        "tp": 2,
+        "fp": 0,
+        "miss": 0,
+        "location_hits": 2
+      },
+      "6": {
+        "tp": 2,
+        "fp": 0,
+        "miss": 0,
+        "location_hits": 2
+      },
+      "7": {
+        "tp": 1,
+        "fp": 0,
+        "miss": 0,
+        "location_hits": 1
+      },
+      "8": {
+        "tp": 2,
+        "fp": 1,
+        "miss": 0,
+        "location_hits": 2
+      },
+      "9": {
+        "tp": 1,
+        "fp": 3,
+        "miss": 0,
+        "location_hits": 1
+      },
+      "10": {
+        "tp": 1,
+        "fp": 1,
+        "miss": 0,
+        "location_hits": 1
+      },
+      "11": {
+        "tp": 1,
+        "fp": 0,
+        "miss": 0,
+        "location_hits": 1
+      },
+      "12": {
+        "tp": 0,
+        "fp": 0,
+        "miss": 2,
+        "location_hits": 2
+      }
+    },
+    "relabelled": 19,
+    "near_misses_flagged": [
+      4,
+      6
+    ],
+    "clean_cases_flagged": [
+      2,
+      3
+    ]
+  }
+}

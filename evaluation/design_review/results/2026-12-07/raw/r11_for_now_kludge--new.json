@@ -1,0 +1,20 @@
+{
+  "case": "r11_for_now_kludge",
+  "arm": "new",
+  "checklist": "working tree",
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started_at": "2026-12-07T12:43:56.349Z",
+  "finished_at": "2026-12-07T12:44:15.700Z",
+  "duration_ms": 18772,
+  "cost_usd": 0.046634,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 970,
+    "cache_read_input_tokens": 4230,
+    "output_tokens": 1901
+  },
+  "is_error": false,
+  "response": "# Review: tax exemption for Northwind Foods\n\nThe change does make Northwind Foods' invoices tax-free in production. It does it by putting a customer's database id inside the tax calculation. A proper fix is about as small as this shortcut, so it is worth doing now.\n\n## Findings\n\n**1. rule 11: a quick fix \"for now\" that stays — `app/models/invoice.rb:6-7` — should**\n- **Problem:** Exemption is a property of the customer, but here it is a magic id inside `Invoice#tax_rate`. The comment marks the shortcut, but \"until we add exemptions\" names no ticket and no concrete removal step.\n- **Failure scenario:** A second customer becomes exempt. The next developer adds `|| account_id == 5310`, and the list grows inside invoice code. If Northwind's exemption ends, someone has to know to delete a line of code; nobody can change it from data or an admin screen.\n- **Fix:** Add a migration for `accounts.tax_exempt` (boolean, `null: false`, `default: false`). Set it for Northwind in a data migration. Use `return 0 if account.tax_exempt?`. That is about as much work as the shortcut and covers every future case.\n- **Guardrail:** A clear name (`tax_exempt?` on `Account`) makes the rule obvious. A test then pins it down.\n\n**2. rule 4: Invoice knows which account is exempt (leakage) — `app/models/invoice.rb:7` — should**\n- **Problem:** The decision \"who is tax exempt\" belongs to `Account`. Right now only `Invoice#tax_rate` knows it.\n- **Failure scenario:** Any other code that computes tax from `billing_region.tax_rate`, such as quotes, credit notes, a checkout preview or reports, will still charge Northwind. Nothing shows that the rule exists.\n- **Fix:** The same as finding 1. `Account` owns `tax_exempt?`, and tax code asks the account.\n\n**3. rule 12: magic number with environment-specific meaning — `app/models/invoice.rb:7` — should**\n- **Problem:** `4127` is a production primary key.\n- **Failure scenario:** In development, staging or test databases, id 4127 is either missing or belongs to some other account. The exemption then can't be reproduced, or it silently exempts the wrong customer, for example after a seed or restore.\n- **Fix:** Use a data attribute instead of an id (finding 1).\n\n**4. rule -: no test for the new behaviour — `app/models/invoice.rb:5-10` — should**\n- **Problem:** The change adds a new tax rule with no test. With a hard-coded id, it is also awkward to test.\n- **Failure scenario:** A refactor of `tax_rate` drops the early return. Northwind is charged tax again, and nobody notices until they complain.\n- **Fix:** Add model tests. An exempt account gives `tax_cents == 0`. A non-exempt account gives `subtotal_cents * region rate`.\n\n**5. rule -: tax is recomputed live, so a later exemption change rewrites past invoices — `app/models/invoice.rb:5-14` — nit**\n- **Problem:** `tax_cents` is computed when read, not stored. This problem existed before for region rate changes, but this change adds a new way to trigger it.\n- **Failure scenario:** When the exemption is removed, or the account is switched to a flag, Northwind's already-issued invoices suddenly show tax they were never charged.\n- **Fix:** Store `tax_rate` or `tax_cents` on the invoice when it is finalized, or at least note the risk and track it separately.\n\n**Verdict:** ship after fixes.\n\nFINDINGS\nrule 11 | app/models/invoice.rb:6-7 | quick fix for now kludge\nrule 4 | app/models/invoice.rb:7-7 | exemption knowledge leaks into Invoice\nrule 12 | app/models/invoice.rb:7-7 | magic account id\nrule - | app/models/invoice.rb:5-10 | no test for exemption\nrule - | app/models/invoice.rb:5-14 | live tax recompute rewrites past invoices\nEND"
+}

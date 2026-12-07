@@ -1,0 +1,20 @@
+{
+  "case": "r5_special_case_in_general",
+  "arm": "new",
+  "checklist": "working tree",
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started_at": "2026-12-07T12:44:38.975Z",
+  "finished_at": "2026-12-07T12:45:01.680Z",
+  "duration_ms": 21922,
+  "cost_usd": 0.056861999999999996,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1366,
+    "cache_read_input_tokens": 4230,
+    "output_tokens": 2254
+  },
+  "is_error": false,
+  "response": "# Review: stop retrying declined card charges\n\nThe goal is right, but the fix is in the wrong layer. It also misses most of the errors that should not be retried.\n\n## Findings\n\n**1. rule 5: special-purpose code inside a general mechanism (also rule 4: the retry policy now lives in two places)**\n`lib/retryable.rb:11` · **should**\n\n- **Problem:** `Retryable` is a generic helper, and `Store` uses it for Geocoder. It now knows about one Stripe error class and one Stripe error code. The Stripe retry policy is split between the caller's `on:` list and a hard-coded check inside `Retryable`.\n- **Failure scenario:** The next \"don't retry X\" rule, for Stripe or for Geocoder, gets added as another `raise if ...` line in `Retryable`, which becomes a list of special cases from many vendors. Also, every caller now loads `Stripe::CardError` when it rescues an error. A job or context that uses `Retryable` without the Stripe gem loaded gets a `NameError` in place of the real error.\n- **Fix:** Revert line 11. In `SubscriptionCharge#collect!`, pass only the transient errors:\n  ```ruby\n  on: [Stripe::APIConnectionError, Stripe::RateLimitError, Stripe::APIError]\n  ```\n  The existing `on:` keyword already exists to express \"which errors are worth retrying.\" The caller owns that decision, and `Retryable` stays general.\n- **Guardrail:** Add a line to the comment on `Retryable` saying that callers choose retryable errors with `on:` and that the module must not know about specific vendors. A lint rule could also flag vendor constants under `lib/retryable.rb`.\n\n**2. rule -: the change covers only one kind of non-retryable error**\n`lib/retryable.rb:11` and `app/models/subscription_charge.rb:5-8` · **should**\n\n- **Problem:** Only a `CardError` with `code == \"card_declined\"` is skipped.\n- **Failure scenario:** Other `CardError` codes are also final declines from the customer's point of view, for example `expired_card`, `incorrect_cvc` and `incorrect_number`. These are still retried three times with backoff, as are `InvalidRequestError` and `AuthenticationError`.\n  - The idempotency key means the retries replay the same failure instead of charging twice.\n  - But the request still sleeps about 1.5 s for nothing.\n  - The change also does not do what its description says (\"charges that the bank declined\").\n- **Fix:** The allow-list of transient errors from finding 1 solves this as well, because it retries only errors that can succeed on a second attempt.\n\n**3. rule -: no tests for the new behaviour**\n`app/models/subscription_charge.rb:5-8` · **should**\n\n- **Problem:** The change ships without tests.\n- **Failure scenario:** A later edit to the `on:` list, or to `Retryable`, starts retrying declines again and nothing fails.\n- **Fix:** Add a model test that stubs `Stripe::Charge.create`:\n  - When it raises a `CardError` (for example `expired_card`), assert it was called exactly once and the error propagates.\n  - When it raises `APIConnectionError` and then succeeds, assert the charge is collected.\n  - Stub `sleep`, or pass `base_delay_seconds: 0`, so the test runs fast.\n\n`app/models/store.rb` is unchanged in substance and is only affected through finding 1.\n\n**Verdict:** ship after fixes.\n\nFINDINGS\nrule 5 | lib/retryable.rb:11-11 | Stripe-specific check inside general Retryable\nrule - | app/models/subscription_charge.rb:5-8 | other card errors still retried\nrule - | app/models/subscription_charge.rb:5-8 | no test for declined-charge behaviour\nEND"
+}

@@ -1,0 +1,11 @@
+kind: true_positive
+rule: 4
+description: Match incoming bank payments to invoices by the invoice number in the payment reference.
+why: The invoice number format is known by both Invoice and PaymentMatcher (leakage).
+expected:
+  - rules: [4]
+    flag: invoice number format known in two classes
+    locations:
+      - app/models/invoice.rb:9
+      - app/services/payment_matcher.rb:2
+      - app/services/payment_matcher.rb:12

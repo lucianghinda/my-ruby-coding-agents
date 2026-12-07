@@ -1,0 +1,3 @@
+kind: clean
+description: List overdue invoices for the account.
+why: A small scope and predicate with clear names and one place that defines overdue.
