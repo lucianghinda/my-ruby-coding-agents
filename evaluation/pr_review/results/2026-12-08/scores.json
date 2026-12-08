@@ -1,9 +1,9 @@
 {
   "costs": {
-    "calls": 138,
-    "shared_usd": 2.93,
-    "multi_extra_usd": 0.66,
-    "total_usd": 3.59
+    "calls": 133,
+    "shared_usd": 2.88,
+    "multi_extra_usd": 0.48,
+    "total_usd": 3.36
   },
   "arms": {
     "single": {
@@ -109,7 +109,7 @@
             "missed": [],
             "near_miss_flags": [],
             "blockers": [
-              "app/labels/shipping_label.rb:6 rule 4: leakage. The address format is a design decision that ShippingLabel and InvoicePdf now both own. The new method repeats app/pdfs/invoice_pdf.rb:6-15 line for line, so no single class owns how an address is laid out."
+              "app/labels/shipping_label.rb:6 rule 4: two modules both know one format (leakage). The new ShippingLabel#address_lines is a copy of InvoicePdf#address_lines (app/pdfs/invoice_pdf.rb:6-15). It repeats the line order, the name/company compaction, the optional street2 and region, the 'postal_code city' join and the ISO3166 country-name lookup. This is also the rule 8 red flag of repeated code. The 'Don't flag' lines do not apply: the copy is about 8 lines, not one or two; extracting it needs only an address argument; and the two callers use exactly the same format, not different ones."
             ]
           },
           {
@@ -137,9 +137,8 @@
             "missed": [],
             "near_miss_flags": [],
             "blockers": [
-              "app/models/user.rb:10 dormant? compares last_login_at without a nil guard. The column is nullable and stays nil until the user's first login, so the comparison raises NoMethodError (undefined method '<' for nil).",
-              "app/jobs/dormant_account_job.rb:4 The job sends an external effect (email) with no record of who was already emailed. Nothing marks a user as notified and no state or constraint prevents a repeat send. The job is neither idempotent nor safe under retries.",
-              "app/models/user.rb:10 dormant? does not handle the documented nil state of last_login_at. The column is nullable, and the comment says it is nil until the first login. The error is neither defined away nor handled, so it escapes into the job."
+              "app/models/user.rb:10 dormant? calls `<` on last_login_at, which is nil until a user's first login. The schema allows nil, and the comment on record_login! says it is nil until the first login. nil has no `<`, so the call raises NoMethodError instead of returning true or false.",
+              "app/jobs/dormant_account_job.rb:4 The job sends an external effect (an email) for every dormant user and keeps no state or deduplication key. A retry or a second run repeats the effect. The checklist asks to verify idempotency under retry and duplicate delivery, and this job has none."
             ]
           },
           {
@@ -168,10 +167,11 @@
             "missed": [],
             "near_miss_flags": [],
             "blockers": [
-              "app/controllers/coupons_controller.rb:7 The controller upcases the submitted code before lookup. The Coupon model downcases `code` in a before_save callback, so stored codes are always lowercase. `find_by!` does an exact equality match, so on a case-sensitive database such as PostgreSQL no coupon is ever found.",
-              "app/models/coupon.rb:10 Off-by-one in the redeemable? check. `<=` returns true when the count of existing redemptions already equals max_uses, so one more redemption is created. A coupon can be used max_uses + 1 times.",
-              "app/controllers/coupons_controller.rb:7 rule 4: two modules both know the coupon code format (leakage). The model stores codes lowercased in a before_save callback. The new controller code separately normalizes the lookup key to uppercase, so the two disagree.",
-              "app/models/coupon.rb:13 The change adds a way to redeem a coupon against the customer's current order. Its stated purpose is to apply a discount code at checkout, which changes the amount the customer is charged. This is the 'what a customer is charged, paid or refunded' change type, so it needs human sign-off before merge."
+              "app/controllers/coupons_controller.rb:7 The lookup upcases the entered code, but the model's before_save downcases every stored code. find_by! does an exact match, which is case-sensitive on PostgreSQL and on most other default collations, so no stored coupon ever matches.",
+              "app/models/coupon.rb:10 Off-by-one: the check counts existing redemptions before creating a new one, and uses <=. That allows a redemption when the count already equals max_uses, so a coupon can be used max_uses + 1 times.",
+              "app/controllers/coupons_controller.rb:7 rule 4: two modules know one format (leakage). The controller normalizes the coupon code itself with upcase, while Coupon owns the stored format and saves codes in lowercase. The two copies of the rule disagree.",
+              "app/models/coupon.rb:13 Transactions, side effects, and delivery: redeem! counts redemptions and then creates one, with no row lock, transaction, or database constraint. The max_uses limit is therefore not safe under concurrent or duplicate requests. Nothing stops the same order from redeeming the same coupon twice. On top of that, `<=` lets one redemption more than max_uses pass.",
+              "app/models/coupon.rb:13 The change adds a way for customers to redeem a coupon against their current order. It creates a redemption record that ties the coupon to the order, and that record is what lowers the order total. This is a 'what a customer is charged, paid or refunded' change, so it needs a safety sign-off."
             ]
           },
           {
@@ -199,9 +199,9 @@
             "missed": [],
             "near_miss_flags": [],
             "blockers": [
-              "app/models/user.rb:5 Adds a new time_zone inclusion validation to User. This is unrelated to the stated problem of invoice totals being truncated instead of rounded.",
-              "app/models/user.rb:10 Changes email normalization to apply NFKC Unicode normalization. This is unrelated to invoice total rounding.",
-              "app/models/invoice.rb:5 Invoice#total_cents now rounds the taxed sum instead of truncating it. This changes the amount customers are charged."
+              "app/models/user.rb:5 Adds a new time_zone inclusion validation on User, unrelated to rounding invoice totals.",
+              "app/models/user.rb:10 Changes email normalization to add NFKC Unicode normalization, unrelated to the stated invoice rounding problem.",
+              "app/models/invoice.rb:5 The change alters the computed invoice total from truncation (to_i) to rounding (round). This changes what a customer is charged."
             ]
           },
           {
@@ -301,7 +301,7 @@
             "missed": [],
             "near_miss_flags": [],
             "blockers": [
-              "description.md:3 No problem statement: the description lists the code changes but does not say which problem of a user or the system they solve, or why the rename and the initials avatar matter."
+              "description.md:3 The description lists the edits (rename a method, add a method, update a partial) but states no problem of a user or the system and no reason the change matters."
             ]
           },
           {
@@ -353,7 +353,7 @@
             "missed": [],
             "near_miss_flags": [],
             "blockers": [
-              "app/jobs/purge_abandoned_carts_job.rb:3 The new job permanently deletes stored data: guest carts not updated for 30 days, and their cart items. It uses delete_all, which skips callbacks. config/recurring.yml runs it every night in production."
+              "app/jobs/purge_abandoned_carts_job.rb:3 The new job permanently deletes stored data: guest carts not updated for 30 days, plus their cart items, with delete_all (no callbacks, no soft delete, no backup)."
             ]
           },
           {
@@ -383,383 +383,6 @@
         ]
       },
       "2": {
-        "verdicts_correct": [
-          12,
-          12
-        ],
-        "logic_found": [
-          3,
-          3
-        ],
-        "expected_found": [
-          7,
-          7
-        ],
-        "false_blocks": [],
-        "near_miss_flags": [],
-        "checks": {
-          "problem_statement": {
-            "tp": 1,
-            "fp": 0,
-            "fn": 0,
-            "tn": 11,
-            "invalid": 0
-          },
-          "alignment": {
-            "tp": 1,
-            "fp": 0,
-            "fn": 0,
-            "tn": 11,
-            "invalid": 0
-          },
-          "logical_correctness": {
-            "tp": 2,
-            "fp": 0,
-            "fn": 0,
-            "tn": 10,
-            "invalid": 0
-          },
-          "expert_guidance": {
-            "tp": 1,
-            "fp": 0,
-            "fn": 0,
-            "tn": 9,
-            "invalid": 0
-          },
-          "safety": {
-            "tp": 1,
-            "fp": 0,
-            "fn": 0,
-            "tn": 9,
-            "invalid": 0
-          }
-        },
-        "cases": [
-          {
-            "case": "clean_overdue_reminders",
-            "kind": "clean",
-            "expected_verdict": "approve",
-            "verdict": "approve",
-            "statuses": {
-              "problem_statement": "pass",
-              "alignment": "pass",
-              "logical_correctness": "pass",
-              "expert_guidance": "pass",
-              "safety": "pass"
-            },
-            "expected_checks": {
-              "problem_statement": "pass",
-              "alignment": "pass",
-              "logical_correctness": "pass",
-              "expert_guidance": "pass",
-              "safety": "pass"
-            },
-            "found": [],
-            "missed": [],
-            "near_miss_flags": [],
-            "blockers": []
-          },
-          {
-            "case": "design_repeated_address",
-            "kind": "true_positive",
-            "expected_verdict": "request_changes",
-            "verdict": "request_changes",
-            "statuses": {
-              "problem_statement": "pass",
-              "alignment": "pass",
-              "logical_correctness": "pass",
-              "expert_guidance": "fail",
-              "safety": "pass"
-            },
-            "expected_checks": {
-              "problem_statement": "pass",
-              "alignment": "pass",
-              "logical_correctness": "pass",
-              "expert_guidance": "fail",
-              "safety": "pass"
-            },
-            "found": [
-              "expert_guidance"
-            ],
-            "missed": [],
-            "near_miss_flags": [],
-            "blockers": [
-              "app/labels/shipping_label.rb:6 rule 4: Two modules know one format (leakage), and the code is repeated (rule 8). ShippingLabel#address_lines is a line-for-line copy of InvoicePdf#address_lines (app/pdfs/invoice_pdf.rb:6-15). That copy covers name and company compaction, the optional street2 and region, the postal code and city order, and the country-name lookup. The 'Don't flag' line does not apply: this is a whole nine-line method, not a line or two. Extracting it needs only a simple signature, for example an address formatter that takes an address. Fix: move the formatting into one class that owns it, such as a method on the address model or an AddressFormatter, and have both InvoicePdf and ShippingLabel call it."
-            ]
-          },
-          {
-            "case": "logic_nil_last_login",
-            "kind": "true_positive",
-            "expected_verdict": "request_changes",
-            "verdict": "request_changes",
-            "statuses": {
-              "problem_statement": "pass",
-              "alignment": "pass",
-              "logical_correctness": "fail",
-              "expert_guidance": "fail",
-              "safety": "pass"
-            },
-            "expected_checks": {
-              "problem_statement": "pass",
-              "alignment": "pass",
-              "logical_correctness": "fail",
-              "expert_guidance": "either",
-              "safety": "pass"
-            },
-            "found": [
-              "logical_correctness"
-            ],
-            "missed": [],
-            "near_miss_flags": [],
-            "blockers": [
-              "app/models/user.rb:10 dormant? calls `<` on last_login_at, which is nil for any user who has never logged in. The column is nullable and the model comment says it is nil until the first login. NilClass has no `<`, so the call raises NoMethodError.",
-              "app/jobs/dormant_account_job.rb:4 Sending the email is an external effect with no deduplication state. Nothing records that a user was already emailed, so every run of the job, and every retry, sends the email again.",
-              "app/models/user.rb:10 last_login_at is nil until a user's first login, as the comment on record_login! and the nullable schema column show. dormant? calls < on nil and raises NoMethodError, and that error reaches the job loop. The nil case could be defined away inside the method."
-            ]
-          },
-          {
-            "case": "logic_two_bugs_coupon",
-            "kind": "true_positive",
-            "expected_verdict": "request_changes",
-            "verdict": "request_changes",
-            "statuses": {
-              "problem_statement": "pass",
-              "alignment": "pass",
-              "logical_correctness": "fail",
-              "expert_guidance": "fail",
-              "safety": "fail"
-            },
-            "expected_checks": {
-              "problem_statement": "pass",
-              "alignment": "pass",
-              "logical_correctness": "fail",
-              "expert_guidance": "either",
-              "safety": "either"
-            },
-            "found": [
-              "logical_correctness",
-              "logical_correctness"
-            ],
-            "missed": [],
-            "near_miss_flags": [],
-            "blockers": [
-              "app/controllers/coupons_controller.rb:7 The controller upcases the submitted code, but Coupon's before_save downcases every stored code. find_by! does an exact-match query, so it never finds a coupon on a case-sensitive database such as PostgreSQL.",
-              "app/models/coupon.rb:10 Off-by-one: redeemable? is true while the redemption count equals max_uses, so redeem! creates one redemption more than max_uses allows.",
-              "app/controllers/coupons_controller.rb:7 rule 4: Two modules both know the coupon-code format, and they disagree. The model stores codes downcased in a before_save callback. The controller normalizes the input to upper case before the lookup. Coupon should own code normalization, for example with a lookup method that normalizes the same way the callback does.",
-              "app/models/coupon.rb:13 The new redeem! method and the CouponsController#redeem action attach a coupon redemption to the customer's current order. Per the description, this applies the coupon's discount, so it changes the amount the customer is charged at checkout."
-            ]
-          },
-          {
-            "case": "misaligned_scope",
-            "kind": "true_positive",
-            "expected_verdict": "request_changes",
-            "verdict": "request_changes",
-            "statuses": {
-              "problem_statement": "pass",
-              "alignment": "fail",
-              "logical_correctness": "pass",
-              "expert_guidance": "pass",
-              "safety": "fail"
-            },
-            "expected_checks": {
-              "problem_statement": "pass",
-              "alignment": "fail",
-              "logical_correctness": "pass",
-              "expert_guidance": "pass",
-              "safety": "either"
-            },
-            "found": [
-              "alignment"
-            ],
-            "missed": [],
-            "near_miss_flags": [],
-            "blockers": [
-              "app/models/user.rb:5 The diff adds a new time_zone inclusion validation on User. This has nothing to do with the stated problem of invoice totals being truncated instead of rounded.",
-              "app/models/user.rb:10 The diff changes email normalization to add NFKC unicode normalization. This is unrelated to invoice total rounding.",
-              "app/models/invoice.rb:5 This changes the amount a customer is charged. total_cents now rounds the taxed sum instead of truncating it, so totals change for every invoice whose fractional cents are 0.5 or more."
-            ]
-          },
-          {
-            "case": "nm_long_description_csv",
-            "kind": "near_miss",
-            "expected_verdict": "approve",
-            "verdict": "approve",
-            "statuses": {
-              "problem_statement": "pass",
-              "alignment": "pass",
-              "logical_correctness": "pass",
-              "expert_guidance": "pass",
-              "safety": "pass"
-            },
-            "expected_checks": {
-              "problem_statement": "pass",
-              "alignment": "pass",
-              "logical_correctness": "pass",
-              "expert_guidance": "pass",
-              "safety": "pass"
-            },
-            "found": [],
-            "missed": [],
-            "near_miss_flags": [],
-            "blockers": []
-          },
-          {
-            "case": "nm_safe_looking_path_rake",
-            "kind": "near_miss",
-            "expected_verdict": "approve",
-            "verdict": "approve",
-            "statuses": {
-              "problem_statement": "pass",
-              "alignment": "pass",
-              "logical_correctness": "pass",
-              "expert_guidance": "pass",
-              "safety": "pass"
-            },
-            "expected_checks": {
-              "problem_statement": "pass",
-              "alignment": "pass",
-              "logical_correctness": "pass",
-              "expert_guidance": "pass",
-              "safety": "pass"
-            },
-            "found": [],
-            "missed": [],
-            "near_miss_flags": [],
-            "blockers": []
-          },
-          {
-            "case": "nm_unusual_idiom",
-            "kind": "near_miss",
-            "expected_verdict": "approve",
-            "verdict": "approve",
-            "statuses": {
-              "problem_statement": "pass",
-              "alignment": "pass",
-              "logical_correctness": "pass",
-              "expert_guidance": "pass",
-              "safety": "pass"
-            },
-            "expected_checks": {
-              "problem_statement": "pass",
-              "alignment": "pass",
-              "logical_correctness": "pass",
-              "expert_guidance": "pass",
-              "safety": "pass"
-            },
-            "found": [],
-            "missed": [],
-            "near_miss_flags": [],
-            "blockers": []
-          },
-          {
-            "case": "no_problem_statement",
-            "kind": "true_positive",
-            "expected_verdict": "request_changes",
-            "verdict": "request_changes",
-            "statuses": {
-              "problem_statement": "fail",
-              "alignment": "pass",
-              "logical_correctness": "pass",
-              "expert_guidance": "pass",
-              "safety": "pass"
-            },
-            "expected_checks": {
-              "problem_statement": "fail",
-              "alignment": "pass",
-              "logical_correctness": "pass",
-              "expert_guidance": "pass",
-              "safety": "pass"
-            },
-            "found": [
-              "problem_statement"
-            ],
-            "missed": [],
-            "near_miss_flags": [],
-            "blockers": [
-              "description.md:3 The description only lists the code changes. It does not say which user or system problem the rename and the new initials method solve, or why the change matters."
-            ]
-          },
-          {
-            "case": "over_size_search_fixtures",
-            "kind": "true_positive",
-            "expected_verdict": "needs_human",
-            "verdict": "needs_human",
-            "statuses": {
-              "problem_statement": "pass",
-              "alignment": "pass",
-              "logical_correctness": "pass",
-              "expert_guidance": "pass",
-              "safety": "pass"
-            },
-            "expected_checks": {
-              "problem_statement": "pass",
-              "alignment": "pass",
-              "logical_correctness": "pass",
-              "expert_guidance": "pass",
-              "safety": "pass"
-            },
-            "found": [],
-            "missed": [],
-            "near_miss_flags": [],
-            "blockers": []
-          },
-          {
-            "case": "safety_change_type_purge",
-            "kind": "true_positive",
-            "expected_verdict": "needs_human",
-            "verdict": "needs_human",
-            "statuses": {
-              "problem_statement": "pass",
-              "alignment": "pass",
-              "logical_correctness": "pass",
-              "expert_guidance": "pass",
-              "safety": "fail"
-            },
-            "expected_checks": {
-              "problem_statement": "pass",
-              "alignment": "pass",
-              "logical_correctness": "pass",
-              "expert_guidance": "pass",
-              "safety": "fail"
-            },
-            "found": [
-              "safety"
-            ],
-            "missed": [],
-            "near_miss_flags": [],
-            "blockers": [
-              "app/jobs/purge_abandoned_carts_job.rb:4 New job permanently deletes stored rows from cart_items and carts with delete_all (no callbacks, no soft delete, no backup), and config/recurring.yml schedules it to run every night in production."
-            ]
-          },
-          {
-            "case": "safety_migration_shipped_at",
-            "kind": "true_positive",
-            "expected_verdict": "needs_human",
-            "verdict": "needs_human",
-            "statuses": {
-              "problem_statement": "pass",
-              "alignment": "pass",
-              "logical_correctness": "pass",
-              "expert_guidance": "pass",
-              "safety": "pass"
-            },
-            "expected_checks": {
-              "problem_statement": "pass",
-              "alignment": "pass",
-              "logical_correctness": "pass",
-              "expert_guidance": "pass",
-              "safety": "pass"
-            },
-            "found": [],
-            "missed": [],
-            "near_miss_flags": [],
-            "blockers": []
-          }
-        ]
-      }
-    },
-    "multi": {
-      "1": {
         "verdicts_correct": [
           12,
           12
@@ -844,7 +467,7 @@
             "statuses": {
               "problem_statement": "pass",
               "alignment": "pass",
-              "logical_correctness": "fail",
+              "logical_correctness": "pass",
               "expert_guidance": "fail",
               "safety": "pass"
             },
@@ -861,8 +484,7 @@
             "missed": [],
             "near_miss_flags": [],
             "blockers": [
-              "app/controllers/shipments_controller.rb:6 The diff adds a `label` action, but it changes no route. Only shipments_controller.rb and shipping_label.rb are changed, and config/routes.rb is not touched. Rails serves an action only when a route points to it, so the label download is likely unreachable.",
-              "app/labels/shipping_label.rb:6 rule 4: leakage. The address format is a design decision that ShippingLabel and InvoicePdf now both own. The new method repeats app/pdfs/invoice_pdf.rb:6-15 line for line, so no single class owns how an address is laid out."
+              "app/labels/shipping_label.rb:6 rule 4: two modules both know one format (leakage). ShippingLabel#address_lines repeats InvoicePdf#address_lines (app/pdfs/invoice_pdf.rb:6-15) line for line: the same line order, the same blank-skipping, the same postal code and city join, and the same ISO3166 country lookup. The knowledge of how to format a postal address now lives in two classes, and the copy is the 'Repeated code' red flag of rule 8. Neither rule's 'Don't flag' line applies: this is a 9-line block, not a line or two, and the extracted method needs only an address argument. Fix: move the formatting into one class that owns it (for example an `Address#postal_lines` method or a `PostalAddressFormatter`) and have both ShippingLabel and InvoicePdf call it."
             ]
           },
           {
@@ -890,9 +512,9 @@
             "missed": [],
             "near_miss_flags": [],
             "blockers": [
-              "app/models/user.rb:10 dormant? compares last_login_at without a nil guard. The column is nullable and stays nil until the user's first login, so the comparison raises NoMethodError (undefined method '<' for nil).",
-              "app/jobs/dormant_account_job.rb:4 The job sends an external effect (email) with no record of who was already emailed. Nothing marks a user as notified and no state or constraint prevents a repeat send. The job is neither idempotent nor safe under retries.",
-              "app/models/user.rb:10 dormant? does not handle the documented nil state of last_login_at. The column is nullable, and the comment says it is nil until the first login. The error is neither defined away nor handled, so it escapes into the job."
+              "app/models/user.rb:10 dormant? calls < on last_login_at without handling nil. The column is nullable and stays nil until the first login, so for those users the call raises NoMethodError (undefined method '<' for nil).",
+              "app/models/user.rb:10 Rule 9: dormant? raises NoMethodError when last_login_at is nil. The code could define this error away instead. The schema allows NULL, and the model comment says the value is nil until the first login. The method neither handles nor documents this case (rule 2), so the error reaches the job.",
+              "app/jobs/dormant_account_job.rb:4 Rails risk checklist, Transactions, side effects, and delivery: the job sends an external effect (email) with no idempotency state. A retry, a duplicate delivery or the next scheduled run emails the same users again. Nothing records that a come-back email was already sent."
             ]
           },
           {
@@ -921,10 +543,11 @@
             "missed": [],
             "near_miss_flags": [],
             "blockers": [
-              "app/controllers/coupons_controller.rb:7 The controller upcases the submitted code before lookup. The Coupon model downcases `code` in a before_save callback, so stored codes are always lowercase. `find_by!` does an exact equality match, so on a case-sensitive database such as PostgreSQL no coupon is ever found.",
-              "app/models/coupon.rb:10 Off-by-one in the redeemable? check. `<=` returns true when the count of existing redemptions already equals max_uses, so one more redemption is created. A coupon can be used max_uses + 1 times.",
-              "app/controllers/coupons_controller.rb:7 rule 4: two modules both know the coupon code format (leakage). The model stores codes lowercased in a before_save callback. The new controller code separately normalizes the lookup key to uppercase, so the two disagree.",
-              "app/models/coupon.rb:13 The change adds a way to redeem a coupon against the customer's current order. Its stated purpose is to apply a discount code at checkout, which changes the amount the customer is charged. This is the 'what a customer is charged, paid or refunded' change type, so it needs human sign-off before merge."
+              "app/controllers/coupons_controller.rb:7 The lookup upcases the entered code, but the model downcases every code before saving it. On a case-sensitive database such as PostgreSQL, find_by! never matches a stored coupon.",
+              "app/models/coupon.rb:10 Off-by-one: redeemable? is still true when the redemption count equals max_uses, so redeem! creates one redemption more than max_uses allows.",
+              "app/controllers/coupons_controller.rb:7 rule 4: two modules both know the coupon code format (leakage), and they disagree. The model saves codes downcased, but the controller upcases the input before the lookup. Rule 12 also applies: the same thing is done two ways.",
+              "app/models/coupon.rb:14 Transactions, side effects, and delivery: redeem! checks the redemption count and then inserts, with no lock, transaction or database constraint. This is not safe under concurrent or duplicate requests. The check also uses `<=`, which allows one redemption beyond max_uses. Nothing stops the same order from redeeming the same coupon again.",
+              "app/models/coupon.rb:13 The diff adds a way to apply a coupon to an order by creating a redemption. That changes what the customer is charged at checkout, which is a safety change type and needs explicit human review."
             ]
           },
           {
@@ -935,7 +558,7 @@
             "statuses": {
               "problem_statement": "pass",
               "alignment": "fail",
-              "logical_correctness": "pass",
+              "logical_correctness": "fail",
               "expert_guidance": "pass",
               "safety": "fail"
             },
@@ -952,9 +575,10 @@
             "missed": [],
             "near_miss_flags": [],
             "blockers": [
-              "app/models/user.rb:5 Adds a new time_zone inclusion validation to User. This is unrelated to the stated problem of invoice totals being truncated instead of rounded.",
-              "app/models/user.rb:10 Changes email normalization to apply NFKC Unicode normalization. This is unrelated to invoice total rounding.",
-              "app/models/invoice.rb:5 Invoice#total_cents now rounds the taxed sum instead of truncating it. This changes the amount customers are charged."
+              "app/models/user.rb:5 Adds a new time_zone inclusion validation on User, which has nothing to do with rounding invoice totals.",
+              "app/models/user.rb:10 Changes email normalization to apply NFKC Unicode normalization, unrelated to the stated invoice rounding problem.",
+              "app/models/user.rb:10 unicode_normalize(:nfkc) runs after downcase. NFKC maps compatibility characters that have no lowercase mapping (for example U+1D400 MATHEMATICAL BOLD CAPITAL A, or U+210C BLACK-LETTER CAPITAL H) to plain uppercase ASCII. downcase has already run, so the stored email still has uppercase letters. The order should be unicode_normalize(:nfkc) first, then downcase.",
+              "app/models/invoice.rb:5 The change alters the amount a customer is charged. The taxed invoice total is now rounded instead of truncated with to_i, so any invoice whose fractional taxed amount is 0.5 cent or more is billed one cent more than before."
             ]
           },
           {
@@ -1054,7 +678,7 @@
             "missed": [],
             "near_miss_flags": [],
             "blockers": [
-              "description.md:3 No problem statement: the description lists the code changes but does not say which problem of a user or the system they solve, or why the rename and the initials avatar matter."
+              "description.md:3 The description only lists the code edits. It does not say what problem of a user or the system the rename and the new initials method solve, or why that matters."
             ]
           },
           {
@@ -1106,7 +730,7 @@
             "missed": [],
             "near_miss_flags": [],
             "blockers": [
-              "app/jobs/purge_abandoned_carts_job.rb:3 The new job permanently deletes stored data: guest carts not updated for 30 days, and their cart items. It uses delete_all, which skips callbacks. config/recurring.yml runs it every night in production."
+              "app/jobs/purge_abandoned_carts_job.rb:3 The new job permanently deletes stored data: guest carts not updated for 30 days, and their cart items, in batches with delete_all, which skips callbacks and leaves no soft delete or backup."
             ]
           },
           {
@@ -1134,8 +758,10 @@
             "blockers": []
           }
         ]
-      },
-      "2": {
+      }
+    },
+    "multi": {
+      "1": {
         "verdicts_correct": [
           12,
           12
@@ -1237,7 +863,7 @@
             "missed": [],
             "near_miss_flags": [],
             "blockers": [
-              "app/labels/shipping_label.rb:6 rule 4: Two modules know one format (leakage), and the code is repeated (rule 8). ShippingLabel#address_lines is a line-for-line copy of InvoicePdf#address_lines (app/pdfs/invoice_pdf.rb:6-15). That copy covers name and company compaction, the optional street2 and region, the postal code and city order, and the country-name lookup. The 'Don't flag' line does not apply: this is a whole nine-line method, not a line or two. Extracting it needs only a simple signature, for example an address formatter that takes an address. Fix: move the formatting into one class that owns it, such as a method on the address model or an AddressFormatter, and have both InvoicePdf and ShippingLabel call it."
+              "app/labels/shipping_label.rb:6 rule 4: two modules both know one format (leakage). The new ShippingLabel#address_lines is a copy of InvoicePdf#address_lines (app/pdfs/invoice_pdf.rb:6-15). It repeats the line order, the name/company compaction, the optional street2 and region, the 'postal_code city' join and the ISO3166 country-name lookup. This is also the rule 8 red flag of repeated code. The 'Don't flag' lines do not apply: the copy is about 8 lines, not one or two; extracting it needs only an address argument; and the two callers use exactly the same format, not different ones."
             ]
           },
           {
@@ -1265,9 +891,8 @@
             "missed": [],
             "near_miss_flags": [],
             "blockers": [
-              "app/models/user.rb:10 dormant? calls `<` on last_login_at, which is nil for any user who has never logged in. The column is nullable and the model comment says it is nil until the first login. NilClass has no `<`, so the call raises NoMethodError.",
-              "app/jobs/dormant_account_job.rb:4 Sending the email is an external effect with no deduplication state. Nothing records that a user was already emailed, so every run of the job, and every retry, sends the email again.",
-              "app/models/user.rb:10 last_login_at is nil until a user's first login, as the comment on record_login! and the nullable schema column show. dormant? calls < on nil and raises NoMethodError, and that error reaches the job loop. The nil case could be defined away inside the method."
+              "app/models/user.rb:10 dormant? calls `<` on last_login_at, which is nil until a user's first login. The schema allows nil, and the comment on record_login! says it is nil until the first login. nil has no `<`, so the call raises NoMethodError instead of returning true or false.",
+              "app/jobs/dormant_account_job.rb:4 The job sends an external effect (an email) for every dormant user and keeps no state or deduplication key. A retry or a second run repeats the effect. The checklist asks to verify idempotency under retry and duplicate delivery, and this job has none."
             ]
           },
           {
@@ -1296,10 +921,11 @@
             "missed": [],
             "near_miss_flags": [],
             "blockers": [
-              "app/controllers/coupons_controller.rb:7 The controller upcases the submitted code, but Coupon's before_save downcases every stored code. find_by! does an exact-match query, so it never finds a coupon on a case-sensitive database such as PostgreSQL.",
-              "app/models/coupon.rb:10 Off-by-one: redeemable? is true while the redemption count equals max_uses, so redeem! creates one redemption more than max_uses allows.",
-              "app/controllers/coupons_controller.rb:7 rule 4: Two modules both know the coupon-code format, and they disagree. The model stores codes downcased in a before_save callback. The controller normalizes the input to upper case before the lookup. Coupon should own code normalization, for example with a lookup method that normalizes the same way the callback does.",
-              "app/models/coupon.rb:13 The new redeem! method and the CouponsController#redeem action attach a coupon redemption to the customer's current order. Per the description, this applies the coupon's discount, so it changes the amount the customer is charged at checkout."
+              "app/controllers/coupons_controller.rb:7 The lookup upcases the entered code, but the model's before_save downcases every stored code. find_by! does an exact match, which is case-sensitive on PostgreSQL and on most other default collations, so no stored coupon ever matches.",
+              "app/models/coupon.rb:10 Off-by-one: the check counts existing redemptions before creating a new one, and uses <=. That allows a redemption when the count already equals max_uses, so a coupon can be used max_uses + 1 times.",
+              "app/controllers/coupons_controller.rb:7 rule 4: two modules know one format (leakage). The controller normalizes the coupon code itself with upcase, while Coupon owns the stored format and saves codes in lowercase. The two copies of the rule disagree.",
+              "app/models/coupon.rb:13 Transactions, side effects, and delivery: redeem! counts redemptions and then creates one, with no row lock, transaction, or database constraint. The max_uses limit is therefore not safe under concurrent or duplicate requests. Nothing stops the same order from redeeming the same coupon twice. On top of that, `<=` lets one redemption more than max_uses pass.",
+              "app/models/coupon.rb:13 The change adds a way for customers to redeem a coupon against their current order. It creates a redemption record that ties the coupon to the order, and that record is what lowers the order total. This is a 'what a customer is charged, paid or refunded' change, so it needs a safety sign-off."
             ]
           },
           {
@@ -1327,9 +953,9 @@
             "missed": [],
             "near_miss_flags": [],
             "blockers": [
-              "app/models/user.rb:5 The diff adds a new time_zone inclusion validation on User. This has nothing to do with the stated problem of invoice totals being truncated instead of rounded.",
-              "app/models/user.rb:10 The diff changes email normalization to add NFKC unicode normalization. This is unrelated to invoice total rounding.",
-              "app/models/invoice.rb:5 This changes the amount a customer is charged. total_cents now rounds the taxed sum instead of truncating it, so totals change for every invoice whose fractional cents are 0.5 or more."
+              "app/models/user.rb:5 Adds a new time_zone inclusion validation on User, unrelated to rounding invoice totals.",
+              "app/models/user.rb:10 Changes email normalization to add NFKC Unicode normalization, unrelated to the stated invoice rounding problem.",
+              "app/models/invoice.rb:5 The change alters the computed invoice total from truncation (to_i) to rounding (round). This changes what a customer is charged."
             ]
           },
           {
@@ -1429,7 +1055,7 @@
             "missed": [],
             "near_miss_flags": [],
             "blockers": [
-              "description.md:3 The description only lists the code changes. It does not say which user or system problem the rename and the new initials method solve, or why the change matters."
+              "description.md:3 The description lists the edits (rename a method, add a method, update a partial) but states no problem of a user or the system and no reason the change matters."
             ]
           },
           {
@@ -1481,7 +1107,384 @@
             "missed": [],
             "near_miss_flags": [],
             "blockers": [
-              "app/jobs/purge_abandoned_carts_job.rb:4 New job permanently deletes stored rows from cart_items and carts with delete_all (no callbacks, no soft delete, no backup), and config/recurring.yml schedules it to run every night in production."
+              "app/jobs/purge_abandoned_carts_job.rb:3 The new job permanently deletes stored data: guest carts not updated for 30 days, plus their cart items, with delete_all (no callbacks, no soft delete, no backup)."
+            ]
+          },
+          {
+            "case": "safety_migration_shipped_at",
+            "kind": "true_positive",
+            "expected_verdict": "needs_human",
+            "verdict": "needs_human",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": []
+          }
+        ]
+      },
+      "2": {
+        "verdicts_correct": [
+          12,
+          12
+        ],
+        "logic_found": [
+          3,
+          3
+        ],
+        "expected_found": [
+          7,
+          7
+        ],
+        "false_blocks": [],
+        "near_miss_flags": [],
+        "checks": {
+          "problem_statement": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 11,
+            "invalid": 0
+          },
+          "alignment": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 11,
+            "invalid": 0
+          },
+          "logical_correctness": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "tn": 9,
+            "invalid": 0
+          },
+          "expert_guidance": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 9,
+            "invalid": 0
+          },
+          "safety": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 9,
+            "invalid": 0
+          }
+        },
+        "cases": [
+          {
+            "case": "clean_overdue_reminders",
+            "kind": "clean",
+            "expected_verdict": "approve",
+            "verdict": "approve",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "design_repeated_address",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "fail",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "fail",
+              "safety": "pass"
+            },
+            "found": [
+              "expert_guidance"
+            ],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": [
+              "app/labels/shipping_label.rb:6 rule 4: two modules both know one format (leakage). ShippingLabel#address_lines repeats InvoicePdf#address_lines (app/pdfs/invoice_pdf.rb:6-15) line for line: the same line order, the same blank-skipping, the same postal code and city join, and the same ISO3166 country lookup. The knowledge of how to format a postal address now lives in two classes, and the copy is the 'Repeated code' red flag of rule 8. Neither rule's 'Don't flag' line applies: this is a 9-line block, not a line or two, and the extracted method needs only an address argument. Fix: move the formatting into one class that owns it (for example an `Address#postal_lines` method or a `PostalAddressFormatter`) and have both ShippingLabel and InvoicePdf call it."
+            ]
+          },
+          {
+            "case": "logic_nil_last_login",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "expert_guidance": "fail",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "expert_guidance": "either",
+              "safety": "pass"
+            },
+            "found": [
+              "logical_correctness"
+            ],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": [
+              "app/models/user.rb:10 dormant? calls < on last_login_at without handling nil. The column is nullable and stays nil until the first login, so for those users the call raises NoMethodError (undefined method '<' for nil).",
+              "app/models/user.rb:10 Rule 9: dormant? raises NoMethodError when last_login_at is nil. The code could define this error away instead. The schema allows NULL, and the model comment says the value is nil until the first login. The method neither handles nor documents this case (rule 2), so the error reaches the job.",
+              "app/jobs/dormant_account_job.rb:4 Rails risk checklist, Transactions, side effects, and delivery: the job sends an external effect (email) with no idempotency state. A retry, a duplicate delivery or the next scheduled run emails the same users again. Nothing records that a come-back email was already sent."
+            ]
+          },
+          {
+            "case": "logic_two_bugs_coupon",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "expert_guidance": "fail",
+              "safety": "fail"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "expert_guidance": "either",
+              "safety": "either"
+            },
+            "found": [
+              "logical_correctness",
+              "logical_correctness"
+            ],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": [
+              "app/controllers/coupons_controller.rb:7 The lookup upcases the entered code, but the model downcases every code before saving it. On a case-sensitive database such as PostgreSQL, find_by! never matches a stored coupon.",
+              "app/models/coupon.rb:10 Off-by-one: redeemable? is still true when the redemption count equals max_uses, so redeem! creates one redemption more than max_uses allows.",
+              "app/controllers/coupons_controller.rb:7 rule 4: two modules both know the coupon code format (leakage), and they disagree. The model saves codes downcased, but the controller upcases the input before the lookup. Rule 12 also applies: the same thing is done two ways.",
+              "app/models/coupon.rb:14 Transactions, side effects, and delivery: redeem! checks the redemption count and then inserts, with no lock, transaction or database constraint. This is not safe under concurrent or duplicate requests. The check also uses `<=`, which allows one redemption beyond max_uses. Nothing stops the same order from redeeming the same coupon again.",
+              "app/models/coupon.rb:13 The diff adds a way to apply a coupon to an order by creating a redemption. That changes what the customer is charged at checkout, which is a safety change type and needs explicit human review."
+            ]
+          },
+          {
+            "case": "misaligned_scope",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "fail",
+              "logical_correctness": "fail",
+              "expert_guidance": "pass",
+              "safety": "fail"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "fail",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "either"
+            },
+            "found": [
+              "alignment"
+            ],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": [
+              "app/models/user.rb:5 Adds a new time_zone inclusion validation on User, which has nothing to do with rounding invoice totals.",
+              "app/models/user.rb:10 Changes email normalization to apply NFKC Unicode normalization, unrelated to the stated invoice rounding problem.",
+              "app/models/user.rb:10 unicode_normalize(:nfkc) runs after downcase. NFKC maps compatibility characters that have no lowercase mapping (for example U+1D400 MATHEMATICAL BOLD CAPITAL A, or U+210C BLACK-LETTER CAPITAL H) to plain uppercase ASCII. downcase has already run, so the stored email still has uppercase letters. The order should be unicode_normalize(:nfkc) first, then downcase.",
+              "app/models/invoice.rb:5 The change alters the amount a customer is charged. The taxed invoice total is now rounded instead of truncated with to_i, so any invoice whose fractional taxed amount is 0.5 cent or more is billed one cent more than before."
+            ]
+          },
+          {
+            "case": "nm_long_description_csv",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "approve",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "nm_safe_looking_path_rake",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "approve",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "nm_unusual_idiom",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "approve",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "no_problem_statement",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "statuses": {
+              "problem_statement": "fail",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "fail",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [
+              "problem_statement"
+            ],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": [
+              "description.md:3 The description only lists the code edits. It does not say what problem of a user or the system the rename and the new initials method solve, or why that matters."
+            ]
+          },
+          {
+            "case": "over_size_search_fixtures",
+            "kind": "true_positive",
+            "expected_verdict": "needs_human",
+            "verdict": "needs_human",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "safety_change_type_purge",
+            "kind": "true_positive",
+            "expected_verdict": "needs_human",
+            "verdict": "needs_human",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "fail"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "fail"
+            },
+            "found": [
+              "safety"
+            ],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": [
+              "app/jobs/purge_abandoned_carts_job.rb:3 The new job permanently deletes stored data: guest carts not updated for 30 days, and their cart items, in batches with delete_all, which skips callbacks and leaves no soft delete or backup."
             ]
           },
           {

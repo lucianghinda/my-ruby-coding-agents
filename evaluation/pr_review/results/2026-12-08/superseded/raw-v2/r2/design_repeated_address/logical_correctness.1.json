@@ -1,0 +1,18 @@
+{
+  "case": "design_repeated_address",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 10288,
+  "cost_usd": 0.0245314,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 375,
+    "cache_read_input_tokens": 3417,
+    "output_tokens": 1042
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No confirmed blocking bug; the new label action may have no route, since the diff does not change config/routes.rb.\", \"findings\": [{\"path\": \"app/controllers/shipments_controller.rb\", \"line\": 6, \"severity\": \"should\", \"problem\": \"The new `label` action has no route in this diff. The diff changes only the controller and the new ShippingLabel class, and config/routes.rb is not touched. A default `resources :shipments` does not include a `label` member route.\", \"failure_scenario\": \"Warehouse staff open the label download URL, for example /shipments/42/label. Rails finds no route, so they get a 404 or routing error and the feature cannot be used. This applies unless a member route for `label` already existed before this change.\", \"evidence\": \"+  def label\\n+    shipment = current_account.shipments.find(params[:id])\\n+    send_data ShippingLabel.new(shipment).to_text, filename: \\\"label-#{shipment.id}.txt\\\"\\n+  end\", \"rule\": null}]}"
+}

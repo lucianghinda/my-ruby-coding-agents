@@ -15,6 +15,7 @@
 # Raw responses go to DIR/raw/r<N>/<case>/<check>.<run>.json (logic runs 2 and
 # 3 under multi/). A saved response is reused, so a stopped run resumes.
 
+require "digest"
 require "optparse"
 require "time"
 require "tmpdir"
@@ -33,6 +34,8 @@ module PrReview
       @model = model
       @effort = effort
     end
+
+    def label = "#{@model} (#{@effort})"
 
     def call(system_prompt, prompt)
       Dir.mktmpdir("pr-review-call-") do |dir|
@@ -136,12 +139,25 @@ module PrReview
     end
 
     def call
+      record_inputs
       queue = Queue.new
       (1..@rounds).each { |round| @cases.each { |kase| queue << [round, kase] } }
       Array.new(@jobs) { Thread.new { work(queue) } }.each(&:join)
     end
 
     private
+
+    # DIR/inputs.json: SHA-256 of the template, the guidance and each case, so a
+    # later run can tell what changed.
+    def record_inputs # rubocop:disable Metrics/AbcSize
+      sha = ->(text) { Digest::SHA256.hexdigest(text) }
+      inputs = { algorithm: "SHA-256", model: @reviewer.label,
+                 template: sha.call(File.read(TEMPLATE)),
+                 guidance: GUIDANCE.to_h { |path| [path, sha.call(File.read(File.join(REPO, path)))] },
+                 cases: @cases.to_h { |kase| [kase.id, sha.call(JSON.generate(kase.to_h))] } }
+      FileUtils.mkdir_p(@out)
+      File.write(File.join(@out, "inputs.json"), "#{JSON.pretty_generate(inputs)}\n")
+    end
 
     def work(queue)
       until (item = pop(queue)).nil?

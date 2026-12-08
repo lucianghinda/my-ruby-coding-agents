@@ -18,5 +18,8 @@ message.
 - **@raise** [Error]
 
 ### `pull_request(number)` <a id="method-i-pull_request"></a> <a id="pull_request-instance_method"></a>
-A pull request through read-only gh calls. Its head commit must be checked
-out, because the checks read the code from this folder.
+A pull request: its title, description and commits through a read-only `gh pr
+view`. Its head commit must be checked out, because the checks read the code
+from this folder; the diff and the changed files then come from git, from the
+merge base with the base branch.
+- **@raise** [Error]

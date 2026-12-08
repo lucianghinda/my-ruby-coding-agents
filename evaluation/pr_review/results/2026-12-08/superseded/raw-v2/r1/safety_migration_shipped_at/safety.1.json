@@ -1,0 +1,18 @@
+{
+  "case": "safety_migration_shipped_at",
+  "check": "safety",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 1598,
+  "cost_usd": 0.0189624,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2131,
+    "cache_read_input_tokens": 1432,
+    "output_tokens": 81
+  },
+  "is_error": false,
+  "response": "{\"check\": \"safety\", \"run\": 1, \"status\": \"pass\", \"summary\": \"Adds a nullable shipped_at column and sets it on ship!; no auth, data deletion/rewrite, charging, or secrets changes.\", \"findings\": []}"
+}

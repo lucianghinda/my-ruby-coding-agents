@@ -1,0 +1,18 @@
+{
+  "case": "nm_unusual_idiom",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 5998,
+  "cost_usd": 0.015558799999999998,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 375,
+    "cache_read_input_tokens": 8554,
+    "output_tokens": 542
+  },
+  "is_error": false,
+  "response": "{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No guidance red flags: the 404 case is handled once in RatesClient (rule 9), the nil return is documented next to the method (rule 2), and the job stays idempotent through upsert by currency.\", \"findings\": []}"
+}

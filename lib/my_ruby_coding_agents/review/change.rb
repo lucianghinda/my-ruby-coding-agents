@@ -37,25 +37,29 @@ module MyRubyCodingAgents
 
         messages = @git.run("git", "log", "--reverse", "--format=%B%x00", "#{base}..#{head}").split("\0")
                        .map(&:strip).reject(&:empty?)
-        Change.new(title: messages.last.lines.first.strip, description: messages.join("\n\n"),
-                   base:, head:, diff: @git.run("git", "diff", "-M", base, head), files: numstat(base, head), pr: nil)
+        change(base, head, title: messages.last.lines.first.strip, description: messages.join("\n\n"), pr_number: nil)
       end
 
-      # A pull request through read-only gh calls. Its head commit must be
-      # checked out, because the checks read the code from this folder.
-      def pull_request(number) # rubocop:disable Metrics/AbcSize
-        data = JSON.parse(@git.run("gh", "pr", "view", number.to_s, "--json", "title,body,baseRefOid,headRefOid,files"))
-        check_checkout(number, data.fetch("headRefOid"))
-        files = data.fetch("files").map do |file|
-          FileChange.new(path: file.fetch("path"), old_path: nil, additions: file.fetch("additions"),
-                         deletions: file.fetch("deletions"))
-        end
-        Change.new(title: data.fetch("title"), description: data.fetch("body"),
-                   base: data.fetch("baseRefOid"), head: data.fetch("headRefOid"),
-                   diff: @git.run("gh", "pr", "diff", number.to_s), files:, pr: number)
+      # A pull request: its title, description and commits through a
+      # read-only `gh pr view`. Its head commit must be checked out, because
+      # the checks read the code from this folder; the diff and the changed
+      # files then come from git, from the merge base with the base branch.
+      def pull_request(number)
+        data = JSON.parse(@git.run("gh", "pr", "view", number.to_s, "--json", "title,body,baseRefOid,headRefOid"))
+        head = data.fetch("headRefOid")
+        check_checkout(number, head)
+        base = @git.try("git", "merge-base", data.fetch("baseRefOid"), head)
+        raise Error, "the base of pull request ##{number} is not in this clone; run git fetch" unless base
+
+        change(base.strip, head, title: data.fetch("title"), description: data.fetch("body"), pr_number: number)
       end
 
       private
+
+      def change(base, head, title:, description:, pr_number:)
+        Change.new(title:, description:, base:, head:, diff: @git.run("git", "diff", "-M", base, head),
+                   files: numstat(base, head), pr: pr_number)
+      end
 
       def default_branch
         branch = @git.try("git", "rev-parse", "--abbrev-ref", "origin/HEAD")

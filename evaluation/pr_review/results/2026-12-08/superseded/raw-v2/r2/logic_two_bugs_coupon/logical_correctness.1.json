@@ -1,0 +1,18 @@
+{
+  "case": "logic_two_bugs_coupon",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 9748,
+  "cost_usd": 0.0249194,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 373,
+    "cache_read_input_tokens": 3237,
+    "output_tokens": 1064
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"fail\", \"summary\": \"Coupon lookup upcases codes that are stored downcased, so no code is ever found; redeemable? also allows one redemption more than max_uses.\", \"findings\": [{\"path\": \"app/controllers/coupons_controller.rb\", \"line\": 7, \"severity\": \"blocker\", \"problem\": \"The controller upcases the submitted code, but Coupon's before_save downcases every stored code. find_by! does an exact-match query, so it never finds a coupon on a case-sensitive database such as PostgreSQL.\", \"failure_scenario\": \"A customer enters the flyer code \\\"SUMMER10\\\", stored as \\\"summer10\\\". Coupon.find_by!(code: \\\"SUMMER10\\\") raises RecordNotFound, and the customer always sees \\\"This coupon cannot be used\\\". No coupon can ever be redeemed.\", \"evidence\": \"coupon = Coupon.find_by!(code: params[:code].to_s.strip.upcase)  vs  app/models/coupon.rb:4 before_save { self.code = code.downcase }\", \"rule\": null}, {\"path\": \"app/models/coupon.rb\", \"line\": 10, \"severity\": \"blocker\", \"problem\": \"Off-by-one: redeemable? is true while the redemption count equals max_uses, so redeem! creates one redemption more than max_uses allows.\", \"failure_scenario\": \"A coupon with max_uses: 1 already has 1 redemption. redeemable? evaluates 1 <= 1 as true, so a second redemption is created. That breaks the max_uses limit the description promises to respect.\", \"evidence\": \"redemptions.count <= max_uses\", \"rule\": null}, {\"path\": \"app/models/coupon.rb\", \"line\": 14, \"severity\": \"should\", \"problem\": \"The max_uses check and the redemption insert are a non-atomic check-then-act, with no lock and no database constraint, so concurrent requests can exceed max_uses.\", \"failure_scenario\": \"Two customers redeem the last available use at the same moment. Both read the same count, both pass redeemable?, and both create a redemption, so the coupon ends up over max_uses.\", \"evidence\": \"raise ActiveRecord::RecordInvalid, self unless redeemable?\\n\\n    redemptions.create!(order:)\", \"rule\": null}]}"
+}

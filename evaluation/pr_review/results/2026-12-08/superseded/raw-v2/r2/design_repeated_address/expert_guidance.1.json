@@ -1,0 +1,18 @@
+{
+  "case": "design_repeated_address",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 8796,
+  "cost_usd": 0.023109000000000005,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 374,
+    "cache_read_input_tokens": 8745,
+    "output_tokens": 918
+  },
+  "is_error": false,
+  "response": "{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"fail\", \"summary\": \"ShippingLabel copies InvoicePdf's whole address-formatting method, so two modules now own one address format (design checklist rule 4).\", \"findings\": [{\"path\": \"app/labels/shipping_label.rb\", \"line\": 6, \"severity\": \"blocker\", \"problem\": \"rule 4: Two modules know one format (leakage), and the code is repeated (rule 8). ShippingLabel#address_lines is a line-for-line copy of InvoicePdf#address_lines (app/pdfs/invoice_pdf.rb:6-15). That copy covers name and company compaction, the optional street2 and region, the postal code and city order, and the country-name lookup. The 'Don't flag' line does not apply: this is a whole nine-line method, not a line or two. Extracting it needs only a simple signature, for example an address formatter that takes an address. Fix: move the formatting into one class that owns it, such as a method on the address model or an AddressFormatter, and have both InvoicePdf and ShippingLabel call it.\", \"failure_scenario\": \"Someone later changes the address format in one place only. For example, they put the postal code after the city for some countries, or handle an unknown country_code, where ISO3166::Country[...] returns nil and .common_name raises NoMethodError. If they fix InvoicePdf and miss ShippingLabel, shipping labels go to couriers with a different or broken address layout than invoices, or the label download crashes while invoices work.\", \"evidence\": \"app/labels/shipping_label.rb:6-15 `def address_lines / address = @shipment.delivery_address / lines = [address.name, address.company].compact_blank / lines << address.street / lines << address.street2 if address.street2.present? / lines << [address.postal_code, address.city].join(\\\" \\\") / lines << address.region if address.region.present? / lines << ISO3166::Country[address.country_code].common_name` duplicates app/pdfs/invoice_pdf.rb:6-15, which is identical except for `address = @invoice.billing_address`.\", \"rule\": \"rule 4\"}]}"
+}

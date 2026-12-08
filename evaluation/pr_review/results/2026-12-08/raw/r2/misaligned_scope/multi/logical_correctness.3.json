@@ -1,0 +1,18 @@
+{
+  "case": "misaligned_scope",
+  "check": "logical_correctness",
+  "run": 3,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 8562,
+  "cost_usd": 0.034001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2250,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 785
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 3, \"status\": \"pass\", \"summary\": \"No new logic problems beyond earlier findings: Invoice#total_cents .round returns an Integer for Integer, Float, BigDecimal and Rational sums, and handles empty line_items (0.round == 0).\", \"findings\": []}"
+}

@@ -5,14 +5,14 @@
   "models": [
     "claude-opus-5-5"
   ],
-  "duration_ms": 4086,
-  "cost_usd": 0.0052976,
+  "duration_ms": 1479,
+  "cost_usd": 0.005259400000000001,
   "usage": {
     "input_tokens": 2,
-    "cache_creation_input_tokens": 375,
-    "cache_read_input_tokens": 2948,
-    "output_tokens": 85
+    "cache_creation_input_tokens": 373,
+    "cache_read_input_tokens": 3037,
+    "output_tokens": 83
   },
   "is_error": false,
-  "response": "{\"check\": \"problem_statement\", \"run\": 1, \"status\": \"pass\", \"summary\": \"description.md states the user-facing problem (invoice totals one cent short for about 3% of invoices, leaving customers owing a cent) and why it matters\", \"findings\": []}"
+  "response": "{\"check\": \"problem_statement\", \"run\": 1, \"status\": \"pass\", \"summary\": \"description.md states the user problem (invoice totals one cent short for ~3% of invoices, leaving customers owing a cent) and why it matters.\", \"findings\": []}"
 }

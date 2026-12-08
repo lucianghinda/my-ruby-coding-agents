@@ -213,9 +213,9 @@ my-ruby-coding-agents review verdict tmp/pr-review/<id>
 it is never committed): the title and description, the diff, the changed
 files, the size (added plus deleted lines), the safety paths it touches, the
 guidance files and the config used. `next` prints one brief per check run
-still due; the lead session starts one `pr_reviewer` per brief, since a
-sub-agent cannot start sub-agents in Claude Code, and in Codex only when
-`agents.max_depth` allows it. Each run reads the bundle and the code with
+still due; the lead session starts one `pr_reviewer` per brief. The lead
+drives the runs because `pr_reviewer` has no tool to start other agents, and
+each run needs a fresh context (see Sub-agents and context above). Each run reads the bundle and the code with
 read-only tools and writes one JSON result. The logical correctness check
 runs up to three times in sequence, each fresh run told what the earlier ones
 found, and stops early when a run finds nothing new. `verdict` validates every

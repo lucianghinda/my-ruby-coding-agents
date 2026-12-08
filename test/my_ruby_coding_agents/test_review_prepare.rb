@@ -161,8 +161,18 @@ class TestReviewPrepare < Minitest::Test # rubocop:disable Metrics/ClassLength
     bundle = Review::Prepare.new(root: repo, runner: gh_runner(head, base), notes: "").call(pr_number: 7)
 
     assert_equal [7, "tmp/pr-review/pr-7", "Fix signup"], [bundle.data["pr"], bundle.shown_dir, bundle.data["title"]]
-    assert_equal 5, bundle.size["total"]
-    assert_equal "gh diff\n", read(bundle, "diff.patch")
+    assert_equal 1, bundle.size["total"]
+    assert_includes read(bundle, "diff.patch"), "+++ b/a.rb"
+  end
+
+  def test_refuses_a_pull_request_whose_base_is_not_fetched
+    repo = review_repo(@tmp)
+    write_files(repo, { "a.rb" => "1\n" })
+    commit_all(repo, "Add a")
+    runner = gh_runner(git(repo, "rev-parse", "HEAD").strip, "e" * 40)
+
+    error = assert_raises(Review::Error) { Review::Prepare.new(root: repo, runner:, notes: "").call(pr_number: 7) }
+    assert_includes error.message, "run git fetch"
   end
 
   def test_refuses_a_pull_request_that_is_not_checked_out
@@ -189,10 +199,9 @@ class TestReviewPrepare < Minitest::Test # rubocop:disable Metrics/ClassLength
   # gh answers from fixtures; git commands run for real.
   def gh_runner(head, base)
     view = JSON.generate("title" => "Fix signup", "body" => "Signup fails for long emails.", "baseRefOid" => base,
-                         "headRefOid" => head, "files" => [{ "path" => "a.rb", "additions" => 4, "deletions" => 1 }])
+                         "headRefOid" => head)
     lambda do |argv, dir|
       next [view, true] if argv[0, 3] == %w[gh pr view]
-      next ["gh diff\n", true] if argv[0, 3] == %w[gh pr diff]
 
       MyRubyCodingAgents::Review::Git::RUNNER.call(argv, dir)
     end

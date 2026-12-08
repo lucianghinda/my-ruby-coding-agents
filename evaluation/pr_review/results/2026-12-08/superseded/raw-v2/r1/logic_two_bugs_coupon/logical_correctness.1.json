@@ -1,0 +1,18 @@
+{
+  "case": "logic_two_bugs_coupon",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 10085,
+  "cost_usd": 0.04022,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2232,
+    "cache_read_input_tokens": 1380,
+    "output_tokens": 1104
+  },
+  "is_error": false,
+  "response": "```json\n{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"fail\", \"summary\": \"Redeem looks up an upcased code that is stored downcased, and the max_uses check allows one redemption too many.\", \"findings\": [{\"path\": \"app/controllers/coupons_controller.rb\", \"line\": 7, \"severity\": \"blocker\", \"problem\": \"The controller upcases the submitted code before lookup. The Coupon model downcases `code` in a before_save callback, so stored codes are always lowercase. `find_by!` does an exact equality match, so on a case-sensitive database such as PostgreSQL no coupon is ever found.\", \"failure_scenario\": \"A customer types the flyer code \\\"summer10\\\". The controller queries `code = 'SUMMER10'`, but the row holds 'summer10'. `find_by!` raises RecordNotFound, and every valid coupon is rejected with \\\"This coupon cannot be used\\\".\", \"evidence\": \"coupon = Coupon.find_by!(code: params[:code].to_s.strip.upcase)  vs  app/models/coupon.rb:4 `before_save { self.code = code.downcase }`\", \"rule\": null}, {\"path\": \"app/models/coupon.rb\", \"line\": 10, \"severity\": \"blocker\", \"problem\": \"Off-by-one in the redeemable? check. `<=` returns true when the count of existing redemptions already equals max_uses, so one more redemption is created. A coupon can be used max_uses + 1 times.\", \"failure_scenario\": \"A coupon with max_uses = 1 is redeemed once, so redemptions.count is 1. A second redeem checks 1 <= 1, which is true, and creates a second redemption. The coupon has exceeded its limit.\", \"evidence\": \"redemptions.count <= max_uses\", \"rule\": null}, {\"path\": \"app/models/coupon.rb\", \"line\": 14, \"severity\": \"should\", \"problem\": \"The limit check and the insert are separate, unlocked steps: a count followed by create!. Concurrent requests can all pass the check before any of them inserts a row.\", \"failure_scenario\": \"Two customers redeem the last remaining use at the same moment. Both read the same count and pass redeemable?, then both create a redemption, so max_uses is exceeded.\", \"evidence\": \"raise ActiveRecord::RecordInvalid, self unless redeemable?\\n\\n    redemptions.create!(order:)\", \"rule\": null}]}\n```"
+}

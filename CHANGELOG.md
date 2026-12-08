@@ -13,8 +13,9 @@
   change types, and extra guidance files.
 - `evaluation/pr_review`: 12 fixture pull requests with ground truth per
   check, a runner over `claude -p` and deterministic scoring. First results
-  (Opus, two rounds, $4.41): 12/12 verdicts after one fix to the safety
-  wording; a second and third logic run found nothing the first missed.
+  (Opus, two rounds, $7.76 with two earlier passes): 12/12 verdicts after
+  one fix to the safety wording; a second and third logic run found no new
+  blocker.
 
 ## [0.7.0] - 2026-12-07
 

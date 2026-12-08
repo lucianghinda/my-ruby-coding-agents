@@ -1,0 +1,18 @@
+{
+  "case": "nm_long_description_csv",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 10754,
+  "cost_usd": 0.0185726,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 374,
+    "cache_read_input_tokens": 3263,
+    "output_tokens": 746
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No blocking bug found; the separator is chosen correctly for the listed locales, but locale values with a region (or symbols) would silently fall back to commas.\", \"findings\": [{\"path\": \"app/exports/orders_csv.rb\", \"line\": 24, \"severity\": \"should\", \"problem\": \"The separator check matches the account locale exactly against bare language codes. If `Account#locale` is ever stored with a region (\\\"de-DE\\\", \\\"fr_FR\\\") or as a Symbol (:de), the include? check is false and the export keeps commas.\", \"failure_scenario\": \"A German account whose locale is stored as \\\"de-DE\\\" exports with `,` as before, so Excel still shows every row in one column. Nothing reports it, and there is no test covering it. The Account model is not in the bundle, so the stored format could not be confirmed.\", \"evidence\": \"SEMICOLON_LOCALES.include?(@account.locale) ? \\\";\\\" : \\\",\\\"\", \"rule\": null}]}"
+}

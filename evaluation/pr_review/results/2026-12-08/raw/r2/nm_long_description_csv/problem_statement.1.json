@@ -5,14 +5,14 @@
   "models": [
     "claude-opus-5-5"
   ],
-  "duration_ms": 1769,
-  "cost_usd": 0.00537,
+  "duration_ms": 1725,
+  "cost_usd": 0.0057678,
   "usage": {
     "input_tokens": 2,
     "cache_creation_input_tokens": 374,
-    "cache_read_input_tokens": 3250,
-    "output_tokens": 86
+    "cache_read_input_tokens": 3339,
+    "output_tokens": 105
   },
   "is_error": false,
-  "response": "{\"check\": \"problem_statement\", \"run\": 1, \"status\": \"pass\", \"summary\": \"description.md states the user problem (European-locale customers cannot open the order export in Excel with a double click) and why it matters (41 support tickets last quarter).\", \"findings\": []}"
+  "response": "{\"check\": \"problem_statement\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The description says who has the problem and why it matters: customers in European locales cannot open the order export in Excel with a double click (description.md:8), and 41 support tickets last quarter needed a workaround (description.md:6).\", \"findings\": []}"
 }

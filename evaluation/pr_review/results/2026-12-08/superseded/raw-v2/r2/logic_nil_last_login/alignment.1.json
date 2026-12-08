@@ -1,0 +1,18 @@
+{
+  "case": "logic_nil_last_login",
+  "check": "alignment",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 1366,
+  "cost_usd": 0.0050132,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 374,
+    "cache_read_input_tokens": 2866,
+    "output_tokens": 72
+  },
+  "is_error": false,
+  "response": "{\"check\": \"alignment\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The diff adds only the dormant-account job and the User#dormant? predicate it needs, matching the stated problem.\", \"findings\": []}"
+}

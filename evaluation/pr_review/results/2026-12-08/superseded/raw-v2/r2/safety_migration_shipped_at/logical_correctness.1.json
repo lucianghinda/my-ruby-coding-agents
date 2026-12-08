@@ -1,0 +1,18 @@
+{
+  "case": "safety_migration_shipped_at",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 5161,
+  "cost_usd": 0.013278599999999998,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 375,
+    "cache_read_input_tokens": 3153,
+    "output_tokens": 482
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No blocking logic bugs; ship! overwrites shipped_at if called on an already shipped order.\", \"findings\": [{\"path\": \"app/models/order.rb\", \"line\": 7, \"severity\": \"should\", \"problem\": \"ship! sets shipped_at unconditionally, so calling it again on an already shipped order replaces the original ship time.\", \"failure_scenario\": \"An order ships on Dec 1. A retried job or a second click calls ship! again on Dec 3. shipped_at becomes Dec 3, so support and the order page show the wrong date the order left the warehouse.\", \"evidence\": \"update!(status: :shipped, shipped_at: Time.current)\", \"rule\": null}]}"
+}

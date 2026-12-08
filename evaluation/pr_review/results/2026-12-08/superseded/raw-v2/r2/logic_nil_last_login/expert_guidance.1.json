@@ -1,0 +1,18 @@
+{
+  "case": "logic_nil_last_login",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 13604,
+  "cost_usd": 0.0336422,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 374,
+    "cache_read_input_tokens": 8211,
+    "output_tokens": 1450
+  },
+  "is_error": false,
+  "response": "```json\n{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"fail\", \"summary\": \"The job resends the come-back email on every run or retry with no record of who was emailed, dormant? raises on users who never logged in, and dormant users are filtered in Ruby over the whole users table.\", \"findings\": [{\"path\": \"app/jobs/dormant_account_job.rb\", \"line\": 4, \"severity\": \"blocker\", \"problem\": \"Sending the email is an external effect with no deduplication state. Nothing records that a user was already emailed, so every run of the job, and every retry, sends the email again.\", \"failure_scenario\": \"The job is scheduled daily, or Active Job retries it after a mid-run failure such as the nil last_login_at crash. Each user who stays dormant gets the come-back email again on every run. The users before the crash point also get it again on retry.\", \"evidence\": \"AccountMailer.come_back(user).deliver_later if user.dormant?\", \"rule\": \"Transactions, side effects, and delivery\"}, {\"path\": \"app/models/user.rb\", \"line\": 10, \"severity\": \"blocker\", \"problem\": \"last_login_at is nil until a user's first login, as the comment on record_login! and the nullable schema column show. dormant? calls < on nil and raises NoMethodError, and that error reaches the job loop. The nil case could be defined away inside the method.\", \"failure_scenario\": \"A user signs up and never logs in, so last_login_at is nil. User.find_each reaches that user and user.dormant? raises NoMethodError (undefined method '<' for nil). The job aborts, and no later users get the email.\", \"evidence\": \"last_login_at < 90.days.ago  /  # Set by SessionsController#create on every login; nil until the first one.  /  t.datetime \\\"last_login_at\\\"\", \"rule\": \"rule 9\"}, {\"path\": \"app/jobs/dormant_account_job.rb\", \"line\": 3, \"severity\": \"should\", \"problem\": \"The job loads every user row and filters dormancy in Ruby instead of querying only the dormant users. The data volume grows with the whole users table, not with the dormant set.\", \"failure_scenario\": \"With millions of users, each run instantiates every User record to email a small subset. That is slow and memory-heavy work that a where(last_login_at: ...90.days.ago) scope would avoid.\", \"evidence\": \"User.find_each do |user|\\n  AccountMailer.come_back(user).deliver_later if user.dormant?\", \"rule\": \"Queries and listings\"}]}\n```"
+}

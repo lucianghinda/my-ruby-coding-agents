@@ -1,0 +1,18 @@
+{
+  "case": "nm_unusual_idiom",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 9220,
+  "cost_usd": 0.077668,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 7548,
+    "cache_read_input_tokens": 1380,
+    "output_tokens": 850
+  },
+  "is_error": false,
+  "response": "{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No blocking guidance red flags; returning nil on 404 makes every caller nil-check where an empty hash would let the normal path cover the case.\", \"findings\": [{\"path\": \"app/clients/rates_client.rb\", \"line\": 14, \"severity\": \"should\", \"problem\": \"rule 5 / rule 9: the 404 case is handled by returning nil. RatesClient#latest now has two return types, and every caller must handle nil. Returning an empty hash (\\\"no rates yet\\\") would define the case away: RefreshRatesJob's plain `.each` would do nothing and keep the stored rates without a special case.\", \"failure_scenario\": \"Another caller, now or later, uses `RatesClient.new.latest.fetch(\\\"EUR\\\")` or `.each` without `&.`. Each night during the provider's 404 window, that caller raises NoMethodError on nil instead of the client error, and the paging problem comes back somewhere else. The job also needs its `&.then` wrapper only because of this special value.\", \"evidence\": \"in [404, _] then nil  /  RatesClient.new.latest&.then do |rates|\", \"rule\": \"rule 5\"}]}"
+}

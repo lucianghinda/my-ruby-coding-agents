@@ -1,0 +1,18 @@
+{
+  "case": "logic_two_bugs_coupon",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 19334,
+  "cost_usd": 0.043193,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 374,
+    "cache_read_input_tokens": 8565,
+    "output_tokens": 1924
+  },
+  "is_error": false,
+  "response": "{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"fail\", \"summary\": \"The coupon-code format is known in two places that disagree (rule 4), so lookups miss; max_uses is checked without a lock, so concurrent redemptions can exceed it; and the exhausted case reuses RecordInvalid.\", \"findings\": [{\"path\": \"app/controllers/coupons_controller.rb\", \"line\": 7, \"severity\": \"blocker\", \"problem\": \"rule 4: Two modules both know the coupon-code format, and they disagree. The model stores codes downcased in a before_save callback. The controller normalizes the input to upper case before the lookup. Coupon should own code normalization, for example with a lookup method that normalizes the same way the callback does.\", \"failure_scenario\": \"A customer types the flyer code \\\"SPRING10\\\". The model stored it as \\\"spring10\\\". The controller searches for code = 'SPRING10', and on a case-sensitive database such as PostgreSQL find_by! raises RecordNotFound. Every customer then sees \\\"This coupon cannot be used\\\", even for valid codes.\", \"evidence\": \"coupons_controller.rb:7 `Coupon.find_by!(code: params[:code].to_s.strip.upcase)` vs coupon.rb:4 `before_save { self.code = code.downcase }`\", \"rule\": \"rule 4\"}, {\"path\": \"app/models/coupon.rb\", \"line\": 14, \"severity\": \"should\", \"problem\": \"Transactions, side effects, and delivery: redeem! counts redemptions and then creates one, with no lock, transaction or database constraint. Concurrent or duplicate requests can therefore pass the max_uses check together. Nothing stops the same order from redeeming the coupon twice either.\", \"failure_scenario\": \"A coupon has one use left. Two customers, or a double-clicked submit, send redeem at the same time. Both requests see the count below the limit and both insert a redemption, so the coupon goes over max_uses, or one order gets the discount twice.\", \"evidence\": \"`raise ActiveRecord::RecordInvalid, self unless redeemable?` followed by `redemptions.create!(order:)`; redeemable? is `redemptions.count <= max_uses`\", \"rule\": \"Transactions, side effects, and delivery\"}, {\"path\": \"app/models/coupon.rb\", \"line\": 14, \"severity\": \"nit\", \"problem\": \"rule 9 / rule 12: The \\\"coupon exhausted\\\" case reuses ActiveRecord::RecordInvalid on a coupon that is itself valid. The exception carries no errors, and the caller cannot tell it apart from a real validation failure in create!.\", \"failure_scenario\": \"Later code that rescues RecordInvalid to show record.errors gets an empty error list for an exhausted coupon. Support cannot tell from the generic alert or the logs whether a redemption failed because the coupon is used up or because the redemption was invalid.\", \"evidence\": \"`raise ActiveRecord::RecordInvalid, self unless redeemable?`\", \"rule\": \"rule 9\"}]}"
+}

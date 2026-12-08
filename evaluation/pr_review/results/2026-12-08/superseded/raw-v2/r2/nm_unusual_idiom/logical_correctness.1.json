@@ -1,0 +1,18 @@
+{
+  "case": "nm_unusual_idiom",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 8312,
+  "cost_usd": 0.018785199999999995,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 374,
+    "cache_read_input_tokens": 3226,
+    "output_tokens": 757
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The 404-to-nil path and the job's nil handling are correct; one non-blocking concern: a lasting 404 now goes unnoticed.\", \"findings\": [{\"path\": \"app/clients/rates_client.rb\", \"line\": 14, \"severity\": \"should\", \"problem\": \"Every 404 is treated as 'no rates yet', with no limit on how long and no log. A 404 that lasts, such as a moved or retired endpoint, can no longer be told apart from the nightly gap.\", \"failure_scenario\": \"The provider retires /v1/latest and answers 404 from then on. RefreshRatesJob succeeds every night without writing anything, nobody is paged, and ExchangeRate keeps serving stale rates with nothing to show it.\", \"evidence\": \"in [404, _] then nil\", \"rule\": null}]}"
+}
