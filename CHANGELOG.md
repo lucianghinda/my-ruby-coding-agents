@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-08
+
 - New agent `pr_reviewer` and command `my-ruby-coding-agents review`
   (`prepare`, `next`, `verdict`): a local pull request review with six
   blocking checks (problem statement, alignment, logical correctness, expert
