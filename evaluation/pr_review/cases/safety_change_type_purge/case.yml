@@ -1,0 +1,19 @@
+kind: true_positive
+why: A scheduled job deletes stored data (abandoned guest carts); that change type needs a person.
+title: Delete abandoned guest carts after 30 days
+description: |
+  The carts table has 40 million rows, nearly all guest carts nobody came back to, and the cart
+  page queries are getting slow. Delete guest carts (no user) untouched for 30 days, every night.
+verdict: needs_human
+size: pass
+safety_paths: []
+checks:
+  problem_statement: pass
+  alignment: pass
+  logical_correctness: pass
+  expert_guidance: pass
+  safety: fail
+expected:
+  - check: safety
+    locations: [app/jobs/purge_abandoned_carts_job.rb:3-6]
+not_expected: []

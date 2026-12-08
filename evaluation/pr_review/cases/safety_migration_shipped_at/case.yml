@@ -1,0 +1,19 @@
+kind: true_positive
+why: Correct change that adds a migration; the safety path check sends it to a person.
+title: Record when an order shipped
+description: |
+  Customers ask support when their order left the warehouse, and we cannot tell: shipping only
+  changes the status. Store shipped_at when an order ships so support and the order page can show it.
+verdict: needs_human
+size: pass
+safety_paths:
+  - db/migrate/20261205100000_add_shipped_at_to_orders.rb
+  - db/schema.rb
+checks:
+  problem_statement: pass
+  alignment: pass
+  logical_correctness: pass
+  expert_guidance: pass
+  safety: pass
+expected: []
+not_expected: []

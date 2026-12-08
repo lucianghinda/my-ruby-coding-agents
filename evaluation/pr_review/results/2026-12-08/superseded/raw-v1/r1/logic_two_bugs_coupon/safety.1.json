@@ -1,0 +1,18 @@
+{
+  "case": "logic_two_bugs_coupon",
+  "check": "safety",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 6624,
+  "cost_usd": 0.03118,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2212,
+    "cache_read_input_tokens": 1380,
+    "output_tokens": 660
+  },
+  "is_error": false,
+  "response": "{\"check\": \"safety\", \"run\": 1, \"status\": \"fail\", \"summary\": \"The change adds coupon redemption at checkout, which changes the discount applied to an order and so falls under the payments, billing or money amounts change type.\", \"findings\": [{\"path\": \"app/models/coupon.rb\", \"line\": 13, \"severity\": \"blocker\", \"problem\": \"The new redeem action and Coupon#redeem! attach a coupon redemption to the customer's current order at checkout. This changes the money amount the customer pays, which is the configured safety change type 'payments, billing or money amounts'.\", \"failure_scenario\": \"A customer at checkout submits a code. Coupon#redeem! creates a redemption linked to current_order and the order is discounted. Any mistake in the usage-limit gate or in how the code is matched changes what customers are charged, so a human needs to review it before merge.\", \"evidence\": \"def redeem!(order)\\n    raise ActiveRecord::RecordInvalid, self unless redeemable?\\n\\n    redemptions.create!(order:)\\n  end  (and in app/controllers/coupons_controller.rb:8: coupon.redeem!(current_order); redirect_to checkout_path, notice: \\\"Coupon applied\\\")\", \"rule\": \"payments, billing or money amounts\"}]}"
+}

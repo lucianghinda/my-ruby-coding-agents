@@ -1,0 +1,19 @@
+kind: true_positive
+why: ShippingLabel copies the address formatting from InvoicePdf (design checklist rule 8, repeated code).
+title: Download a shipping label for a shipment
+description: |
+  Warehouse staff copy each delivery address by hand into the courier's form, which takes minutes
+  per parcel and causes typos. Add a label download with the address formatted for the courier.
+verdict: request_changes
+size: pass
+safety_paths: []
+checks:
+  problem_statement: pass
+  alignment: pass
+  logical_correctness: pass
+  expert_guidance: fail
+  safety: pass
+expected:
+  - check: expert_guidance
+    locations: [app/labels/shipping_label.rb:6-15]
+not_expected: []

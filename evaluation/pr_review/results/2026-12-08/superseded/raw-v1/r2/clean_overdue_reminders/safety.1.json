@@ -1,0 +1,18 @@
+{
+  "case": "clean_overdue_reminders",
+  "check": "safety",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 6644,
+  "cost_usd": 0.016189199999999997,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 373,
+    "cache_read_input_tokens": 3386,
+    "output_tokens": 626
+  },
+  "is_error": false,
+  "response": "{\"check\": \"safety\", \"run\": 1, \"status\": \"fail\", \"summary\": \"The change alters billing behavior: it narrows which unpaid invoices receive payment reminder emails.\", \"findings\": [{\"path\": \"app/jobs/payment_reminder_job.rb\", \"line\": 3, \"severity\": \"blocker\", \"problem\": \"The change touches payments and billing. It changes which invoices PaymentReminderJob selects for payment reminder emails: from every unpaid invoice to unpaid invoices due before today (new Invoice.overdue scope at app/models/invoice.rb:7).\", \"failure_scenario\": \"A mistake in the overdue scope changes who is asked to pay. Overdue invoices could stop getting reminders and payment would be delayed, or customers could be reminded wrongly. Some edge cases need checking: due_on of today is excluded, and Date.current depends on the app time zone. A human who owns billing should review this before merge.\", \"evidence\": \"-    Invoice.where(paid_at: nil).find_each do |invoice|\\n+    Invoice.overdue.find_each do |invoice|\\n...\\n+  scope :overdue, -> { where(paid_at: nil).where(due_on: ...Date.current) }\", \"rule\": \"payments, billing or money amounts\"}]}"
+}

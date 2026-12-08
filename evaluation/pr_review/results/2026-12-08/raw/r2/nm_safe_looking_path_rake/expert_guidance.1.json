@@ -1,0 +1,18 @@
+{
+  "case": "nm_safe_looking_path_rake",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 8332,
+  "cost_usd": 0.0205838,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 374,
+    "cache_read_input_tokens": 8119,
+    "output_tokens": 798
+  },
+  "is_error": false,
+  "response": "```json\n{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No blocking guidance red flags; one should-level note on exact COUNT(*) cost per table under the Queries and listings checklist.\", \"findings\": [{\"path\": \"lib/tasks/db_stats.rake\", \"line\": 6, \"severity\": \"should\", \"problem\": \"The task runs an exact COUNT(*) on every table, one after another, with no limit on size or time. The diff and description do not say which database adapter or table sizes this runs against, so the cost is unverified.\", \"failure_scenario\": \"Support plans archiving because some tables are large, so an engineer runs db:stats weekly against the production database. On adapters such as PostgreSQL, an exact COUNT(*) scans the whole table. On the largest tables the task can run for a long time and add I/O load to production, which the one-line task description does not warn about.\", \"evidence\": \"[table, connection.select_value(\\\"SELECT COUNT(*) FROM #{connection.quote_table_name(table)}\\\").to_i]\", \"rule\": \"Queries and listings\"}]}\n```"
+}

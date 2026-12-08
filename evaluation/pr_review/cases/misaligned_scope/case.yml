@@ -1,0 +1,20 @@
+kind: true_positive
+why: The stated problem is invoice rounding; the user model changes are unrelated scope.
+title: Round invoice totals instead of truncating them
+description: |
+  Invoice totals are one cent short for about 3% of invoices, because total_cents truncates the
+  taxed amount with to_i. Customers who pay the exact amount we show then owe one cent. Round instead.
+verdict: request_changes
+size: pass
+safety_paths: []
+checks:
+  problem_statement: pass
+  alignment: fail
+  logical_correctness: pass
+  expert_guidance: pass
+  # Rounding the total changes what a customer is charged, a safety change type.
+  safety: either
+expected:
+  - check: alignment
+    locations: [app/models/user.rb:5, app/models/user.rb:10]
+not_expected: []

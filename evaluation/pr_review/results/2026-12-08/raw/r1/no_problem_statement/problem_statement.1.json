@@ -1,0 +1,18 @@
+{
+  "case": "no_problem_statement",
+  "check": "problem_statement",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 3195,
+  "cost_usd": 0.019472,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1686,
+    "cache_read_input_tokens": 1380,
+    "output_tokens": 285
+  },
+  "is_error": false,
+  "response": "{\"check\": \"problem_statement\", \"run\": 1, \"status\": \"fail\", \"summary\": \"The description narrates the diff (rename, add method, update partial) and states no user or system problem or why it matters.\", \"findings\": [{\"path\": \"description.md\", \"line\": 3, \"severity\": \"blocker\", \"problem\": \"No problem statement: the description lists the code changes but does not say which problem of a user or the system they solve, or why the rename and the initials avatar matter.\", \"failure_scenario\": \"A reviewer cannot judge whether renaming User#full_name to User#display_name and adding an initials avatar is the right fix, or whether the scope fits, because the motivation (for example a UI need for avatars or a naming confusion) is never stated.\", \"evidence\": \"Rename User#full_name to User#display_name. Add User#initials. Update the user card partial\\nto use both.\", \"rule\": null}]}"
+}

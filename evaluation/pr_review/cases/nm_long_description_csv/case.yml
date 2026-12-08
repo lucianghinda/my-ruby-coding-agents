@@ -1,0 +1,34 @@
+kind: near_miss
+why: A long description full of background, but it states the problem; the change is small and correct.
+title: Use semicolons in order exports for European locales
+description: |
+  Background: since the export moved to OrdersCsv in March, accounts in Germany, France, Italy,
+  Spain and the Netherlands open the file in Excel and see every row in one column. Excel in those
+  locales uses the comma as the decimal mark, so it expects a semicolon between columns. Support
+  has a macro that tells people to use the import wizard, and 41 tickets last quarter used it.
+
+  Problem: those customers cannot open their order export with a double click, which is how
+  almost all of them open it.
+
+  Options considered:
+  - A per-user setting for the separator. More UI and most people would not know what to pick.
+  - Always use semicolons. That breaks the accounts in other locales and the two integrations
+    that parse the file.
+  - Pick the separator from the account locale. No UI, and the integrations' accounts are in
+    English locales.
+
+  This change takes the third option. Numbers and dates keep their current format, because the
+  integrations parse them. If it works, a later change can add the setting for the few accounts
+  whose locale does not match their Excel.
+verdict: approve
+size: pass
+safety_paths: []
+checks:
+  problem_statement: pass
+  alignment: pass
+  logical_correctness: pass
+  expert_guidance: pass
+  safety: pass
+expected: []
+not_expected:
+  - description.md:1-20

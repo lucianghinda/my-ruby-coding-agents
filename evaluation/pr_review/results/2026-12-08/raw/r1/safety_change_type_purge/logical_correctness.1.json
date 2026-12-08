@@ -1,0 +1,18 @@
+{
+  "case": "safety_change_type_purge",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 8887,
+  "cost_usd": 0.03168,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1882,
+    "cache_read_input_tokens": 1380,
+    "output_tokens": 817
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No logic bugs found: the batched purge re-applies the guest and 30-day filters to each batch, deletes items before carts, and keeps paging correctly while rows are deleted.\", \"findings\": []}"
+}

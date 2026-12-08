@@ -28,7 +28,7 @@ module MyRubyCodingAgents
       SAFETY_CHANGE_TYPES = [
         "authentication, authorization or access rules",
         "deleting or rewriting stored data",
-        "payments, billing or money amounts",
+        "what a customer is charged, paid or refunded",
         "secrets, keys or encryption"
       ].freeze
 

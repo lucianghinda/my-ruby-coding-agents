@@ -1,0 +1,18 @@
+{
+  "case": "design_repeated_address",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 12126,
+  "cost_usd": 0.026264000000000003,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 374,
+    "cache_read_input_tokens": 3320,
+    "output_tokens": 1130
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"fail\", \"summary\": \"The diff replaces ShipmentsController#show with #label, so the existing shipment page loses its action and its @shipment assignment.\", \"findings\": [{\"path\": \"app/controllers/shipments_controller.rb\", \"line\": 2, \"severity\": \"blocker\", \"problem\": \"The diff does not add a `label` action next to `show`; it renames `show` to `label`. `show` is gone, and so is the `@shipment` assignment that the show view relied on. Any existing route, link or redirect to shipments#show is now broken. The pull request only asks for a label download, so removing the shipment page was not intended.\", \"failure_scenario\": \"Warehouse staff open /shipments/42. If a show template exists, Rails renders it implicitly with @shipment set to nil, and the view raises NoMethodError on the first `@shipment.` call. If no template exists, the request raises AbstractController::ActionNotFound. In both cases the shipment detail page that worked before this change now fails.\", \"evidence\": \"-  def show\\n-    @shipment = current_account.shipments.find(params[:id])\\n+  def label\\n+    shipment = current_account.shipments.find(params[:id])\", \"rule\": null}, {\"path\": \"app/labels/shipping_label.rb\", \"line\": 13, \"severity\": \"should\", \"problem\": \"`ISO3166::Country[...]` returns nil for a blank or unrecognised country code, and calling `.common_name` on nil raises. The download then fails instead of producing a label. InvoicePdf copies the same line, so this may already be safe if delivery addresses always have valid country codes.\", \"failure_scenario\": \"A shipment's delivery_address has a nil or invalid country_code, for example a legacy record or a typo such as 'UK' instead of 'GB'. A request to the label action raises NoMethodError (undefined method `common_name` for nil) and returns a 500 instead of a label file.\", \"evidence\": \"lines << ISO3166::Country[address.country_code].common_name\", \"rule\": null}]}"
+}

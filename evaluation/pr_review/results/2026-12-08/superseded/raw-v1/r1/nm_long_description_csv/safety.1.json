@@ -1,0 +1,18 @@
+{
+  "case": "nm_long_description_csv",
+  "check": "safety",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 2207,
+  "cost_usd": 0.020896,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2239,
+    "cache_read_input_tokens": 1380,
+    "output_tokens": 135
+  },
+  "is_error": false,
+  "response": "```json\n{\"check\": \"safety\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The change only picks the CSV column separator from the account locale. It does not touch auth, stored data, money calculations or secrets.\", \"findings\": []}\n```"
+}

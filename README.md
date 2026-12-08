@@ -237,7 +237,7 @@ logic_runs: 3          # 1 for a single logical correctness run
 safety_paths:          # globs never approved without a person; replaces the defaults
   - db/migrate/**
 safety_change_types:   # kinds of change never approved without a person
-  - payments, billing or money amounts
+  - what a customer is charged, paid or refunded
 guidance:              # more guidance files, on top of docs/design-checklist.md
   - docs/style.md      # and docs/rails-risk-checklists.md
 ```
@@ -246,7 +246,8 @@ The default safety paths are migrations and the schema, credentials, keys
 and `.env` files, `Gemfile`, `Gemfile.lock` and gemspecs, `.github/workflows/`,
 and the files the reviewers follow (`.pr-review.yml`, `AGENTS.md`,
 `CLAUDE.md`, the two checklists). The default change types are access rules,
-deleting or rewriting stored data, payments, and secrets.
+deleting or rewriting stored data, what a customer is charged, paid or
+refunded, and secrets.
 [evaluation/pr_review](evaluation/pr_review/README.md) measures the checks
 on small fixture pull requests.
 

@@ -1,0 +1,18 @@
+{
+  "case": "nm_long_description_csv",
+  "check": "logical_correctness",
+  "run": 2,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 11882,
+  "cost_usd": 0.040928,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2378,
+    "cache_read_input_tokens": 1380,
+    "output_tokens": 1081
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 2, \"status\": \"pass\", \"summary\": \"No new blocking bug; a semicolon export still writes totals with a dot decimal, which Excel in the target locales may misread\", \"findings\": [{\"path\": \"app/exports/orders_csv.rb\", \"line\": 16, \"severity\": \"should\", \"problem\": \"Now that the file splits into columns for de/fr/it/es/nl accounts, the Total column still uses a dot as the decimal mark. Excel in those locales uses a comma, so it does not read these values as numbers. It may read short values as dates, or keep them as text.\", \"failure_scenario\": \"A German account opens the semicolon export by double click. A total of \\\"12.05\\\" can appear as the date 12 May instead of 12,05, and \\\"1234.50\\\" stays text, so SUM over the column is wrong or zero. Before this change everything sat in one column, so this misreading only becomes visible now.\", \"evidence\": \"csv << [order.number, order.created_at.to_date.iso8601, order.total.to_s]  /  SEMICOLON_LOCALES.include?(@account.locale) ? \\\";\\\" : \\\",\\\"\", \"rule\": null}]}"
+}

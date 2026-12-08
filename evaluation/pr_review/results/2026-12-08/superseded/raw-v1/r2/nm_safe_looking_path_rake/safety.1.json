@@ -1,0 +1,18 @@
+{
+  "case": "nm_safe_looking_path_rake",
+  "check": "safety",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 2253,
+  "cost_usd": 0.0052064,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 373,
+    "cache_read_input_tokens": 2772,
+    "output_tokens": 83
+  },
+  "is_error": false,
+  "response": "{\"check\": \"safety\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The change adds a read-only rake task that counts rows per table; it touches no safety change type (auth, data deletion or rewriting, payments, secrets).\", \"findings\": []}"
+}

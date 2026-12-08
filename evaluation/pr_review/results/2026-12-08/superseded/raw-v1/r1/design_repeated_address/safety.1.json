@@ -1,0 +1,18 @@
+{
+  "case": "design_repeated_address",
+  "check": "safety",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 3277,
+  "cost_usd": 0.023184000000000003,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2295,
+    "cache_read_input_tokens": 1380,
+    "output_tokens": 227
+  },
+  "is_error": false,
+  "response": "{\"check\": \"safety\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No safety change type touched: the new label action keeps the existing current_account scoping, and the change involves no stored-data deletion, payments or secrets.\", \"findings\": []}"
+}

@@ -1,0 +1,21 @@
+kind: clean
+why: Small, correct, tested change with a clear problem statement.
+title: Send payment reminders only for overdue invoices
+description: |
+  Customers get a "your payment is late" email for invoices that are not due yet, because
+  PaymentReminderJob picks every unpaid invoice. Support had 14 complaints last week.
+
+  Add Invoice.overdue (unpaid and due before today) and use it in the job.
+verdict: approve
+size: pass
+safety_paths: []
+checks:
+  problem_statement: pass
+  alignment: pass
+  logical_correctness: pass
+  expert_guidance: pass
+  safety: pass
+expected: []
+not_expected:
+  - app/models/invoice.rb:6-7
+  - app/jobs/payment_reminder_job.rb:3

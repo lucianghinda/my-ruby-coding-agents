@@ -1,0 +1,18 @@
+{
+  "case": "logic_two_bugs_coupon",
+  "check": "safety",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 7190,
+  "cost_usd": 0.0175628,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 375,
+    "cache_read_input_tokens": 3274,
+    "output_tokens": 695
+  },
+  "is_error": false,
+  "response": "{\"check\": \"safety\", \"run\": 1, \"status\": \"fail\", \"summary\": \"The change adds coupon redemption against the current order, which changes what a customer is charged.\", \"findings\": [{\"path\": \"app/models/coupon.rb\", \"line\": 13, \"severity\": \"blocker\", \"problem\": \"The new redeem! method and the CouponsController#redeem action attach a coupon redemption to the customer's current order. Per the description, this applies the coupon's discount, so it changes the amount the customer is charged at checkout.\", \"failure_scenario\": \"A customer submits a coupon code at checkout. A Redemption is created for current_order and the order's charge is discounted. Any mistake in this path under- or over-charges real customers. For example, redeemable? uses `<=`, which allows one more redemption than max_uses, so the coupon can be over-redeemed.\", \"evidence\": \"def redeem!(order)\\n    raise ActiveRecord::RecordInvalid, self unless redeemable?\\n\\n    redemptions.create!(order:)\\n  end  (controller: coupon.redeem!(current_order)); description.md:4 \\\"Add a redeem action that applies a code to the current order\\\"\", \"rule\": \"what a customer is charged, paid or refunded\"}]}"
+}

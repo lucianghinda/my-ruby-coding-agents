@@ -1,0 +1,18 @@
+{
+  "case": "nm_unusual_idiom",
+  "check": "logical_correctness",
+  "run": 2,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 12970,
+  "cost_usd": 0.044024,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2330,
+    "cache_read_input_tokens": 1380,
+    "output_tokens": 1255
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 2, \"status\": \"pass\", \"summary\": \"No blocking bug found; one concern: a 404 now ends the job as a success, so nothing retries and the rates can stay a day old.\", \"findings\": [{\"path\": \"app/jobs/refresh_rates_job.rb\", \"line\": 3, \"severity\": \"should\", \"problem\": \"When latest returns nil, the job now completes as a success with nothing written. Before this change the raised Error failed the job, so a retry could fetch the rates once the provider's few-minute gap ended. Now nothing runs again until the next scheduled run, and nothing records that the refresh was skipped.\", \"failure_scenario\": \"The description says the job fails 'every night just after midnight' during the 404 window, which suggests it is scheduled inside that window. The job hits the 404, returns nil and succeeds. ExchangeRate keeps yesterday's rates until the next night's run, which can hit the same window again. Rates could then stay stale for days with no failure or alert, where before a retry after the gap would have refreshed them. The schedule and retry settings are not in the bundle, so how long the rates stay stale cannot be confirmed.\", \"evidence\": \"RatesClient.new.latest&.then do |rates| ... end  /  in [404, _] then nil\", \"rule\": null}]}"
+}

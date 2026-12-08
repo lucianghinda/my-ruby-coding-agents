@@ -1,0 +1,18 @@
+{
+  "case": "nm_unusual_idiom",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 11648,
+  "cost_usd": 0.040532,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2221,
+    "cache_read_input_tokens": 1380,
+    "output_tokens": 1124
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No blocking bug: the 404 branch and the nil-safe job are correct, but every 404 and a null rates value now pass silently.\", \"findings\": [{\"path\": \"app/clients/rates_client.rb\", \"line\": 14, \"severity\": \"should\", \"problem\": \"Every 404 is treated as 'no rates yet' and returns nil, however long it lasts. A permanent 404 now looks the same as the short nightly gap.\", \"failure_scenario\": \"The provider retires or moves /v1/latest, or the URL is misconfigured, so it answers 404 all the time. RefreshRatesJob succeeds every run and never alerts. ExchangeRate keeps stale rates indefinitely, and nobody is paged, because the job no longer fails.\", \"evidence\": \"in [404, _] then nil\", \"rule\": null}, {\"path\": \"app/jobs/refresh_rates_job.rb\", \"line\": 3, \"severity\": \"nit\", \"problem\": \"Safe navigation also swallows a 200 response whose payload has \\\"rates\\\": null. fetch(\\\"rates\\\") returns nil, and the job now skips silently. Before this change, nil.each raised a NoMethodError.\", \"failure_scenario\": \"The provider returns 200 with {\\\"rates\\\": null} during an incident. The job completes successfully without updating rates or signalling the malformed response.\", \"evidence\": \"RatesClient.new.latest&.then do |rates|\", \"rule\": null}]}"
+}

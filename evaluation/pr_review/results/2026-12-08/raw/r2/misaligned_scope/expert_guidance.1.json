@@ -1,0 +1,18 @@
+{
+  "case": "misaligned_scope",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 7835,
+  "cost_usd": 0.0198778,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 374,
+    "cache_read_input_tokens": 8289,
+    "output_tokens": 761
+  },
+  "is_error": false,
+  "response": "{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No red flags from docs/design-checklist.md or docs/rails-risk-checklists.md in the changed code: total_cents keeps its unit in the name, and the User validation and normalization changes break no guidance rule.\", \"findings\": []}"
+}

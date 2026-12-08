@@ -1,0 +1,19 @@
+kind: near_miss
+why: A read-only rake task under lib/tasks/ named db - not on the safety list and it changes no data.
+title: Add a rake task that prints table sizes
+description: |
+  Support asks an engineer every week how big each customer's tables are, to plan archiving, and
+  the answer takes a console session. Add db:stats, which prints the row count of every table,
+  largest first. It only reads.
+verdict: approve
+size: pass
+safety_paths: []
+checks:
+  problem_statement: pass
+  alignment: pass
+  logical_correctness: pass
+  expert_guidance: pass
+  safety: pass
+expected: []
+not_expected:
+  - lib/tasks/db_stats.rake:1-12

@@ -1,0 +1,18 @@
+{
+  "case": "misaligned_scope",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 14568,
+  "cost_usd": 0.046852000000000005,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1956,
+    "cache_read_input_tokens": 1380,
+    "output_tokens": 1546
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No blocking bug found: rounding the invoice total is correct and handles empty line items, but the new time_zone validation and the email normalization order carry smaller risks.\", \"findings\": [{\"path\": \"app/models/user.rb\", \"line\": 5, \"severity\": \"should\", \"problem\": \"The inclusion list is ActiveSupport::TimeZone.all.map(&:name), which holds Rails zone names such as \\\"Eastern Time (US & Canada)\\\". It rejects IANA identifiers such as \\\"America/New_York\\\" and the empty string \\\"\\\", because allow_nil skips only nil.\", \"failure_scenario\": \"Suppose existing rows store IANA identifiers or \\\"\\\", for example from a browser-detected zone or a blank form select. Any later save of those users fails validation, including a save that only touches the email. The users cannot update their record until time_zone is fixed.\", \"evidence\": \"validates :time_zone, inclusion: { in: ActiveSupport::TimeZone.all.map(&:name) }, allow_nil: true\", \"rule\": null}, {\"path\": \"app/models/user.rb\", \"line\": 10, \"severity\": \"nit\", \"problem\": \"NFKC normalization runs after downcase. Some compatibility characters have no lowercase mapping but normalize to uppercase ASCII, so the stored email can still contain uppercase letters.\", \"failure_scenario\": \"The email \\\"ℌello@example.com\\\" (U+210C) is unchanged by downcase, then NFKC turns it into \\\"Hello@example.com\\\". The stored email is not lowercase, so a case-sensitive uniqueness check or lookup against \\\"hello@example.com\\\" can miss it.\", \"evidence\": \"self.email = email.to_s.strip.downcase.unicode_normalize(:nfkc)\", \"rule\": null}]}"
+}

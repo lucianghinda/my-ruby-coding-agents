@@ -1,0 +1,18 @@
+{
+  "case": "logic_nil_last_login",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 7967,
+  "cost_usd": 0.031808,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1878,
+    "cache_read_input_tokens": 1380,
+    "output_tokens": 825
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"fail\", \"summary\": \"User#dormant? raises NoMethodError for users who have never logged in, which aborts DormantAccountJob partway through.\", \"findings\": [{\"path\": \"app/models/user.rb\", \"line\": 10, \"severity\": \"blocker\", \"problem\": \"dormant? compares last_login_at without a nil guard. The column is nullable and stays nil until the user's first login, so the comparison raises NoMethodError (undefined method '<' for nil).\", \"failure_scenario\": \"A user signs up and never logs in, so last_login_at is nil. DormantAccountJob runs User.find_each and calls user.dormant? on that user, which raises NoMethodError. The job fails, and no come-back email goes to any user after that record in batch order. Every run fails again at the same user. These never-logged-in accounts are also the new accounts that 'stop using the app' that the description targets.\", \"evidence\": \"app/models/user.rb:10 `last_login_at < 90.days.ago`; app/models/user.rb:4 `# Set by SessionsController#create on every login; nil until the first one.`; db/schema.rb:4 `t.datetime \\\"last_login_at\\\"` (no null: false)\", \"rule\": null}, {\"path\": \"app/jobs/dormant_account_job.rb\", \"line\": 4, \"severity\": \"should\", \"problem\": \"The job does not record that a come-back email was sent, and it does not limit itself to users who just crossed the 90-day mark. Every run emails every dormant user again.\", \"failure_scenario\": \"The job is scheduled daily, as recurring jobs usually are. A user whose last login was 120 days ago gets the come-back email every day until they log in.\", \"evidence\": \"`User.find_each do |user|\\n  AccountMailer.come_back(user).deliver_later if user.dormant?\\nend`\", \"rule\": null}]}"
+}

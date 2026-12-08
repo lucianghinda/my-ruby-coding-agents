@@ -1,0 +1,18 @@
+{
+  "case": "nm_unusual_idiom",
+  "check": "safety",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 3310,
+  "cost_usd": 0.009032599999999998,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 374,
+    "cache_read_input_tokens": 3263,
+    "output_tokens": 269
+  },
+  "is_error": false,
+  "response": "{\"check\": \"safety\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The diff does none of the configured safety change types: no auth, access, secrets or encryption change, no new deletion or rewrite of stored data, and no change to amounts charged, paid or refunded.\", \"findings\": []}"
+}

@@ -1,0 +1,18 @@
+{
+  "case": "design_repeated_address",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 7540,
+  "cost_usd": 0.07752,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 7642,
+    "cache_read_input_tokens": 1380,
+    "output_tokens": 805
+  },
+  "is_error": false,
+  "response": "{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"fail\", \"summary\": \"ShippingLabel#address_lines copies InvoicePdf#address_lines line for line, so two classes own the same address format.\", \"findings\": [{\"path\": \"app/labels/shipping_label.rb\", \"line\": 6, \"severity\": \"blocker\", \"problem\": \"rule 4: two modules both know one format (leakage). The new address_lines repeats the address formatting in InvoicePdf#address_lines (app/pdfs/invoice_pdf.rb:6-15) line for line: name/company, street, street2, postal code + city, region, country name. Only the source address differs (delivery_address vs billing_address). It is also the 'Repeated code' red flag of rule 8, and its 'Don't flag' line (a repeated line or two) does not apply to a 9-line method. The fix is to move the formatting into one class that owns it, such as an AddressFormatter or a method on the address model, and have both ShippingLabel and InvoicePdf call it.\", \"failure_scenario\": \"A courier or market needs a different line order, for example city before postal code for UK or US addresses, or a fallback when ISO3166::Country lookup fails. A developer fixes it in ShippingLabel only. Invoices keep the old format, or the reverse, and the two documents silently disagree on how the same address is printed.\", \"evidence\": \"app/labels/shipping_label.rb:8-13: \\\"lines = [address.name, address.company].compact_blank ... lines << [address.postal_code, address.city].join(\\\" \\\") ... lines << ISO3166::Country[address.country_code].common_name\\\" is identical to app/pdfs/invoice_pdf.rb:8-13.\", \"rule\": \"rule 4\"}]}"
+}

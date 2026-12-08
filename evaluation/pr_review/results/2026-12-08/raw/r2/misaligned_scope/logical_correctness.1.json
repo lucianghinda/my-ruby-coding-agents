@@ -1,0 +1,18 @@
+{
+  "case": "misaligned_scope",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 18024,
+  "cost_usd": 0.039852200000000004,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 374,
+    "cache_read_input_tokens": 2961,
+    "output_tokens": 1813
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The rounding fix in Invoice#total_cents is correct, including for invoices with no line items; two non-blocking edge cases in the User changes.\", \"findings\": [{\"path\": \"app/models/user.rb\", \"line\": 10, \"severity\": \"should\", \"problem\": \"The email is downcased before NFKC normalization, so the stored email is not always lowercase. Some compatibility characters have no lowercase form, so downcase leaves them unchanged, but NFKC then maps them to uppercase ASCII letters. The case-insensitive form that the uniqueness check relies on is then lost.\", \"failure_scenario\": \"A user signs up with 'ℍelen@example.com' (U+210D DOUBLE-STRUCK CAPITAL H). downcase leaves U+210D unchanged, and NFKC turns it into 'H', so 'Helen@example.com' is stored. A later signup with 'helen@example.com' passes `uniqueness: true` (case-sensitive by default), which creates a duplicate account for the same mailbox.\", \"evidence\": \"self.email = email.to_s.strip.downcase.unicode_normalize(:nfkc)\", \"rule\": null}, {\"path\": \"app/models/user.rb\", \"line\": 5, \"severity\": \"should\", \"problem\": \"The new inclusion validation skips only nil, not the empty string. A blank time zone from a form select or an API client is submitted as \\\"\\\", which is not in the list of zone names, so the record fails validation.\", \"failure_scenario\": \"A user saves a profile form whose time zone select has a blank 'None' option. The params carry time_zone: \\\"\\\", `allow_nil: true` does not skip it, and the save fails with 'Time zone is not included in the list' even though the user chose no time zone.\", \"evidence\": \"validates :time_zone, inclusion: { in: ActiveSupport::TimeZone.all.map(&:name) }, allow_nil: true\", \"rule\": null}]}"
+}

@@ -1,0 +1,18 @@
+{
+  "case": "design_repeated_address",
+  "check": "problem_statement",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 1426,
+  "cost_usd": 0.0052488,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 375,
+    "cache_read_input_tokens": 3404,
+    "output_tokens": 78
+  },
+  "is_error": false,
+  "response": "{\"check\": \"problem_statement\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The description states the problem (staff copy addresses into the courier's form by hand, which is slow and causes typos) and why it matters.\", \"findings\": []}"
+}

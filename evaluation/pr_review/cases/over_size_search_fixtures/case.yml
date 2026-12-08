@@ -1,0 +1,17 @@
+kind: true_positive
+why: Correct change over the 150-line limit (test fixtures); only the size check fails.
+title: Test the second page of product search
+description: |
+  Product search on page 2 broke in production last month and no test caught it, because the
+  fixtures had one product and a page holds 25. Add 32 lamp fixtures and a test for page 2.
+verdict: needs_human
+size: needs_human
+safety_paths: []
+checks:
+  problem_statement: pass
+  alignment: pass
+  logical_correctness: pass
+  expert_guidance: pass
+  safety: pass
+expected: []
+not_expected: []

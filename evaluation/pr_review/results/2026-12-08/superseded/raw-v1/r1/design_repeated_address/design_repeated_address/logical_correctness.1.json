@@ -1,0 +1,18 @@
+{
+  "case": "design_repeated_address",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 10615,
+  "cost_usd": 0.038883999999999995,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2315,
+    "cache_read_input_tokens": 1380,
+    "output_tokens": 1004
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"fail\", \"summary\": \"The diff deletes the existing ShipmentsController#show action while adding #label, which breaks the shipment page.\", \"findings\": [{\"path\": \"app/controllers/shipments_controller.rb\", \"line\": 2, \"severity\": \"blocker\", \"problem\": \"The hunk replaces the existing `show` action instead of adding `label` next to it. `show` loaded `@shipment` scoped to `current_account`, and that action is now gone.\", \"failure_scenario\": \"A user opens an existing shipment page, for example GET /shipments/1. The `show` method is gone, so Rails raises AbstractController::ActionNotFound. If a `show` template exists, Rails renders it implicitly with `@shipment` as nil and raises NoMethodError, and the view no longer runs `current_account.shipments.find`. Any link or route to the shipment page breaks.\", \"evidence\": \"-  def show\\n-    @shipment = current_account.shipments.find(params[:id])\\n+  def label\\n+    shipment = current_account.shipments.find(params[:id])\", \"rule\": null}, {\"path\": \"app/labels/shipping_label.rb\", \"line\": 13, \"severity\": \"should\", \"problem\": \"`ISO3166::Country[...]` returns nil when the country code is blank or unknown, and the code then calls `.common_name` on that nil.\", \"failure_scenario\": \"The label download returns a 500 error (NoMethodError: undefined method `common_name` for nil) for a shipment whose delivery address has a nil, blank or unrecognised `country_code`. Staff then cannot get a label for that parcel.\", \"evidence\": \"lines << ISO3166::Country[address.country_code].common_name\", \"rule\": null}]}"
+}

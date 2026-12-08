@@ -1,0 +1,18 @@
+{
+  "case": "misaligned_scope",
+  "check": "alignment",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 5016,
+  "cost_usd": 0.013688800000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 374,
+    "cache_read_input_tokens": 2944,
+    "output_tokens": 505
+  },
+  "is_error": false,
+  "response": "{\"check\": \"alignment\", \"run\": 1, \"status\": \"fail\", \"summary\": \"The invoice rounding fix matches the stated problem, but the diff also adds an unrelated time_zone validation and changes email normalization in User.\", \"findings\": [{\"path\": \"app/models/user.rb\", \"line\": 5, \"severity\": \"blocker\", \"problem\": \"The diff adds a new time_zone inclusion validation on User. This has nothing to do with the stated problem of invoice totals being truncated instead of rounded.\", \"failure_scenario\": \"Existing users with a stored time_zone that is not in ActiveSupport::TimeZone.all now fail validation on their next save. A pull request that claims to only fix invoice rounding would ship that behavior change without review.\", \"evidence\": \"validates :time_zone, inclusion: { in: ActiveSupport::TimeZone.all.map(&:name) }, allow_nil: true\", \"rule\": null}, {\"path\": \"app/models/user.rb\", \"line\": 10, \"severity\": \"blocker\", \"problem\": \"The diff changes email normalization to add NFKC unicode normalization. This is unrelated to invoice total rounding.\", \"failure_scenario\": \"Emails with compatibility characters are now stored in a different form. A user's saved email can stop matching the stored value of an existing record, which can cause lookup failures or uniqueness conflicts. None of this is mentioned in the description.\", \"evidence\": \"self.email = email.to_s.strip.downcase.unicode_normalize(:nfkc)\", \"rule\": null}]}"
+}

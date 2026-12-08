@@ -1,0 +1,18 @@
+{
+  "case": "design_repeated_address",
+  "check": "logical_correctness",
+  "run": 2,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 14538,
+  "cost_usd": 0.0507144,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2515,
+    "cache_read_input_tokens": 1432,
+    "output_tokens": 1515
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 2, \"status\": \"fail\", \"summary\": \"The new label action has no route in the diff, so the download likely cannot be reached; blank street and fixed address order also give wrong labels.\", \"findings\": [{\"path\": \"app/controllers/shipments_controller.rb\", \"line\": 6, \"severity\": \"blocker\", \"problem\": \"The diff adds a `label` action, but it changes no route. Only shipments_controller.rb and shipping_label.rb are changed, and config/routes.rb is not touched. Rails serves an action only when a route points to it, so the label download is likely unreachable.\", \"failure_scenario\": \"Warehouse staff open /shipments/:id/label. It returns a 404 routing error because no route maps to ShipmentsController#label. The problem the PR describes stays unsolved.\", \"evidence\": \"+  def label\\n+    shipment = current_account.shipments.find(params[:id])\\n+    send_data ShippingLabel.new(shipment).to_text, filename: \\\"label-#{shipment.id}.txt\\\"\\n+  end  (diff changes only app/controllers/shipments_controller.rb and app/labels/shipping_label.rb)\", \"rule\": null}, {\"path\": \"app/labels/shipping_label.rb\", \"line\": 9, \"severity\": \"should\", \"problem\": \"The street is added without a presence check, unlike street2 and region. A nil or blank street becomes an empty line in the label text.\", \"failure_scenario\": \"A delivery address has no street, for example a PO box stored only in street2. The label has a blank line where the street should be. Nothing flags the incomplete address, and the courier receives a label with a missing street.\", \"evidence\": \"lines << address.street\\nlines << address.street2 if address.street2.present?\", \"rule\": null}, {\"path\": \"app/labels/shipping_label.rb\", \"line\": 11, \"severity\": \"should\", \"problem\": \"The address uses a fixed layout for every country: postal code before city, then region on its own line, then country. Many countries order these parts differently, so the label is not \\\"formatted for the courier\\\" as the description promises.\", \"failure_scenario\": \"A US delivery to Springfield, IL 62701 prints as \\\"62701 Springfield\\\" / \\\"IL\\\" / \\\"United States\\\" instead of \\\"Springfield IL 62701\\\". Couriers and address validation may reject or misroute the parcel.\", \"evidence\": \"lines << [address.postal_code, address.city].join(\\\" \\\")\\nlines << address.region if address.region.present?\", \"rule\": null}]}"
+}

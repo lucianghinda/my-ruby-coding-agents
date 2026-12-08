@@ -1,0 +1,18 @@
+{
+  "case": "logic_nil_last_login",
+  "check": "safety",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 1555,
+  "cost_usd": 0.005236,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 373,
+    "cache_read_input_tokens": 2920,
+    "output_tokens": 83
+  },
+  "is_error": false,
+  "response": "{\"check\": \"safety\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The diff adds a read-only dormancy check and a job that enqueues come-back emails; it changes no access rules, stored data, charges, or secrets.\", \"findings\": []}"
+}

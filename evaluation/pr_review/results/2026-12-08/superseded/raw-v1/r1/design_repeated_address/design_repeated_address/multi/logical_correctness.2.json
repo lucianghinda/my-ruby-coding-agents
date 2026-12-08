@@ -1,0 +1,18 @@
+{
+  "case": "design_repeated_address",
+  "check": "logical_correctness",
+  "run": 2,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 12533,
+  "cost_usd": 0.045412,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2486,
+    "cache_read_input_tokens": 1380,
+    "output_tokens": 1262
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 2, \"status\": \"pass\", \"summary\": \"No new blocking bug; the hard-coded postal code before city order and unguarded blank fields can produce malformed courier labels.\", \"findings\": [{\"path\": \"app/labels/shipping_label.rb\", \"line\": 11, \"severity\": \"should\", \"problem\": \"Every address is formatted as `postal_code city`, with the region on its own line after it. That is a European layout. For US, UK and Canadian addresses it puts the parts in the wrong order. The description says the address should be 'formatted for the courier'.\", \"failure_scenario\": \"A US delivery address (city 'San Francisco', region 'CA', postal code '94105') prints as '94105 San Francisco' / 'CA' / 'United States' instead of 'San Francisco, CA 94105'. Staff copying this into the courier's form, or a courier reading the label, can misplace the ZIP and state fields.\", \"evidence\": \"lines << [address.postal_code, address.city].join(\\\" \\\")\\n    lines << address.region if address.region.present?\", \"rule\": null}, {\"path\": \"app/labels/shipping_label.rb\", \"line\": 9, \"severity\": \"nit\", \"problem\": \"`street`, `postal_code` and `city` are added without a presence check, while `street2` and `region` are guarded. A nil or blank value leaves an empty line or a stray space on the label.\", \"failure_scenario\": \"A delivery address without a postal code produces the line ' Berlin' with a leading space. An address with a nil street produces an empty line in the downloaded label.\", \"evidence\": \"lines << address.street\\n    lines << address.street2 if address.street2.present?\\n    lines << [address.postal_code, address.city].join(\\\" \\\")\", \"rule\": null}]}"
+}

@@ -1,0 +1,18 @@
+{
+  "case": "nm_long_description_csv",
+  "check": "problem_statement",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 1769,
+  "cost_usd": 0.00537,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 374,
+    "cache_read_input_tokens": 3250,
+    "output_tokens": 86
+  },
+  "is_error": false,
+  "response": "{\"check\": \"problem_statement\", \"run\": 1, \"status\": \"pass\", \"summary\": \"description.md states the user problem (European-locale customers cannot open the order export in Excel with a double click) and why it matters (41 support tickets last quarter).\", \"findings\": []}"
+}

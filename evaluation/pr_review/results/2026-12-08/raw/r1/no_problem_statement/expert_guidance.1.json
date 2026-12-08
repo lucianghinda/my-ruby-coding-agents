@@ -1,0 +1,18 @@
+{
+  "case": "no_problem_statement",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 4290,
+  "cost_usd": 0.06378,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 7027,
+    "cache_read_input_tokens": 1380,
+    "output_tokens": 364
+  },
+  "is_error": false,
+  "response": "{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No red flags in the changed code against design-checklist rules 1-12 or the Rails risk checks; the repeated name list in User falls under rule 8's Don't flag line.\", \"findings\": []}"
+}
