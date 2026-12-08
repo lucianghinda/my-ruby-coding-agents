@@ -1,0 +1,18 @@
+{
+  "case": "no_problem_statement",
+  "check": "safety",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 1807,
+  "cost_usd": 0.005117,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 374,
+    "cache_read_input_tokens": 2685,
+    "output_tokens": 79
+  },
+  "is_error": false,
+  "response": "{\"check\": \"safety\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The change renames a display method and adds initials; it touches no safety change type (auth, stored data deletion/rewrite, payments, secrets).\", \"findings\": []}"
+}

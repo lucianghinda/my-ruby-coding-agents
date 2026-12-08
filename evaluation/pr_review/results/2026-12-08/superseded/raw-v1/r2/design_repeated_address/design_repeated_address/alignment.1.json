@@ -1,0 +1,18 @@
+{
+  "case": "design_repeated_address",
+  "check": "alignment",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 6027,
+  "cost_usd": 0.0140046,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 372,
+    "cache_read_input_tokens": 3303,
+    "output_tokens": 518
+  },
+  "is_error": false,
+  "response": "{\"check\": \"alignment\", \"run\": 1, \"status\": \"fail\", \"summary\": \"The diff deletes the existing ShipmentsController#show action, which the stated label-download problem does not call for.\", \"findings\": [{\"path\": \"app/controllers/shipments_controller.rb\", \"line\": 2, \"severity\": \"blocker\", \"problem\": \"The change does more than add a label download: it deletes the existing `show` action and puts `label` in its place. The description only asks to add a label download, not to remove the shipment page.\", \"failure_scenario\": \"Any route, link or user that opens a shipment through ShipmentsController#show stops working after merge, because the action is gone. Staff could no longer view a shipment, which has nothing to do with the copy-the-address problem the PR states.\", \"evidence\": \"-  def show\\n-    @shipment = current_account.shipments.find(params[:id])\\n+  def label\\n+    shipment = current_account.shipments.find(params[:id])\", \"rule\": null}]}"
+}

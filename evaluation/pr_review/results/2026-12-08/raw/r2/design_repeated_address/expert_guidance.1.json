@@ -1,0 +1,18 @@
+{
+  "case": "design_repeated_address",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 9038,
+  "cost_usd": 0.0235036,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 375,
+    "cache_read_input_tokens": 8778,
+    "output_tokens": 937
+  },
+  "is_error": false,
+  "response": "{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"fail\", \"summary\": \"ShippingLabel copies InvoicePdf's postal address formatting line for line, so two modules now own one address format (rule 4).\", \"findings\": [{\"path\": \"app/labels/shipping_label.rb\", \"line\": 6, \"severity\": \"blocker\", \"problem\": \"rule 4: two modules both know one format (leakage). ShippingLabel#address_lines repeats InvoicePdf#address_lines (app/pdfs/invoice_pdf.rb:6-15) line for line: the same line order, the same blank-skipping, the same postal code and city join, and the same ISO3166 country lookup. The knowledge of how to format a postal address now lives in two classes, and the copy is the 'Repeated code' red flag of rule 8. Neither rule's 'Don't flag' line applies: this is a 9-line block, not a line or two, and the extracted method needs only an address argument. Fix: move the formatting into one class that owns it (for example an `Address#postal_lines` method or a `PostalAddressFormatter`) and have both ShippingLabel and InvoicePdf call it.\", \"failure_scenario\": \"A later change makes the address format country-aware, for example city before postal code for UK addresses, or a different country name for the courier. The developer edits InvoicePdf and does not know ShippingLabel has its own copy. Invoices show the corrected address, but the shipping labels the courier uses keep the old format, and parcels are misrouted or rejected.\", \"evidence\": \"app/labels/shipping_label.rb:8-13 `lines = [address.name, address.company].compact_blank` ... `lines << [address.postal_code, address.city].join(\\\" \\\")` ... `lines << ISO3166::Country[address.country_code].common_name`, the same as app/pdfs/invoice_pdf.rb:8-13\", \"rule\": \"rule 4\"}]}"
+}

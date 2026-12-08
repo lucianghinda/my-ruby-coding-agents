@@ -1,0 +1,18 @@
+{
+  "case": "nm_long_description_csv",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 4787,
+  "cost_usd": 0.025912,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2256,
+    "cache_read_input_tokens": 1380,
+    "output_tokens": 379
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No bug found: the separator follows the account locale, and the change keeps the existing columns and number and date formats as the description intends.\", \"findings\": []}"
+}

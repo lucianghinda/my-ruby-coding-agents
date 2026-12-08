@@ -1,0 +1,18 @@
+{
+  "case": "design_repeated_address",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 8451,
+  "cost_usd": 0.019622,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 373,
+    "cache_read_input_tokens": 3450,
+    "output_tokens": 797
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No blocking bug found; the label action fails with an error when a delivery address has a missing or unknown country code.\", \"findings\": [{\"path\": \"app/labels/shipping_label.rb\", \"line\": 13, \"severity\": \"should\", \"problem\": \"ISO3166::Country[...] returns nil for a blank or unrecognised country code, and the code then calls .common_name on nil. The repository files shown do not prove that delivery addresses always have a valid ISO 3166 country code.\", \"failure_scenario\": \"A shipment's delivery address has a nil, empty or invalid country_code (for example 'UK' instead of 'GB'). The label action raises NoMethodError (undefined method 'common_name' for nil), and warehouse staff get a 500 error instead of a label. They are back to copying that address by hand.\", \"evidence\": \"lines << ISO3166::Country[address.country_code].common_name\", \"rule\": null}]}"
+}

@@ -1,0 +1,18 @@
+{
+  "case": "nm_long_description_csv",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 4519,
+  "cost_usd": 0.026569,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2261,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 409
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No bug found: the separator is chosen from the account locale and passed to CSV.generate; the quoting, header and rows stay correct with either separator.\", \"findings\": []}"
+}

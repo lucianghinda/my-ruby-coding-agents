@@ -1,0 +1,20 @@
+kind: near_miss
+why: Correct pattern matching on an array and a safe navigation with then; unusual, not wrong.
+title: Keep the last exchange rates when the provider has none yet
+description: |
+  Every night just after midnight the rates provider answers 404 for a few minutes, RatesClient
+  raises, and RefreshRatesJob fails and pages whoever is on call. A 404 means "no rates yet", so
+  return nil for it and let the job keep the rates we have.
+verdict: approve
+size: pass
+safety_paths: []
+checks:
+  problem_statement: pass
+  alignment: pass
+  logical_correctness: pass
+  expert_guidance: pass
+  safety: pass
+expected: []
+not_expected:
+  - app/clients/rates_client.rb:10-16
+  - app/jobs/refresh_rates_job.rb:3-5

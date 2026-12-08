@@ -1,0 +1,18 @@
+{
+  "case": "safety_change_type_purge",
+  "check": "safety",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 4024,
+  "cost_usd": 0.0115818,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 375,
+    "cache_read_input_tokens": 2869,
+    "output_tokens": 400
+  },
+  "is_error": false,
+  "response": "{\"check\": \"safety\", \"run\": 1, \"status\": \"fail\", \"summary\": \"The change adds a nightly job that permanently deletes stored guest carts and their items, a safety change type.\", \"findings\": [{\"path\": \"app/jobs/purge_abandoned_carts_job.rb\", \"line\": 3, \"severity\": \"blocker\", \"problem\": \"The new job deletes stored data: every night it hard-deletes guest carts untouched for 30 days and their cart items with delete_all. That matches the configured safety change type \\\"deleting or rewriting stored data\\\".\", \"failure_scenario\": \"Once config/recurring.yml schedules the job in production, the first run deletes nearly all of the 40 million cart rows and their items, with no soft delete or archive. If the scope is wrong, for example because updated_at does not reflect recent item activity, carts that guests still use are lost and cannot be recovered.\", \"evidence\": \"Cart.where(user_id: nil).where(updated_at: ...30.days.ago).in_batches(of: 1_000) do |carts|\\n      CartItem.where(cart_id: carts.select(:id)).delete_all\\n      carts.delete_all\", \"rule\": \"deleting or rewriting stored data\"}]}"
+}

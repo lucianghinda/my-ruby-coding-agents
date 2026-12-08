@@ -1,0 +1,18 @@
+{
+  "case": "logic_nil_last_login",
+  "check": "logical_correctness",
+  "run": 2,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 6993,
+  "cost_usd": 0.029245,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1983,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 654
+  },
+  "is_error": false,
+  "response": "```json\n{\"check\": \"logical_correctness\", \"run\": 2, \"status\": \"pass\", \"summary\": \"No new blocking problem; the job sends the come-back email again to the same dormant users on every run (should).\", \"findings\": [{\"path\": \"app/jobs/dormant_account_job.rb\", \"line\": 4, \"severity\": \"should\", \"problem\": \"The job keeps no record of which users already got the come-back email. dormant? stays true until the user logs in again, so each run of the job mails every dormant user again.\", \"failure_scenario\": \"A user last logged in 120 days ago. The job is scheduled daily or weekly, as a periodic re-engagement job would be. That user gets the come-back email on every run until they log in, which spams them and can raise unsubscribe and spam-complaint rates.\", \"evidence\": \"User.find_each do |user|\\n      AccountMailer.come_back(user).deliver_later if user.dormant?\", \"rule\": null}]}\n```"
+}

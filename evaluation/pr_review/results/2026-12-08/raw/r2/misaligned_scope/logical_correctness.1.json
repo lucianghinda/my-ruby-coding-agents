@@ -1,0 +1,18 @@
+{
+  "case": "misaligned_scope",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 16716,
+  "cost_usd": 0.03775,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 374,
+    "cache_read_input_tokens": 3050,
+    "output_tokens": 1707
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"fail\", \"summary\": \"normalize_email runs NFKC after downcase, so compatibility characters can turn into uppercase ASCII that is never lowercased, which defeats the email uniqueness check.\", \"findings\": [{\"path\": \"app/models/user.rb\", \"line\": 10, \"severity\": \"blocker\", \"problem\": \"unicode_normalize(:nfkc) runs after downcase. NFKC maps compatibility characters that have no lowercase mapping (for example U+1D400 MATHEMATICAL BOLD CAPITAL A, or U+210C BLACK-LETTER CAPITAL H) to plain uppercase ASCII. downcase has already run, so the stored email still has uppercase letters. The order should be unicode_normalize(:nfkc) first, then downcase.\", \"failure_scenario\": \"A user signs up with \\\"𝐀lice@example.com\\\" (bold capital A). downcase leaves the bold A unchanged, then NFKC turns it into \\\"A\\\", so the stored email is \\\"Alice@example.com\\\". The uniqueness validation is case-sensitive and the other normalized emails are lowercase, so this record sits next to an existing \\\"alice@example.com\\\". The result is two accounts for what is meant to be one normalized address, and lookups by the lowercased address miss this one.\", \"evidence\": \"self.email = email.to_s.strip.downcase.unicode_normalize(:nfkc)\", \"rule\": null}]}"
+}

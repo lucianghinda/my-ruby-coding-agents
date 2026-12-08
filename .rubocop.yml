@@ -6,6 +6,7 @@ AllCops:
     # Preserve the deliberately faulty, line-referenced evaluation inputs.
     - evaluation/fixtures/**/*
     - evaluation/design_review/cases/**/*
+    - evaluation/pr_review/cases/**/*
     # The change-workflow skill scripts keep their own style and Minitest
     # suites (rake skills), so their copies stay easy to compare elsewhere.
     - plugins/change-workflow/skills/**/*

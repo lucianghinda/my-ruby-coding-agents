@@ -1,0 +1,18 @@
+{
+  "case": "nm_safe_looking_path_rake",
+  "check": "problem_statement",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 1168,
+  "cost_usd": 0.016109000000000002,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1776,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 80
+  },
+  "is_error": false,
+  "response": "{\"check\": \"problem_statement\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The description states the problem: support asks an engineer every week for per-customer table sizes to plan archiving, and each answer needs a console session.\", \"findings\": []}"
+}

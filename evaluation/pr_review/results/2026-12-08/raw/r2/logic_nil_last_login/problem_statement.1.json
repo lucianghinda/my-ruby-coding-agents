@@ -1,0 +1,18 @@
+{
+  "case": "logic_nil_last_login",
+  "check": "problem_statement",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 1713,
+  "cost_usd": 0.0051718,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 374,
+    "cache_read_input_tokens": 2959,
+    "output_tokens": 79
+  },
+  "is_error": false,
+  "response": "{\"check\": \"problem_statement\", \"run\": 1, \"status\": \"pass\", \"summary\": \"description.md states the user problem (a third of new accounts go inactive within three months and are never contacted) and why it matters, then the fix.\", \"findings\": []}"
+}

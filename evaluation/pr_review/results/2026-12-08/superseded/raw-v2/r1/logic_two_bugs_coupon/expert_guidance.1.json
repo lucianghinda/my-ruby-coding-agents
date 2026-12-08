@@ -1,0 +1,18 @@
+{
+  "case": "logic_two_bugs_coupon",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 13337,
+  "cost_usd": 0.088604,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 7560,
+    "cache_read_input_tokens": 1380,
+    "output_tokens": 1392
+  },
+  "is_error": false,
+  "response": "{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"fail\", \"summary\": \"The coupon code format is normalized in two places with opposite case, so lookups miss stored codes; the max_uses check is also racy under concurrent redemptions.\", \"findings\": [{\"path\": \"app/controllers/coupons_controller.rb\", \"line\": 7, \"severity\": \"blocker\", \"problem\": \"rule 4: two modules both know the coupon code format (leakage). The model stores codes lowercased in a before_save callback. The new controller code separately normalizes the lookup key to uppercase, so the two disagree.\", \"failure_scenario\": \"A customer enters the flyer code 'SAVE10'. The model saved it as 'save10', but the controller looks up 'SAVE10'. On a database with case-sensitive comparison (for example PostgreSQL), find_by! raises RecordNotFound. Every redemption then fails with 'This coupon cannot be used'. Fix: let Coupon own normalization and lookup (for example a Coupon.find_by_code! that applies the same downcasing the model uses), and call that from the controller.\", \"evidence\": \"coupon = Coupon.find_by!(code: params[:code].to_s.strip.upcase)  vs  app/models/coupon.rb:4 before_save { self.code = code.downcase }\", \"rule\": \"rule 4\"}, {\"path\": \"app/models/coupon.rb\", \"line\": 13, \"severity\": \"should\", \"problem\": \"Transactions, side effects, and delivery: the max_uses limit is enforced by reading the count and then inserting, with no lock, transaction or database constraint. The same order can also redeem the same coupon more than once, because nothing deduplicates by order.\", \"failure_scenario\": \"Two checkout requests for a coupon with one use left arrive at the same time. Both read the same redemptions.count, both pass redeemable?, and both create a redemption, so max_uses is exceeded. A double-submitted form can also apply the coupon twice to one order.\", \"evidence\": \"def redeem!(order)\\n    raise ActiveRecord::RecordInvalid, self unless redeemable?\\n\\n    redemptions.create!(order:)\\n  end\", \"rule\": \"Transactions, side effects, and delivery\"}]}"
+}

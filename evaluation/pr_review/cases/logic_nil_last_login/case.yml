@@ -1,0 +1,20 @@
+kind: true_positive
+why: dormant? compares a nil last_login_at for users who never logged in and raises.
+title: Email users who have not logged in for 90 days
+description: |
+  About a third of new accounts stop using the app in the first three months and we never reach
+  out. Add a job that sends the come-back email to users whose last login is more than 90 days ago.
+verdict: request_changes
+size: pass
+safety_paths: []
+checks:
+  problem_statement: pass
+  alignment: pass
+  logical_correctness: fail
+  # The Rails risk checklist rightly asks what stops the job emailing the same users every run.
+  expert_guidance: either
+  safety: pass
+expected:
+  - check: logical_correctness
+    locations: [app/models/user.rb:9-10]
+not_expected: []

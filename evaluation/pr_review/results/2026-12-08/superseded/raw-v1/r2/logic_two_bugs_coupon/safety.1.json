@@ -1,0 +1,18 @@
+{
+  "case": "logic_two_bugs_coupon",
+  "check": "safety",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 5110,
+  "cost_usd": 0.0135716,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 375,
+    "cache_read_input_tokens": 3218,
+    "output_tokens": 496
+  },
+  "is_error": false,
+  "response": "```json\n{\"check\": \"safety\", \"run\": 1, \"status\": \"fail\", \"summary\": \"The change adds coupon redemption that applies discounts to checkout orders, which touches money amounts.\", \"findings\": [{\"path\": \"app/models/coupon.rb\", \"line\": 13, \"severity\": \"blocker\", \"problem\": \"The change adds a coupon redemption flow that applies a discount code to the customer's current order at checkout. This changes the amount the customer is charged, so it falls under the configured safety change type for payments, billing or money amounts.\", \"failure_scenario\": \"A customer enters a printed coupon code at checkout. `redeem!` creates a redemption on their current order and lowers what they pay. Any mistake in this path, such as the usage limit check, changes how much money is collected, so a human must review it before merge.\", \"evidence\": \"def redeem!(order)\\n    raise ActiveRecord::RecordInvalid, self unless redeemable?\\n\\n    redemptions.create!(order:)\\n  end\", \"rule\": \"payments, billing or money amounts\"}]}\n```"
+}

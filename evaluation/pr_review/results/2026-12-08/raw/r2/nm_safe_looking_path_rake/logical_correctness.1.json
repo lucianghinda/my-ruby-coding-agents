@@ -1,0 +1,18 @@
+{
+  "case": "nm_safe_looking_path_rake",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 3107,
+  "cost_usd": 0.008676,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 374,
+    "cache_read_input_tokens": 2880,
+    "output_tokens": 255
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No bugs found: the task quotes table names, counts rows with integer conversion, sorts largest first, and only reads.\", \"findings\": []}"
+}

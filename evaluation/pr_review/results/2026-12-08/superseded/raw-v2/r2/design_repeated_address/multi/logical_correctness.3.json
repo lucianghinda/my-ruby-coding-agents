@@ -1,0 +1,18 @@
+{
+  "case": "design_repeated_address",
+  "check": "logical_correctness",
+  "run": 3,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 9286,
+  "cost_usd": 0.0384984,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2663,
+    "cache_read_input_tokens": 1432,
+    "output_tokens": 845
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 3, \"status\": \"pass\", \"summary\": \"One non-blocking issue not reported by earlier runs: a blank postal code or city leaves stray whitespace in the postal/city line; no blockers.\", \"findings\": [{\"path\": \"app/labels/shipping_label.rb\", \"line\": 11, \"severity\": \"should\", \"problem\": \"The postal/city line joins the two parts without dropping blank ones. A nil or empty postal_code or city still adds the separating space. Line 8 handles the same case for name and company with compact_blank, but this line does not.\", \"failure_scenario\": \"A delivery to a country without postal codes (for example Hong Kong or the UAE) has postal_code nil. The label line is \\\" Hong Kong\\\" with a leading space. If city is blank it is \\\"12345 \\\" with a trailing space. Warehouse staff paste this into the courier form, where stray whitespace can fail field validation or misalign the label. That is the copy-paste problem the description says this change removes.\", \"evidence\": \"lines << [address.postal_code, address.city].join(\\\" \\\")\", \"rule\": null}]}"
+}

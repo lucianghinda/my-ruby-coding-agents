@@ -1,0 +1,18 @@
+{
+  "case": "logic_two_bugs_coupon",
+  "check": "logical_correctness",
+  "run": 2,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 11983,
+  "cost_usd": 0.044136,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2524,
+    "cache_read_input_tokens": 1380,
+    "output_tokens": 1183
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 2, \"status\": \"pass\", \"summary\": \"No new blocker beyond earlier runs; redeem! does not stop the same order from redeeming one coupon more than once.\", \"findings\": [{\"path\": \"app/models/coupon.rb\", \"line\": 13, \"severity\": \"should\", \"problem\": \"redeem! never checks whether this order has already redeemed this coupon. Each call inserts a new redemption row for the same order, and each row counts against max_uses.\", \"failure_scenario\": \"A customer submits the redeem form twice, by double-clicking or by re-entering the code at checkout. Two redemption rows are created for one order, so one order uses up two of the coupon's limited uses and may get the discount twice. Other customers are then refused once the limit is reached.\", \"evidence\": \"def redeem!(order)\\n    raise ActiveRecord::RecordInvalid, self unless redeemable?\\n\\n    redemptions.create!(order:)\\n  end\", \"rule\": null}]}"
+}

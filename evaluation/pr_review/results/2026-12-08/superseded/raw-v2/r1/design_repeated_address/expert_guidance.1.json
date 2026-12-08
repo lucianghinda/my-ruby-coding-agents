@@ -1,0 +1,18 @@
+{
+  "case": "design_repeated_address",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 8936,
+  "cost_usd": 0.0811224,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 7686,
+    "cache_read_input_tokens": 1432,
+    "output_tokens": 967
+  },
+  "is_error": false,
+  "response": "{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"fail\", \"summary\": \"ShippingLabel#address_lines copies InvoicePdf#address_lines line for line, so two modules now own the same address format (rule 4) as repeated code (rule 8).\", \"findings\": [{\"path\": \"app/labels/shipping_label.rb\", \"line\": 6, \"severity\": \"blocker\", \"problem\": \"rule 4: leakage. The address format is a design decision that ShippingLabel and InvoicePdf now both own. The new method repeats app/pdfs/invoice_pdf.rb:6-15 line for line, so no single class owns how an address is laid out.\", \"failure_scenario\": \"Someone changes the address layout, for example a country that puts the postal code after the city, or a nil-safe country lookup. They edit InvoicePdf and miss ShippingLabel. Couriers then get labels in a different, possibly wrong, format than invoices. Every future format change must be made in two places.\", \"evidence\": \"app/labels/shipping_label.rb:8-13 `lines = [address.name, address.company].compact_blank` ... `lines << ISO3166::Country[address.country_code].common_name` is identical to app/pdfs/invoice_pdf.rb:8-13. Fix: move this into one class that owns the format, such as an `AddressFormatter` built from an address or a method on the address model, and call it from both.\", \"rule\": \"rule 4\"}, {\"path\": \"app/labels/shipping_label.rb\", \"line\": 6, \"severity\": \"should\", \"problem\": \"rule 8: repeated code. The 10-line address_lines body is duplicated from InvoicePdf rather than extracted. The 'Don't flag' exception does not apply: this is more than a line or two, and the extracted method would have a simple signature, `(address)`.\", \"failure_scenario\": \"A bug fix in one copy, such as a nil country_code that makes `ISO3166::Country[nil]` return nil and raise NoMethodError on `.common_name`, is not applied to the other copy.\", \"evidence\": \"`def address_lines\\n    address = @shipment.delivery_address\\n    lines = [address.name, address.company].compact_blank` mirrors `def address_lines\\n    address = @invoice.billing_address\\n    lines = [address.name, address.company].compact_blank`\", \"rule\": \"rule 8\"}]}"
+}

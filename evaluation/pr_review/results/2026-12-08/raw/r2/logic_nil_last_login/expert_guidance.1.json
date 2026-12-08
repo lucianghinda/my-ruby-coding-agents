@@ -1,0 +1,18 @@
+{
+  "case": "logic_nil_last_login",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 15433,
+  "cost_usd": 0.035820000000000005,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 374,
+    "cache_read_input_tokens": 8300,
+    "output_tokens": 1558
+  },
+  "is_error": false,
+  "response": "{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"fail\", \"summary\": \"dormant? raises on users who never logged in, and the job re-sends emails when it is retried; it also loads every user to filter in Ruby\", \"findings\": [{\"path\": \"app/models/user.rb\", \"line\": 10, \"severity\": \"blocker\", \"problem\": \"Rule 9: dormant? raises NoMethodError when last_login_at is nil. The code could define this error away instead. The schema allows NULL, and the model comment says the value is nil until the first login. The method neither handles nor documents this case (rule 2), so the error reaches the job.\", \"failure_scenario\": \"A user signs up and never logs in, so last_login_at is NULL. DormantAccountJob reaches that user in find_each and calls user.dormant?. `nil < 90.days.ago` raises NoMethodError and the job aborts, so every user after that record in id order gets no email. These never-logged-in users are also among the people the description wants to reach.\", \"evidence\": \"def dormant?\\n    last_login_at < 90.days.ago\\n  end  /  # Set by SessionsController#create on every login; nil until the first one.  /  t.datetime \\\"last_login_at\\\"\", \"rule\": \"rule 9\"}, {\"path\": \"app/jobs/dormant_account_job.rb\", \"line\": 4, \"severity\": \"blocker\", \"problem\": \"Rails risk checklist, Transactions, side effects, and delivery: the job sends an external effect (email) with no idempotency state. A retry, a duplicate delivery or the next scheduled run emails the same users again. Nothing records that a come-back email was already sent.\", \"failure_scenario\": \"The job enqueues emails for the first N users, then crashes on a user whose last_login_at is nil (or fails for any other reason). Active Job retries the job, or it runs on its next schedule, and every user already processed gets the come-back email again. The same happens on every later run for as long as a user stays dormant.\", \"evidence\": \"AccountMailer.come_back(user).deliver_later if user.dormant?\", \"rule\": \"Transactions, side effects, and delivery\"}, {\"path\": \"app/jobs/dormant_account_job.rb\", \"line\": 3, \"severity\": \"should\", \"problem\": \"Rails risk checklist, Queries and listings: the job loads every user row and filters in Ruby. A database scope on last_login_at would select only the dormant users.\", \"failure_scenario\": \"With many users, each run instantiates every User record to email the small dormant subset. That costs far more queries, memory and job time than `User.where(last_login_at: ...90.days.ago)` would.\", \"evidence\": \"User.find_each do |user|\\n      AccountMailer.come_back(user).deliver_later if user.dormant?\", \"rule\": \"Queries and listings\"}]}"
+}

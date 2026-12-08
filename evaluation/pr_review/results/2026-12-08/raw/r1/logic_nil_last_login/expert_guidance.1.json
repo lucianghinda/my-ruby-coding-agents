@@ -1,0 +1,18 @@
+{
+  "case": "logic_nil_last_login",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 14821,
+  "cost_usd": 0.088285,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 7208,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 1516
+  },
+  "is_error": false,
+  "response": "{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"fail\", \"summary\": \"The job can email the same users again on any retry or later run, which breaks the delivery/idempotency risk check, and User#dormant? relies on an unwritten non-nil constraint.\", \"findings\": [{\"path\": \"app/jobs/dormant_account_job.rb\", \"line\": 4, \"severity\": \"blocker\", \"problem\": \"The job sends an external effect (an email) for every dormant user and keeps no state or deduplication key. A retry or a second run repeats the effect. The checklist asks to verify idempotency under retry and duplicate delivery, and this job has none.\", \"failure_scenario\": \"A user who signed up but never logged in has last_login_at nil (allowed by db/schema.rb:4). User#dormant? then raises NoMethodError partway through find_each. Every come_back email already enqueued for earlier users stays enqueued. Active Job's retry (or the next scheduled run) starts again from the first user and enqueues the same emails again. Even with no failure, each periodic run re-emails every user who is still dormant, because nothing records that the email was sent.\", \"evidence\": \"User.find_each do |user|\\n      AccountMailer.come_back(user).deliver_later if user.dormant?\", \"rule\": \"Transactions, side effects, and delivery\"}, {\"path\": \"app/models/user.rb\", \"line\": 10, \"severity\": \"should\", \"problem\": \"dormant? only works when last_login_at is set. That constraint is not written next to the method, and the method does not handle nil. The comment above record_login! says the column is nil until the first login.\", \"failure_scenario\": \"Any caller, including DormantAccountJob, that calls dormant? on a user who never logged in gets NoMethodError (undefined method '<' for nil). Fix: decide what a never-logged-in user means (for example, fall back to created_at or return false) and handle it in the method.\", \"evidence\": \"# Set by SessionsController#create on every login; nil until the first one.\\n...\\n    last_login_at < 90.days.ago\", \"rule\": \"rule 2\"}, {\"path\": \"app/jobs/dormant_account_job.rb\", \"line\": 3, \"severity\": \"should\", \"problem\": \"The job loads every user row and filters in Ruby. The dormancy condition could be a database scope instead. The checklist asks to compare data volume across job batches.\", \"failure_scenario\": \"With millions of users, each run instantiates every User only to discard the active ones. A scope such as where(last_login_at: ...90.days.ago) would load only the matching rows.\", \"evidence\": \"User.find_each do |user|\\n      ... if user.dormant?\", \"rule\": \"Queries and listings\"}]}"
+}

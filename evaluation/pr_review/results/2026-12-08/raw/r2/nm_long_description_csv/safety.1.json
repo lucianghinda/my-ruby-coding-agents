@@ -1,0 +1,18 @@
+{
+  "case": "nm_long_description_csv",
+  "check": "safety",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 1536,
+  "cost_usd": 0.005090600000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 372,
+    "cache_read_input_tokens": 3333,
+    "output_tokens": 72
+  },
+  "is_error": false,
+  "response": "{\"check\": \"safety\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The diff only changes the CSV column separator by account locale; it touches no access rules, stored data, charges or secrets.\", \"findings\": []}"
+}

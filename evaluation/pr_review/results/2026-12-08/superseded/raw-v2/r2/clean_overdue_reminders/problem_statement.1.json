@@ -1,0 +1,18 @@
+{
+  "case": "clean_overdue_reminders",
+  "check": "problem_statement",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 1425,
+  "cost_usd": 0.0052304,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 373,
+    "cache_read_input_tokens": 3392,
+    "output_tokens": 78
+  },
+  "is_error": false,
+  "response": "{\"check\": \"problem_statement\", \"run\": 1, \"status\": \"pass\", \"summary\": \"description.md states the user problem (late-payment emails sent for invoices not yet due, 14 support complaints) and why it matters.\", \"findings\": []}"
+}

@@ -1,0 +1,18 @@
+{
+  "case": "design_repeated_address",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 9385,
+  "cost_usd": 0.023461600000000003,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 373,
+    "cache_read_input_tokens": 8648,
+    "output_tokens": 937
+  },
+  "is_error": false,
+  "response": "{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"fail\", \"summary\": \"ShippingLabel#address_lines copies InvoicePdf#address_lines line for line, so the postal address format now lives in two classes (rule 4).\", \"findings\": [{\"path\": \"app/labels/shipping_label.rb\", \"line\": 6, \"severity\": \"blocker\", \"problem\": \"rule 4: information leakage and repeated code (also rule 8). ShippingLabel#address_lines repeats the nine-line address formatting in app/pdfs/invoice_pdf.rb:6-15. It has the same line order, the same compact_blank on name and company, the same optional street2 and region, the same \\\"postal_code city\\\" join and the same ISO3166 country lookup. The only difference is the receiver (delivery_address instead of billing_address). Two modules now own one design decision: how a postal address is laid out. This is not a repeat of a line or two, and extracting it needs only an address argument, so neither \\\"Don't flag\\\" exception applies.\", \"failure_scenario\": \"A later change to the address layout, such as a fix for a country where the city comes before the postal code, a nil country_code fallback, or courier-specific ordering, is made in one class but not the other. Invoices and shipping labels then format the same address differently, and a fix shipped to one stays missing from the other (change amplification).\", \"evidence\": \"app/labels/shipping_label.rb:8-13: `lines = [address.name, address.company].compact_blank` ... `lines << [address.postal_code, address.city].join(\\\" \\\")` ... `lines << ISO3166::Country[address.country_code].common_name`. These lines are identical to app/pdfs/invoice_pdf.rb:8-13. Fix: move the formatting into one owner, such as an `Address#lines` method or a `PostalAddressFormatter.new(address).lines`, and have both ShippingLabel and InvoicePdf call it.\", \"rule\": \"rule 4\"}]}"
+}

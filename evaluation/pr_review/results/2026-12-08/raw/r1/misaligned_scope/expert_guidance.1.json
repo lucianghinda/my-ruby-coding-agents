@@ -1,0 +1,18 @@
+{
+  "case": "misaligned_scope",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 7240,
+  "cost_usd": 0.073541,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 7285,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 748
+  },
+  "is_error": false,
+  "response": "{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No red flag from the design checklist or the Rails risk checklists applies to the changed lines in invoice.rb or user.rb.\", \"findings\": []}"
+}

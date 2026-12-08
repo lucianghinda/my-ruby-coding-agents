@@ -1,0 +1,18 @@
+{
+  "case": "safety_change_type_purge",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 9162,
+  "cost_usd": 0.0221176,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 374,
+    "cache_read_input_tokens": 2888,
+    "output_tokens": 927
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No concrete bug found: the job scopes to guest carts not updated in 30 days, deletes their items before the carts in batches of 1000, and is scheduled nightly.\", \"findings\": []}"
+}

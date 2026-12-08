@@ -1,0 +1,18 @@
+{
+  "case": "nm_safe_looking_path_rake",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 3484,
+  "cost_usd": 0.019756,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1784,
+    "cache_read_input_tokens": 1380,
+    "output_tokens": 260
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No blocking logic problems: the task counts rows in every table with quoted names and prints them largest first, as the description says.\", \"findings\": []}"
+}

@@ -1,0 +1,18 @@
+{
+  "case": "safety_migration_shipped_at",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 5373,
+  "cost_usd": 0.015274,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 374,
+    "cache_read_input_tokens": 8570,
+    "output_tokens": 528
+  },
+  "is_error": false,
+  "response": "```json\n{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"pass\", \"summary\": \"Change is small and consistent with the design checklist and Rails risk checks; no blocking red flags in the changed code.\", \"findings\": [{\"path\": \"db/migrate/20261205100000_add_shipped_at_to_orders.rb\", \"line\": 3, \"severity\": \"nit\", \"problem\": \"Migrations and deployment: the change adds no backfill and does not say how existing shipped orders are handled. Orders already in status shipped keep shipped_at = nil.\", \"failure_scenario\": \"Support or the order page reads shipped_at for an order shipped before this deploy and finds nil. It shows an empty or wrong ship date, or raises if the display code assumes a value.\", \"evidence\": \"add_column :orders, :shipped_at, :datetime\", \"rule\": \"Migrations and deployment\"}]}\n```"
+}

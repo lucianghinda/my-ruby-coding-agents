@@ -149,11 +149,11 @@ effort, and description:
 rails_explorer | fast | Codex: gpt-6-luna (low) | Claude: sonnet (low) | Trace a Ruby workflow ...
 ```
 
-The fifteen agents are `rails_explorer`, `contract_mapper`, `test_designer`,
+The sixteen agents are `rails_explorer`, `contract_mapper`, `test_designer`,
 `rails_implementer`, `api_cli_implementer`, `evidence_reviewer`,
 `quality_investigator`, `ui_implementer`, `security_mapper`,
 `security_reviewer`, `code_archaeologist`, `pr_readiness_checker`,
-`chief_of_staff`, `coherence_reviewer`, and `advisor`.
+`chief_of_staff`, `coherence_reviewer`, `pr_reviewer`, and `advisor`.
 
 `coherence_reviewer` reads a diff or plan for coherence with the rest of the
 codebase: a second way of doing something that already exists, naming drift,
@@ -194,6 +194,62 @@ cannot ask a session with write access to make changes for it.
 repository and reports which are ready to merge, which need changes from the
 contributor, and which need a decision from you. It never merges, labels, or
 posts comments. Run it from a checkout where `gh auth status` succeeds.
+
+`pr_reviewer` runs one check of a local pull request review. Six checks
+block approval: a problem statement (the description says which problem it
+solves and why, not what the diff does), alignment (no unrelated scope),
+logical correctness, expert guidance (the design and Rails risk checklists),
+safety, and size. Code does the parts that need no model and decides the
+verdict:
+
+```sh
+my-ruby-coding-agents review prepare            # this branch against origin's default branch
+my-ruby-coding-agents review prepare --pr 42    # a pull request you checked out with gh pr checkout 42
+my-ruby-coding-agents review next tmp/pr-review/<id>
+my-ruby-coding-agents review verdict tmp/pr-review/<id>
+```
+
+`prepare` writes a bundle to `tmp/pr-review/<id>/` (with a `.gitignore`, so
+it is never committed): the title and description, the diff, the changed
+files, the size (added plus deleted lines), the safety paths it touches, the
+guidance files and the config used. `next` prints one brief per check run
+still due; the lead session starts one `pr_reviewer` per brief. The lead
+drives the runs because `pr_reviewer` has no tool to start other agents, and
+each run needs a fresh context (see Sub-agents and context above). Each run reads the bundle and the code with
+read-only tools and writes one JSON result. The logical correctness check
+runs up to three times in sequence, each fresh run told what the earlier ones
+found, and stops early when a run finds nothing new. `verdict` validates every
+result and writes `verdict.json` and a table in `verdict.md`:
+
+| Verdict | When |
+| --- | --- |
+| `request_changes` | a blocking finding in problem statement, alignment, logical correctness or expert guidance |
+| `needs_human` | otherwise, when a result is missing or invalid, a safety path or change type was hit, or the size is over the limit |
+| `approve` | every check passed and the size is within the limit |
+
+Nothing goes to GitHub: you or the author act on the verdict. Settings come
+from `.pr-review.yml` at the repository root, read from the base commit so a
+change cannot loosen its own review. Every key is optional:
+
+```yaml
+size_limit: 150        # added plus deleted lines
+logic_runs: 3          # 1 for a single logical correctness run
+safety_paths:          # globs never approved without a person; replaces the defaults
+  - db/migrate/**
+safety_change_types:   # kinds of change never approved without a person
+  - what a customer is charged, paid or refunded
+guidance:              # more guidance files, on top of docs/design-checklist.md
+  - docs/style.md      # and docs/rails-risk-checklists.md
+```
+
+The default safety paths are migrations and the schema, credentials, keys
+and `.env` files, `Gemfile`, `Gemfile.lock` and gemspecs, `.github/workflows/`,
+and the files the reviewers follow (`.pr-review.yml`, `AGENTS.md`,
+`CLAUDE.md`, the two checklists). The default change types are access rules,
+deleting or rewriting stored data, what a customer is charged, paid or
+refunded, and secrets.
+[evaluation/pr_review](evaluation/pr_review/README.md) measures the checks
+on small fixture pull requests.
 
 `advisor` is a read-only consultant for decisions before implementation:
 architecture tradeoffs, ambiguous requirements, a bug that stays unexplained

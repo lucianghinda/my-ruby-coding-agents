@@ -1,0 +1,18 @@
+{
+  "case": "design_repeated_address",
+  "check": "logical_correctness",
+  "run": 2,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 8543,
+  "cost_usd": 0.036845,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2478,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 836
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 2, \"status\": \"pass\", \"summary\": \"No blocking bug found; the new label action seems to have no route in the diff, so the download may be unreachable.\", \"findings\": [{\"path\": \"app/controllers/shipments_controller.rb\", \"line\": 6, \"severity\": \"should\", \"problem\": \"The diff adds a new `label` controller action but no route for it, and config/routes.rb is not changed. Unless a route for `label` already exists, which the provided files do not show, no request can reach this action.\", \"failure_scenario\": \"Shipment routes are declared as `resources :shipments, only: [:show]` or similar. Warehouse staff then have no URL that downloads the label, link helpers such as `label_shipment_path` raise NoMethodError, and the stated problem stays unsolved.\", \"evidence\": \"def label\\n    shipment = current_account.shipments.find(params[:id])\\n    send_data ShippingLabel.new(shipment).to_text, filename: \\\"label-#{shipment.id}.txt\\\"\\n  end\", \"rule\": null}]}"
+}

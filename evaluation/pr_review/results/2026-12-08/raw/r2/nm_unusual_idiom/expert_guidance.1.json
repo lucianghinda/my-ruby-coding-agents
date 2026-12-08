@@ -1,0 +1,18 @@
+{
+  "case": "nm_unusual_idiom",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 8941,
+  "cost_usd": 0.0219486,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 374,
+    "cache_read_input_tokens": 8643,
+    "output_tokens": 861
+  },
+  "is_error": false,
+  "response": "{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"pass\", \"summary\": \"One non-blocking rule 9 red flag: returning nil for 404 means callers must check for nil, where returning an empty rates hash would make the case go away.\", \"findings\": [{\"path\": \"app/clients/rates_client.rb\", \"line\": 14, \"severity\": \"should\", \"problem\": \"rule 9: The 404 case is not defined away. It becomes a nil return, and every caller of RatesClient#latest must check for it. Returning an empty hash for 404 would need no special handling: the job's `each` would do nothing and keep the last rates, and RefreshRatesJob would need no `&.then` change.\", \"failure_scenario\": \"Any other or future caller that does `RatesClient.new.latest.each` or `.fetch(...)` without `&.` raises NoMethodError on nil every night during the provider's 404 window. This brings back the paging failure the change was meant to remove, in a different place.\", \"evidence\": \"in [404, _] then nil  /  RatesClient.new.latest&.then do |rates|\", \"rule\": \"rule 9\"}]}"
+}

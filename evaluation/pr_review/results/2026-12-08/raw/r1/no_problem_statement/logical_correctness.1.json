@@ -1,0 +1,18 @@
+{
+  "case": "no_problem_statement",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 4919,
+  "cost_usd": 0.022177,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1702,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 413
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No bugs found in the shown code: display_name keeps the old full_name behavior, initials handles nil and empty name parts, and the card partial calls both new methods. Callers of full_name outside the provided files could not be checked.\", \"findings\": []}"
+}

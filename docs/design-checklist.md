@@ -1,6 +1,6 @@
 # Design checklist
 
-Design rules for planning a change, finishing it, and reviewing it. `rails_implementer` uses them when it plans and before it reports done, `coherence_reviewer` when it reviews, and `advisor` when it weighs options. Copy this file into a project's `docs/` to use it there; the agents consult it when present. The project's own rules (`AGENTS.md`, `CLAUDE.md`, linters, conventions) win when they disagree, and the agent says so.
+Design rules for planning a change, finishing it, and reviewing it. `rails_implementer` uses them when it plans and before it reports done, `coherence_reviewer` when it reviews, `pr_reviewer` in its expert guidance check, and `advisor` when it weighs options. Copy this file into a project's `docs/` to use it there; the agents consult it when present. The project's own rules (`AGENTS.md`, `CLAUDE.md`, linters, conventions) win when they disagree, and the agent says so.
 
 Source: the ideas, and the chapter names below, come from John Ousterhout, *A Philosophy of Software Design*, chapters 1 to 11. The wording, the check questions and the Ruby example are this project's. Read the book for the reasoning.
 

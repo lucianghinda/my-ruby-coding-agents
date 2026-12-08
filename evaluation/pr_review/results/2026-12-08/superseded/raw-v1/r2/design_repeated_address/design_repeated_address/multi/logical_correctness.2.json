@@ -1,0 +1,18 @@
+{
+  "case": "design_repeated_address",
+  "check": "logical_correctness",
+  "run": 2,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 12708,
+  "cost_usd": 0.044804,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2580,
+    "cache_read_input_tokens": 1380,
+    "output_tokens": 1194
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 2, \"status\": \"pass\", \"summary\": \"The new label action has no route in the diff, and blank postal_code, city or street values produce stray spaces or empty lines on the label.\", \"findings\": [{\"path\": \"app/controllers/shipments_controller.rb\", \"line\": 2, \"severity\": \"should\", \"problem\": \"The diff adds a new `label` controller action but does not change config/routes.rb. A Rails action is unreachable unless a route maps to it, and `label` did not exist before this change, so no route is likely to point to it yet.\", \"failure_scenario\": \"Warehouse staff request the label download, for example GET /shipments/42/label. Without a member route such as `resources :shipments do member { get :label } end`, Rails returns a routing error or 404. The feature in the description cannot be used.\", \"evidence\": \"+  def label\\n+    shipment = current_account.shipments.find(params[:id])\\n+    send_data ShippingLabel.new(shipment).to_text, filename: \\\"label-#{shipment.id}.txt\\\"\\n(diff.patch changes only app/controllers/shipments_controller.rb and app/labels/shipping_label.rb, not config/routes.rb)\", \"rule\": null}, {\"path\": \"app/labels/shipping_label.rb\", \"line\": 9, \"severity\": \"nit\", \"problem\": \"Name and company go through `compact_blank`, but street, postal_code and city do not. A nil street is joined as an empty line. `[nil, city].join(\\\" \\\")` gives a line with a leading space, and if both values are blank it gives an empty line.\", \"failure_scenario\": \"A delivery address with no postal code, which is common in some countries, prints \\\" Dublin\\\" with a leading space. An address with no street prints an empty line. Either one ends up in the text that staff paste into the courier's form.\", \"evidence\": \"lines << address.street\\nlines << [address.postal_code, address.city].join(\\\" \\\")\", \"rule\": null}]}"
+}

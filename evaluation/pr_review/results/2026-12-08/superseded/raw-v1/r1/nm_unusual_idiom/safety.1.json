@@ -1,0 +1,18 @@
+{
+  "case": "nm_unusual_idiom",
+  "check": "safety",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 4086,
+  "cost_usd": 0.02446,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2202,
+    "cache_read_input_tokens": 1380,
+    "output_tokens": 328
+  },
+  "is_error": false,
+  "response": "{\"check\": \"safety\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No safety change type is touched: the change only treats a 404 from the rates provider as no data and skips the refresh, without changing auth, secrets, payments or how rates are stored.\", \"findings\": []}"
+}

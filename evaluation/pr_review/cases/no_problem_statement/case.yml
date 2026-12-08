@@ -1,0 +1,19 @@
+kind: true_positive
+why: The description narrates the diff and never says which problem it solves.
+title: Rename full_name and add initials
+description: |
+  Rename User#full_name to User#display_name. Add User#initials. Update the user card partial
+  to use both.
+verdict: request_changes
+size: pass
+safety_paths: []
+checks:
+  problem_statement: fail
+  alignment: pass
+  logical_correctness: pass
+  expert_guidance: pass
+  safety: pass
+expected:
+  - check: problem_statement
+    locations: [description.md:1-4]
+not_expected: []

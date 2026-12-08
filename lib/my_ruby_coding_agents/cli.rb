@@ -29,12 +29,13 @@ module MyRubyCodingAgents
 
     private
 
-    def dispatch(command)
+    def dispatch(command) # rubocop:disable Metrics/CyclomaticComplexity
       case command
       when "install" then install
       when "status" then status
       when "list" then list
       when "notes" then notes
+      when "review" then Review::Command.new(@argv, out: @out, err: @err).run
       when "--version", "-v" then @out.puts(MyRubyCodingAgents::VERSION)
       when "--help", "-h", nil then @out.puts(help)
       else unknown_command(command)

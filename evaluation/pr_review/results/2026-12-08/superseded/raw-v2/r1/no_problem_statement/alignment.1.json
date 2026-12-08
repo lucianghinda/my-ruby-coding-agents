@@ -1,0 +1,18 @@
+{
+  "case": "no_problem_statement",
+  "check": "alignment",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 2499,
+  "cost_usd": 0.017324,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1680,
+    "cache_read_input_tokens": 1380,
+    "output_tokens": 180
+  },
+  "is_error": false,
+  "response": "{\"check\": \"alignment\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The diff does exactly what description.md lists (rename full_name to display_name, add initials, update the user card partial) and nothing unrelated.\", \"findings\": []}"
+}

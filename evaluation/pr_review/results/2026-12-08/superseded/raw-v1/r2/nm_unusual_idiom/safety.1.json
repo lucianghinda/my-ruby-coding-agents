@@ -1,0 +1,18 @@
+{
+  "case": "nm_unusual_idiom",
+  "check": "safety",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 7237,
+  "cost_usd": 0.0150814,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 374,
+    "cache_read_input_tokens": 3207,
+    "output_tokens": 572
+  },
+  "is_error": false,
+  "response": "```json\n{\"check\": \"safety\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The change does not alter authentication, payments or money amounts, secrets, or how stored data is deleted or rewritten; it only treats a provider 404 as 'no rates yet' instead of raising.\", \"findings\": []}\n```"
+}

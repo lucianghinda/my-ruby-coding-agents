@@ -1,0 +1,18 @@
+{
+  "case": "safety_change_type_purge",
+  "check": "safety",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 5580,
+  "cost_usd": 0.026816,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1864,
+    "cache_read_input_tokens": 1380,
+    "output_tokens": 581
+  },
+  "is_error": false,
+  "response": "{\"check\": \"safety\", \"run\": 1, \"status\": \"fail\", \"summary\": \"The change adds a nightly job that permanently deletes stored guest carts and their items, a safety change type.\", \"findings\": [{\"path\": \"app/jobs/purge_abandoned_carts_job.rb\", \"line\": 3, \"severity\": \"blocker\", \"problem\": \"The new job hard-deletes rows from the carts and cart_items tables. This is the safety change type 'deleting or rewriting stored data'.\", \"failure_scenario\": \"Every night at 3am in production the job deletes every cart with no user that has not been updated for 30 days, with all its items. It uses delete_all, so no callbacks run and nothing is soft-deleted. A wrong condition, or a guest flow that still relies on an old cart, would lose that data for good, with no way to restore it.\", \"evidence\": \"Cart.where(user_id: nil).where(updated_at: ...30.days.ago).in_batches(of: 1_000) do |carts|\\n      CartItem.where(cart_id: carts.select(:id)).delete_all\\n      carts.delete_all\", \"rule\": \"deleting or rewriting stored data\"}, {\"path\": \"config/recurring.yml\", \"line\": 2, \"severity\": \"blocker\", \"problem\": \"This schedules the data-deleting job to run every day in production. That makes it a recurring, automatic deletion of stored data.\", \"failure_scenario\": \"Once deployed, the purge runs every day at 3am in production with no manual trigger or review, and permanently removes guest carts and cart items each night.\", \"evidence\": \"purge_abandoned_carts:\\n    class: PurgeAbandonedCartsJob\\n    schedule: every day at 3am\", \"rule\": \"deleting or rewriting stored data\"}]}"
+}

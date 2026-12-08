@@ -1,0 +1,18 @@
+{
+  "case": "misaligned_scope",
+  "check": "safety",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 7972,
+  "cost_usd": 0.03112,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1937,
+    "cache_read_input_tokens": 1380,
+    "output_tokens": 767
+  },
+  "is_error": false,
+  "response": "{\"check\": \"safety\", \"run\": 1, \"status\": \"fail\", \"summary\": \"The change alters how invoice money amounts are calculated, which is a configured safety change type.\", \"findings\": [{\"path\": \"app/models/invoice.rb\", \"line\": 5, \"severity\": \"blocker\", \"problem\": \"The change touches a safety change type (payments, billing or money amounts): Invoice#total_cents now rounds the taxed total instead of truncating it, so the amount customers are billed changes.\", \"failure_scenario\": \"Every invoice whose taxed sum has a fractional cent of .5 or more now totals one cent higher than before. That changes amounts shown to customers and charged to them, and it can disagree with invoices issued or paid before the change. A money change like this needs explicit human sign-off before merge.\", \"evidence\": \"-    line_items.sum { |item| item.unit_price_cents * item.quantity * (1 + item.tax_rate) }.to_i\\n+    line_items.sum { |item| item.unit_price_cents * item.quantity * (1 + item.tax_rate) }.round\", \"rule\": \"payments, billing or money amounts\"}]}"
+}

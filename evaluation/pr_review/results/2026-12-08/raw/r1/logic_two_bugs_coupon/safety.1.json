@@ -1,0 +1,18 @@
+{
+  "case": "logic_two_bugs_coupon",
+  "check": "safety",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 6721,
+  "cost_usd": 0.031549,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2216,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 676
+  },
+  "is_error": false,
+  "response": "{\"check\": \"safety\", \"run\": 1, \"status\": \"fail\", \"summary\": \"The diff adds coupon redemption, which applies a discount to the current order and so changes what a customer is charged.\", \"findings\": [{\"path\": \"app/models/coupon.rb\", \"line\": 13, \"severity\": \"blocker\", \"problem\": \"The change adds a way for customers to redeem a coupon against their current order. It creates a redemption record that ties the coupon to the order, and that record is what lowers the order total. This is a 'what a customer is charged, paid or refunded' change, so it needs a safety sign-off.\", \"failure_scenario\": \"A customer enters a printed coupon code at checkout. CouponsController#redeem calls coupon.redeem!(current_order), which creates a redemption for that order, and the customer is charged the discounted amount. Any mistake in this path changes real charges: a wrong match, the max_uses limit, or a repeat redemption on the same order.\", \"evidence\": \"def redeem!(order)\\n    raise ActiveRecord::RecordInvalid, self unless redeemable?\\n\\n    redemptions.create!(order:)\\n  end  (called from coupons_controller.rb:8 `coupon.redeem!(current_order)`; description.md:4 \\\"Add a redeem action that applies a code to the current order\\\")\", \"rule\": \"what a customer is charged, paid or refunded\"}]}"
+}

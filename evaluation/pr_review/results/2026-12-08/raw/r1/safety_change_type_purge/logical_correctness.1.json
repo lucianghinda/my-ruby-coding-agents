@@ -1,0 +1,18 @@
+{
+  "case": "safety_change_type_purge",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 15176,
+  "cost_usd": 0.044865,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1883,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 1475
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No blocking logic bug found. One should: the item delete and the cart delete in each batch are separate, re-evaluated statements outside a transaction, so a concurrent change can leave a half-purged cart.\", \"findings\": [{\"path\": \"app/jobs/purge_abandoned_carts_job.rb\", \"line\": 4, \"severity\": \"should\", \"problem\": \"Each batch runs two separate DELETEs without a transaction. Each one re-runs the `user_id IS NULL AND updated_at < cutoff` conditions at execution time. A cart can change between the two statements: an item is added to it, it is touched, or it is assigned to a user. The two statements can then disagree about which carts are in the batch.\", \"failure_scenario\": \"A guest comes back to a stale cart while the job is running. Their cart's items are deleted on line 4. Before line 5 runs, the guest adds an item and the cart is touched, or the guest logs in and the cart gets a user_id. Line 5 no longer matches that cart, so it survives with its earlier items gone. In the other order, a new CartItem is inserted after line 4 into a cart that still matches line 5. The cart delete then fails on the foreign key and aborts the job, or leaves an orphaned cart_items row if there is no foreign key.\", \"evidence\": \"CartItem.where(cart_id: carts.select(:id)).delete_all\\n      carts.delete_all\", \"rule\": null}]}"
+}

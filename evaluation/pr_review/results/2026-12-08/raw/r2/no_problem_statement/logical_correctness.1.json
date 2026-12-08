@@ -1,0 +1,18 @@
+{
+  "case": "no_problem_statement",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 3851,
+  "cost_usd": 0.0094786,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 374,
+    "cache_read_input_tokens": 2793,
+    "output_tokens": 296
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No bugs found: initials handles nil and empty names, and the card partial uses both renamed and new methods correctly; no other full_name callers were visible to check.\", \"findings\": []}"
+}

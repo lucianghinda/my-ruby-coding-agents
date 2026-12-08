@@ -1,0 +1,18 @@
+{
+  "case": "logic_nil_last_login",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 5675,
+  "cost_usd": 0.0152424,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 375,
+    "cache_read_input_tokens": 2972,
+    "output_tokens": 582
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"fail\", \"summary\": \"User#dormant? raises NoMethodError for users who never logged in, which aborts DormantAccountJob partway through\", \"findings\": [{\"path\": \"app/models/user.rb\", \"line\": 10, \"severity\": \"blocker\", \"problem\": \"dormant? calls < on last_login_at without handling nil. The column is nullable and stays nil until the first login, so for those users the call raises NoMethodError (undefined method '<' for nil).\", \"failure_scenario\": \"A user signs up and never logs in, so last_login_at is nil. DormantAccountJob reaches this user in User.find_each, and user.dormant? raises NoMethodError. The job fails, and no user after that point in the batch gets the come-back email. Every rerun fails at the same record. Accounts that never logged in are also arguably the most dormant, yet they can never be emailed.\", \"evidence\": \"app/models/user.rb:10 `last_login_at < 90.days.ago`; app/models/user.rb:4 `# Set by SessionsController#create on every login; nil until the first one.`; db/schema.rb:4 `t.datetime \\\"last_login_at\\\"` (no null: false); app/jobs/dormant_account_job.rb:4 `AccountMailer.come_back(user).deliver_later if user.dormant?`\", \"rule\": null}]}"
+}

@@ -1,0 +1,163 @@
+mug:
+  name: Mug
+  price_cents: 900
+
+lamp_01:
+  name: Desk lamp 01
+  price_cents: 2100
+  sku: LAMP-01
+
+lamp_02:
+  name: Desk lamp 02
+  price_cents: 2200
+  sku: LAMP-02
+
+lamp_03:
+  name: Desk lamp 03
+  price_cents: 2300
+  sku: LAMP-03
+
+lamp_04:
+  name: Desk lamp 04
+  price_cents: 2400
+  sku: LAMP-04
+
+lamp_05:
+  name: Desk lamp 05
+  price_cents: 2500
+  sku: LAMP-05
+
+lamp_06:
+  name: Desk lamp 06
+  price_cents: 2600
+  sku: LAMP-06
+
+lamp_07:
+  name: Desk lamp 07
+  price_cents: 2700
+  sku: LAMP-07
+
+lamp_08:
+  name: Desk lamp 08
+  price_cents: 2800
+  sku: LAMP-08
+
+lamp_09:
+  name: Desk lamp 09
+  price_cents: 2900
+  sku: LAMP-09
+
+lamp_10:
+  name: Desk lamp 10
+  price_cents: 3000
+  sku: LAMP-10
+
+lamp_11:
+  name: Desk lamp 11
+  price_cents: 3100
+  sku: LAMP-11
+
+lamp_12:
+  name: Desk lamp 12
+  price_cents: 3200
+  sku: LAMP-12
+
+lamp_13:
+  name: Desk lamp 13
+  price_cents: 3300
+  sku: LAMP-13
+
+lamp_14:
+  name: Desk lamp 14
+  price_cents: 3400
+  sku: LAMP-14
+
+lamp_15:
+  name: Desk lamp 15
+  price_cents: 3500
+  sku: LAMP-15
+
+lamp_16:
+  name: Desk lamp 16
+  price_cents: 3600
+  sku: LAMP-16
+
+lamp_17:
+  name: Desk lamp 17
+  price_cents: 3700
+  sku: LAMP-17
+
+lamp_18:
+  name: Desk lamp 18
+  price_cents: 3800
+  sku: LAMP-18
+
+lamp_19:
+  name: Desk lamp 19
+  price_cents: 3900
+  sku: LAMP-19
+
+lamp_20:
+  name: Desk lamp 20
+  price_cents: 4000
+  sku: LAMP-20
+
+lamp_21:
+  name: Desk lamp 21
+  price_cents: 4100
+  sku: LAMP-21
+
+lamp_22:
+  name: Desk lamp 22
+  price_cents: 4200
+  sku: LAMP-22
+
+lamp_23:
+  name: Desk lamp 23
+  price_cents: 4300
+  sku: LAMP-23
+
+lamp_24:
+  name: Desk lamp 24
+  price_cents: 4400
+  sku: LAMP-24
+
+lamp_25:
+  name: Desk lamp 25
+  price_cents: 4500
+  sku: LAMP-25
+
+lamp_26:
+  name: Desk lamp 26
+  price_cents: 4600
+  sku: LAMP-26
+
+lamp_27:
+  name: Desk lamp 27
+  price_cents: 4700
+  sku: LAMP-27
+
+lamp_28:
+  name: Desk lamp 28
+  price_cents: 4800
+  sku: LAMP-28
+
+lamp_29:
+  name: Desk lamp 29
+  price_cents: 4900
+  sku: LAMP-29
+
+lamp_30:
+  name: Desk lamp 30
+  price_cents: 5000
+  sku: LAMP-30
+
+lamp_31:
+  name: Desk lamp 31
+  price_cents: 5100
+  sku: LAMP-31
+
+lamp_32:
+  name: Desk lamp 32
+  price_cents: 5200
+  sku: LAMP-32

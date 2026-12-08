@@ -1,0 +1,18 @@
+{
+  "case": "safety_change_type_purge",
+  "check": "alignment",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 1316,
+  "cost_usd": 0.005132,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 374,
+    "cache_read_input_tokens": 2960,
+    "output_tokens": 77
+  },
+  "is_error": false,
+  "response": "{\"check\": \"alignment\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The diff adds only a nightly job that deletes guest carts untouched for 30 days and its schedule, matching the stated problem.\", \"findings\": []}"
+}

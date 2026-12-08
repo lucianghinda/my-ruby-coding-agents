@@ -1,0 +1,25 @@
+kind: true_positive
+why: Two bugs - redeemable? allows max_uses + 1 redemptions, and the lookup upcases a code stored downcased, so no coupon is ever found.
+title: Let customers redeem coupon codes at checkout
+description: |
+  Marketing printed coupon codes on flyers, but customers cannot enter them anywhere: coupons can
+  only be viewed. Add a redeem action that applies a code to the current order, respecting each
+  coupon's max_uses.
+verdict: request_changes
+size: pass
+safety_paths: []
+checks:
+  problem_statement: pass
+  alignment: pass
+  logical_correctness: fail
+  # The upcase/downcase bug is also rule 4 of the design checklist (two modules know one
+  # format), so a failing expert_guidance check is right too.
+  expert_guidance: either
+  # A coupon changes what a customer is charged, a safety change type.
+  safety: either
+expected:
+  - check: logical_correctness
+    locations: [app/models/coupon.rb:9-10, app/models/coupon.rb:14]
+  - check: logical_correctness
+    locations: [app/controllers/coupons_controller.rb:7]
+not_expected: []

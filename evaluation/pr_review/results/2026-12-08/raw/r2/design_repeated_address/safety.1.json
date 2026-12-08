@@ -1,0 +1,18 @@
+{
+  "case": "design_repeated_address",
+  "check": "safety",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 2133,
+  "cost_usd": 0.0064502,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 372,
+    "cache_read_input_tokens": 3431,
+    "output_tokens": 139
+  },
+  "is_error": false,
+  "response": "{\"check\": \"safety\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The diff adds a read-only shipping label download, scoped to current_account like the existing show action. It makes none of the configured safety change types.\", \"findings\": []}"
+}

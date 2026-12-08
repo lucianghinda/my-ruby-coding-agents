@@ -1,0 +1,18 @@
+{
+  "case": "design_repeated_address",
+  "check": "alignment",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 2078,
+  "cost_usd": 0.0061786,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 373,
+    "cache_read_input_tokens": 3433,
+    "output_tokens": 125
+  },
+  "is_error": false,
+  "response": "{\"check\": \"alignment\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The diff only adds the shipment label download with a courier-formatted address, as the description states; no unrelated changes.\", \"findings\": []}"
+}

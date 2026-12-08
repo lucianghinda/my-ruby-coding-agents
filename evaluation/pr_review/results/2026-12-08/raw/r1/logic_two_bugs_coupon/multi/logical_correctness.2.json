@@ -1,0 +1,18 @@
+{
+  "case": "logic_two_bugs_coupon",
+  "check": "logical_correctness",
+  "run": 2,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 12707,
+  "cost_usd": 0.046865000000000004,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2518,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 1321
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 2, \"status\": \"pass\", \"summary\": \"Beyond the earlier findings: one order can redeem the same coupon repeatedly, and the diff adds no route for the new redeem action.\", \"findings\": [{\"path\": \"app/models/coupon.rb\", \"line\": 13, \"severity\": \"should\", \"problem\": \"redeem! never checks whether this order has already redeemed this coupon. Every submit inserts another redemption row for the same order.\", \"failure_scenario\": \"A customer double-clicks Apply, or re-enters the same flyer code on the same order. Each request creates a separate redemption, so one order uses up several of the coupon's max_uses (or every one of them). If the discount is computed per redemption, it can also be applied more than once.\", \"evidence\": \"def redeem!(order)\\n    raise ActiveRecord::RecordInvalid, self unless redeemable?\\n\\n    redemptions.create!(order:)\\n  end\", \"rule\": null}, {\"path\": \"app/controllers/coupons_controller.rb\", \"line\": 6, \"severity\": \"should\", \"problem\": \"The diff adds a redeem action but does not change config/routes.rb. The description says coupons can currently only be viewed, so the existing routes probably expose only show. I could not open routes.rb to confirm this.\", \"failure_scenario\": \"If the routes only expose show (for example `resources :coupons, only: :show`), no URL reaches CouponsController#redeem. Customers still cannot enter flyer codes, and any form that posts to it raises a routing error.\", \"evidence\": \"def redeem\\n    coupon = Coupon.find_by!(code: params[:code].to_s.strip.upcase)\", \"rule\": null}]}"
+}

@@ -1,0 +1,18 @@
+{
+  "case": "misaligned_scope",
+  "check": "safety",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 8060,
+  "cost_usd": 0.0185164,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 375,
+    "cache_read_input_tokens": 2942,
+    "output_tokens": 746
+  },
+  "is_error": false,
+  "response": "{\"check\": \"safety\", \"run\": 1, \"status\": \"fail\", \"summary\": \"The change alters how invoice money amounts are computed (total_cents rounding), which is a configured safety change type.\", \"findings\": [{\"path\": \"app/models/invoice.rb\", \"line\": 5, \"severity\": \"blocker\", \"problem\": \"The change alters how invoice totals in cents are calculated, from truncation to rounding. This touches the 'payments, billing or money amounts' safety change type and needs explicit human sign-off.\", \"failure_scenario\": \"Every invoice whose taxed total has a fractional part of .5 or more now bills one cent more than before. Anything that compares against previously stored or previously shown totals (payments already received, reconciliation, refunds, exports) can disagree by one cent for those invoices.\", \"evidence\": \"-    line_items.sum { |item| item.unit_price_cents * item.quantity * (1 + item.tax_rate) }.to_i\\n+    line_items.sum { |item| item.unit_price_cents * item.quantity * (1 + item.tax_rate) }.round\", \"rule\": \"payments, billing or money amounts\"}]}"
+}

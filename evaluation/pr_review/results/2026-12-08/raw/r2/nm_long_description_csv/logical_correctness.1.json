@@ -1,0 +1,18 @@
+{
+  "case": "nm_long_description_csv",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 4769,
+  "cost_usd": 0.0116224,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 373,
+    "cache_read_input_tokens": 3352,
+    "output_tokens": 398
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The locale-based column separator is passed to CSV.generate as intended, and I found no concrete bug in the changed code.\", \"findings\": []}"
+}

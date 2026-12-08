@@ -1,0 +1,18 @@
+{
+  "case": "nm_unusual_idiom",
+  "check": "logical_correctness",
+  "run": 2,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 9840,
+  "cost_usd": 0.036933,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2339,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 896
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 2, \"status\": \"pass\", \"summary\": \"No new logic bugs beyond the earlier finding. 2xx with a nil body still raises (as JSON.parse(nil) did before), non-404 errors still raise, and the nil-safe `&.then` block in RefreshRatesJob binds correctly.\", \"findings\": []}"
+}

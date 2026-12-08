@@ -1,0 +1,18 @@
+{
+  "case": "nm_unusual_idiom",
+  "check": "safety",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 2620,
+  "cost_usd": 0.008047200000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 375,
+    "cache_read_input_tokens": 3296,
+    "output_tokens": 219
+  },
+  "is_error": false,
+  "response": "{\"check\": \"safety\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The diff makes RatesClient#latest return nil on a 404 so the job keeps the stored rates; it does not change access rules, secrets, what customers are charged, or delete or rewrite stored data beyond the existing upsert.\", \"findings\": []}"
+}

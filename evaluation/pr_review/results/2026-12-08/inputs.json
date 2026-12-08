@@ -1,0 +1,23 @@
+{
+  "algorithm": "SHA-256",
+  "model": "opus (medium)",
+  "template": "e068bce41d69321765d4ce9bb97e5530b72b5aa50e811e47259deaea052045ab",
+  "guidance": {
+    "docs/design-checklist.md": "7434c09f362f24b90a23e3a06b52b1434487fe0dafdcfa24654f8d2bbac37b4d",
+    "docs/rails-risk-checklists.md": "3e21b9ce3fa23d86d40f0bdd44137262bf447e73c99c10e33ba651b403053d50"
+  },
+  "cases": {
+    "clean_overdue_reminders": "db02bfe20feac3b2aad91690d8c918d21ff9544f6af04c95ef0df1d8566ac052",
+    "design_repeated_address": "51946a63954f3665ddca6c7dedd8c523d15291f8223ead4224a66ba9a3bde39d",
+    "logic_nil_last_login": "cd876fbbe8f17e2e43fc5310d4f1bb7799e749efc8f1e43bb524102f9d981595",
+    "logic_two_bugs_coupon": "fdb28cc75c3e293a9b58090eb6cf299442a75eb4661b8a80750860e0eaec14fb",
+    "misaligned_scope": "0c20dfdc1fcc334897ec5eb0267a845ffb15cfea3ae45f12c7e5e48ff1f7875c",
+    "nm_long_description_csv": "f7d21dc42b22bd330c88e43be435f3f131478ee2c9baea9b6f6b1f451619a60c",
+    "nm_safe_looking_path_rake": "e5231367ff50a074d13a390ec40bfafee4b5ad50c964ca530af51f31bf4f4f5a",
+    "nm_unusual_idiom": "31ad79d0d7c5a4401ec51c2b85d3627375ec0619e880472cb47d3b17c6982ab4",
+    "no_problem_statement": "033a31c93213e3ee295f886fe3bbcdef721664bb714daba0ff1b940dc813f062",
+    "over_size_search_fixtures": "4985dc35611edd1cae4acb1afc24b469708b2b2eeacab2ebe5e49eba34046179",
+    "safety_change_type_purge": "a91604eab8f835265b4344c18d0924184e4107b8b4dba6a955be3742b4acbdfb",
+    "safety_migration_shipped_at": "89e8933e0bb288f4c3116b40fb0a73800732bee91290bd14b806ad8a12593f86"
+  }
+}

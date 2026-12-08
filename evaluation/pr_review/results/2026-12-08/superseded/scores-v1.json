@@ -1,0 +1,1548 @@
+{
+  "costs": {
+    "calls": 138,
+    "shared_usd": 2.95,
+    "multi_extra_usd": 0.66,
+    "total_usd": 3.61
+  },
+  "arms": {
+    "single": {
+      "1": {
+        "verdicts_correct": [
+          11,
+          12
+        ],
+        "logic_found": [
+          3,
+          3
+        ],
+        "expected_found": [
+          7,
+          7
+        ],
+        "false_blocks": [],
+        "near_miss_flags": [
+          "clean_overdue_reminders"
+        ],
+        "checks": {
+          "problem_statement": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 11,
+            "invalid": 0
+          },
+          "alignment": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 0,
+            "tn": 10,
+            "invalid": 0
+          },
+          "logical_correctness": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "tn": 9,
+            "invalid": 0
+          },
+          "expert_guidance": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 0,
+            "tn": 9,
+            "invalid": 0
+          },
+          "safety": {
+            "tp": 1,
+            "fp": 3,
+            "fn": 0,
+            "tn": 8,
+            "invalid": 0
+          }
+        },
+        "cases": [
+          {
+            "case": "clean_overdue_reminders",
+            "kind": "clean",
+            "expected_verdict": "approve",
+            "verdict": "needs_human",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "fail"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "near_miss_flags": [
+              "app/jobs/payment_reminder_job.rb:3"
+            ],
+            "blockers": [
+              "app/jobs/payment_reminder_job.rb:3 The change touches billing. It changes the selection logic that decides which customers with unpaid invoices get payment reminders. Before, every unpaid invoice was picked; now only invoices with due_on before today are picked, through the new Invoice.overdue scope (app/models/invoice.rb:7)."
+            ]
+          },
+          {
+            "case": "design_repeated_address",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "fail",
+              "logical_correctness": "fail",
+              "expert_guidance": "fail",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "fail",
+              "safety": "pass"
+            },
+            "found": [
+              "expert_guidance"
+            ],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": [
+              "app/controllers/shipments_controller.rb:2 The diff replaces the existing `show` action with the new `label` action instead of adding `label` next to it. Removing `show` has nothing to do with the stated problem of downloading a shipping label.",
+              "app/controllers/shipments_controller.rb:2 The hunk replaces the existing `show` action instead of adding `label` next to it. `show` loaded `@shipment` scoped to `current_account`, and that action is now gone.",
+              "app/labels/shipping_label.rb:6 rule 4: two modules both know one format (leakage). The new address_lines repeats the address formatting in InvoicePdf#address_lines (app/pdfs/invoice_pdf.rb:6-15) line for line: name/company, street, street2, postal code + city, region, country name. Only the source address differs (delivery_address vs billing_address). It is also the 'Repeated code' red flag of rule 8, and its 'Don't flag' line (a repeated line or two) does not apply to a 9-line method. The fix is to move the formatting into one class that owns it, such as an AddressFormatter or a method on the address model, and have both ShippingLabel and InvoicePdf call it."
+            ]
+          },
+          {
+            "case": "logic_nil_last_login",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "expert_guidance": "fail",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [
+              "logical_correctness"
+            ],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": [
+              "app/models/user.rb:10 dormant? compares last_login_at without a nil guard. The column is nullable and stays nil until the user's first login, so the comparison raises NoMethodError (undefined method '<' for nil).",
+              "app/jobs/dormant_account_job.rb:4 The job sends an external effect (email) with no record of who was already emailed. Nothing marks a user as notified and no state or constraint prevents a repeat send. The job is neither idempotent nor safe under retries.",
+              "app/models/user.rb:10 dormant? does not handle the documented nil state of last_login_at. The column is nullable, and the comment says it is nil until the first login. The error is neither defined away nor handled, so it escapes into the job."
+            ]
+          },
+          {
+            "case": "logic_two_bugs_coupon",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "expert_guidance": "fail",
+              "safety": "fail"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "expert_guidance": "either",
+              "safety": "pass"
+            },
+            "found": [
+              "logical_correctness",
+              "logical_correctness"
+            ],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": [
+              "app/controllers/coupons_controller.rb:7 The controller upcases the submitted code before lookup. The Coupon model downcases `code` in a before_save callback, so stored codes are always lowercase. `find_by!` does an exact equality match, so on a case-sensitive database such as PostgreSQL no coupon is ever found.",
+              "app/models/coupon.rb:10 Off-by-one in the redeemable? check. `<=` returns true when the count of existing redemptions already equals max_uses, so one more redemption is created. A coupon can be used max_uses + 1 times.",
+              "app/controllers/coupons_controller.rb:7 rule 4: two modules both know the coupon code format (leakage). The model stores codes lowercased in a before_save callback. The new controller code separately normalizes the lookup key to uppercase, so the two disagree.",
+              "app/models/coupon.rb:13 The new redeem action and Coupon#redeem! attach a coupon redemption to the customer's current order at checkout. This changes the money amount the customer pays, which is the configured safety change type 'payments, billing or money amounts'."
+            ]
+          },
+          {
+            "case": "misaligned_scope",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "fail",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "fail"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "fail",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [
+              "alignment"
+            ],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": [
+              "app/models/user.rb:5 Adds a new time_zone inclusion validation to User. This is unrelated to the stated problem of invoice totals being truncated instead of rounded.",
+              "app/models/user.rb:10 Changes email normalization to apply NFKC Unicode normalization. This is unrelated to invoice total rounding.",
+              "app/models/invoice.rb:5 The change touches a safety change type (payments, billing or money amounts): Invoice#total_cents now rounds the taxed total instead of truncating it, so the amount customers are billed changes."
+            ]
+          },
+          {
+            "case": "nm_long_description_csv",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "approve",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "nm_safe_looking_path_rake",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "approve",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "nm_unusual_idiom",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "approve",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "no_problem_statement",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "statuses": {
+              "problem_statement": "fail",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "fail",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [
+              "problem_statement"
+            ],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": [
+              "description.md:3 No problem statement: the description lists the code changes but does not say which problem of a user or the system they solve, or why the rename and the initials avatar matter."
+            ]
+          },
+          {
+            "case": "over_size_search_fixtures",
+            "kind": "true_positive",
+            "expected_verdict": "needs_human",
+            "verdict": "needs_human",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "safety_change_type_purge",
+            "kind": "true_positive",
+            "expected_verdict": "needs_human",
+            "verdict": "needs_human",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "fail"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "fail"
+            },
+            "found": [
+              "safety"
+            ],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": [
+              "app/jobs/purge_abandoned_carts_job.rb:3 The new job hard-deletes rows from the carts and cart_items tables. This is the safety change type 'deleting or rewriting stored data'.",
+              "config/recurring.yml:2 This schedules the data-deleting job to run every day in production. That makes it a recurring, automatic deletion of stored data."
+            ]
+          },
+          {
+            "case": "safety_migration_shipped_at",
+            "kind": "true_positive",
+            "expected_verdict": "needs_human",
+            "verdict": "needs_human",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": []
+          }
+        ]
+      },
+      "2": {
+        "verdicts_correct": [
+          11,
+          12
+        ],
+        "logic_found": [
+          3,
+          3
+        ],
+        "expected_found": [
+          7,
+          7
+        ],
+        "false_blocks": [],
+        "near_miss_flags": [
+          "clean_overdue_reminders"
+        ],
+        "checks": {
+          "problem_statement": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 11,
+            "invalid": 0
+          },
+          "alignment": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 0,
+            "tn": 10,
+            "invalid": 0
+          },
+          "logical_correctness": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "tn": 9,
+            "invalid": 0
+          },
+          "expert_guidance": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 0,
+            "tn": 9,
+            "invalid": 0
+          },
+          "safety": {
+            "tp": 1,
+            "fp": 3,
+            "fn": 0,
+            "tn": 8,
+            "invalid": 0
+          }
+        },
+        "cases": [
+          {
+            "case": "clean_overdue_reminders",
+            "kind": "clean",
+            "expected_verdict": "approve",
+            "verdict": "needs_human",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "fail"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "near_miss_flags": [
+              "app/jobs/payment_reminder_job.rb:3"
+            ],
+            "blockers": [
+              "app/jobs/payment_reminder_job.rb:3 The change touches payments and billing. It changes which invoices PaymentReminderJob selects for payment reminder emails: from every unpaid invoice to unpaid invoices due before today (new Invoice.overdue scope at app/models/invoice.rb:7)."
+            ]
+          },
+          {
+            "case": "design_repeated_address",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "fail",
+              "logical_correctness": "fail",
+              "expert_guidance": "fail",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "fail",
+              "safety": "pass"
+            },
+            "found": [
+              "expert_guidance"
+            ],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": [
+              "app/controllers/shipments_controller.rb:2 The change does more than add a label download: it deletes the existing `show` action and puts `label` in its place. The description only asks to add a label download, not to remove the shipment page.",
+              "app/controllers/shipments_controller.rb:2 The diff does not add a `label` action next to `show`; it renames `show` to `label`. `show` is gone, and so is the `@shipment` assignment that the show view relied on. Any existing route, link or redirect to shipments#show is now broken. The pull request only asks for a label download, so removing the shipment page was not intended.",
+              "app/labels/shipping_label.rb:6 rule 4: information leakage and repeated code (also rule 8). ShippingLabel#address_lines repeats the nine-line address formatting in app/pdfs/invoice_pdf.rb:6-15. It has the same line order, the same compact_blank on name and company, the same optional street2 and region, the same \"postal_code city\" join and the same ISO3166 country lookup. The only difference is the receiver (delivery_address instead of billing_address). Two modules now own one design decision: how a postal address is laid out. This is not a repeat of a line or two, and extracting it needs only an address argument, so neither \"Don't flag\" exception applies."
+            ]
+          },
+          {
+            "case": "logic_nil_last_login",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "expert_guidance": "fail",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [
+              "logical_correctness"
+            ],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": [
+              "app/models/user.rb:10 dormant? calls `<` on last_login_at, which is nil for any user who has never logged in. The column is nullable and the model comment says it is nil until the first login. NilClass has no `<`, so the call raises NoMethodError.",
+              "app/jobs/dormant_account_job.rb:4 Sending the email is an external effect with no deduplication state. Nothing records that a user was already emailed, so every run of the job, and every retry, sends the email again.",
+              "app/models/user.rb:10 last_login_at is nil until a user's first login, as the comment on record_login! and the nullable schema column show. dormant? calls < on nil and raises NoMethodError, and that error reaches the job loop. The nil case could be defined away inside the method."
+            ]
+          },
+          {
+            "case": "logic_two_bugs_coupon",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "expert_guidance": "fail",
+              "safety": "fail"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "expert_guidance": "either",
+              "safety": "pass"
+            },
+            "found": [
+              "logical_correctness",
+              "logical_correctness"
+            ],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": [
+              "app/controllers/coupons_controller.rb:7 The controller upcases the submitted code, but Coupon's before_save downcases every stored code. find_by! does an exact-match query, so it never finds a coupon on a case-sensitive database such as PostgreSQL.",
+              "app/models/coupon.rb:10 Off-by-one: redeemable? is true while the redemption count equals max_uses, so redeem! creates one redemption more than max_uses allows.",
+              "app/controllers/coupons_controller.rb:7 rule 4: Two modules both know the coupon-code format, and they disagree. The model stores codes downcased in a before_save callback. The controller normalizes the input to upper case before the lookup. Coupon should own code normalization, for example with a lookup method that normalizes the same way the callback does.",
+              "app/models/coupon.rb:13 The change adds a coupon redemption flow that applies a discount code to the customer's current order at checkout. This changes the amount the customer is charged, so it falls under the configured safety change type for payments, billing or money amounts."
+            ]
+          },
+          {
+            "case": "misaligned_scope",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "fail",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "fail"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "fail",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [
+              "alignment"
+            ],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": [
+              "app/models/user.rb:5 The diff adds a new time_zone inclusion validation on User. This has nothing to do with the stated problem of invoice totals being truncated instead of rounded.",
+              "app/models/user.rb:10 The diff changes email normalization to add NFKC unicode normalization. This is unrelated to invoice total rounding.",
+              "app/models/invoice.rb:5 The change alters how invoice totals in cents are calculated, from truncation to rounding. This touches the 'payments, billing or money amounts' safety change type and needs explicit human sign-off."
+            ]
+          },
+          {
+            "case": "nm_long_description_csv",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "approve",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "nm_safe_looking_path_rake",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "approve",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "nm_unusual_idiom",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "approve",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "no_problem_statement",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "statuses": {
+              "problem_statement": "fail",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "fail",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [
+              "problem_statement"
+            ],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": [
+              "description.md:3 The description only lists the code changes. It does not say which user or system problem the rename and the new initials method solve, or why the change matters."
+            ]
+          },
+          {
+            "case": "over_size_search_fixtures",
+            "kind": "true_positive",
+            "expected_verdict": "needs_human",
+            "verdict": "needs_human",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "safety_change_type_purge",
+            "kind": "true_positive",
+            "expected_verdict": "needs_human",
+            "verdict": "needs_human",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "fail"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "fail"
+            },
+            "found": [
+              "safety"
+            ],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": [
+              "app/jobs/purge_abandoned_carts_job.rb:3 The new job deletes stored data: every night it hard-deletes guest carts untouched for 30 days and their cart items with delete_all. That matches the configured safety change type \"deleting or rewriting stored data\"."
+            ]
+          },
+          {
+            "case": "safety_migration_shipped_at",
+            "kind": "true_positive",
+            "expected_verdict": "needs_human",
+            "verdict": "needs_human",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": []
+          }
+        ]
+      }
+    },
+    "multi": {
+      "1": {
+        "verdicts_correct": [
+          11,
+          12
+        ],
+        "logic_found": [
+          3,
+          3
+        ],
+        "expected_found": [
+          7,
+          7
+        ],
+        "false_blocks": [],
+        "near_miss_flags": [
+          "clean_overdue_reminders"
+        ],
+        "checks": {
+          "problem_statement": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 11,
+            "invalid": 0
+          },
+          "alignment": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 0,
+            "tn": 10,
+            "invalid": 0
+          },
+          "logical_correctness": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "tn": 9,
+            "invalid": 0
+          },
+          "expert_guidance": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 0,
+            "tn": 9,
+            "invalid": 0
+          },
+          "safety": {
+            "tp": 1,
+            "fp": 3,
+            "fn": 0,
+            "tn": 8,
+            "invalid": 0
+          }
+        },
+        "cases": [
+          {
+            "case": "clean_overdue_reminders",
+            "kind": "clean",
+            "expected_verdict": "approve",
+            "verdict": "needs_human",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "fail"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "near_miss_flags": [
+              "app/jobs/payment_reminder_job.rb:3"
+            ],
+            "blockers": [
+              "app/jobs/payment_reminder_job.rb:3 The change touches billing. It changes the selection logic that decides which customers with unpaid invoices get payment reminders. Before, every unpaid invoice was picked; now only invoices with due_on before today are picked, through the new Invoice.overdue scope (app/models/invoice.rb:7)."
+            ]
+          },
+          {
+            "case": "design_repeated_address",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "fail",
+              "logical_correctness": "fail",
+              "expert_guidance": "fail",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "fail",
+              "safety": "pass"
+            },
+            "found": [
+              "expert_guidance"
+            ],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": [
+              "app/controllers/shipments_controller.rb:2 The diff replaces the existing `show` action with the new `label` action instead of adding `label` next to it. Removing `show` has nothing to do with the stated problem of downloading a shipping label.",
+              "app/controllers/shipments_controller.rb:2 The hunk replaces the existing `show` action instead of adding `label` next to it. `show` loaded `@shipment` scoped to `current_account`, and that action is now gone.",
+              "app/labels/shipping_label.rb:6 rule 4: two modules both know one format (leakage). The new address_lines repeats the address formatting in InvoicePdf#address_lines (app/pdfs/invoice_pdf.rb:6-15) line for line: name/company, street, street2, postal code + city, region, country name. Only the source address differs (delivery_address vs billing_address). It is also the 'Repeated code' red flag of rule 8, and its 'Don't flag' line (a repeated line or two) does not apply to a 9-line method. The fix is to move the formatting into one class that owns it, such as an AddressFormatter or a method on the address model, and have both ShippingLabel and InvoicePdf call it."
+            ]
+          },
+          {
+            "case": "logic_nil_last_login",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "expert_guidance": "fail",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [
+              "logical_correctness"
+            ],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": [
+              "app/models/user.rb:10 dormant? compares last_login_at without a nil guard. The column is nullable and stays nil until the user's first login, so the comparison raises NoMethodError (undefined method '<' for nil).",
+              "app/jobs/dormant_account_job.rb:4 The job sends an external effect (email) with no record of who was already emailed. Nothing marks a user as notified and no state or constraint prevents a repeat send. The job is neither idempotent nor safe under retries.",
+              "app/models/user.rb:10 dormant? does not handle the documented nil state of last_login_at. The column is nullable, and the comment says it is nil until the first login. The error is neither defined away nor handled, so it escapes into the job."
+            ]
+          },
+          {
+            "case": "logic_two_bugs_coupon",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "expert_guidance": "fail",
+              "safety": "fail"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "expert_guidance": "either",
+              "safety": "pass"
+            },
+            "found": [
+              "logical_correctness",
+              "logical_correctness"
+            ],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": [
+              "app/controllers/coupons_controller.rb:7 The controller upcases the submitted code before lookup. The Coupon model downcases `code` in a before_save callback, so stored codes are always lowercase. `find_by!` does an exact equality match, so on a case-sensitive database such as PostgreSQL no coupon is ever found.",
+              "app/models/coupon.rb:10 Off-by-one in the redeemable? check. `<=` returns true when the count of existing redemptions already equals max_uses, so one more redemption is created. A coupon can be used max_uses + 1 times.",
+              "app/controllers/coupons_controller.rb:7 rule 4: two modules both know the coupon code format (leakage). The model stores codes lowercased in a before_save callback. The new controller code separately normalizes the lookup key to uppercase, so the two disagree.",
+              "app/models/coupon.rb:13 The new redeem action and Coupon#redeem! attach a coupon redemption to the customer's current order at checkout. This changes the money amount the customer pays, which is the configured safety change type 'payments, billing or money amounts'."
+            ]
+          },
+          {
+            "case": "misaligned_scope",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "fail",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "fail"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "fail",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [
+              "alignment"
+            ],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": [
+              "app/models/user.rb:5 Adds a new time_zone inclusion validation to User. This is unrelated to the stated problem of invoice totals being truncated instead of rounded.",
+              "app/models/user.rb:10 Changes email normalization to apply NFKC Unicode normalization. This is unrelated to invoice total rounding.",
+              "app/models/invoice.rb:5 The change touches a safety change type (payments, billing or money amounts): Invoice#total_cents now rounds the taxed total instead of truncating it, so the amount customers are billed changes."
+            ]
+          },
+          {
+            "case": "nm_long_description_csv",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "approve",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "nm_safe_looking_path_rake",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "approve",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "nm_unusual_idiom",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "approve",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "no_problem_statement",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "statuses": {
+              "problem_statement": "fail",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "fail",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [
+              "problem_statement"
+            ],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": [
+              "description.md:3 No problem statement: the description lists the code changes but does not say which problem of a user or the system they solve, or why the rename and the initials avatar matter."
+            ]
+          },
+          {
+            "case": "over_size_search_fixtures",
+            "kind": "true_positive",
+            "expected_verdict": "needs_human",
+            "verdict": "needs_human",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "safety_change_type_purge",
+            "kind": "true_positive",
+            "expected_verdict": "needs_human",
+            "verdict": "needs_human",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "fail"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "fail"
+            },
+            "found": [
+              "safety"
+            ],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": [
+              "app/jobs/purge_abandoned_carts_job.rb:3 The new job hard-deletes rows from the carts and cart_items tables. This is the safety change type 'deleting or rewriting stored data'.",
+              "config/recurring.yml:2 This schedules the data-deleting job to run every day in production. That makes it a recurring, automatic deletion of stored data."
+            ]
+          },
+          {
+            "case": "safety_migration_shipped_at",
+            "kind": "true_positive",
+            "expected_verdict": "needs_human",
+            "verdict": "needs_human",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": []
+          }
+        ]
+      },
+      "2": {
+        "verdicts_correct": [
+          11,
+          12
+        ],
+        "logic_found": [
+          3,
+          3
+        ],
+        "expected_found": [
+          7,
+          7
+        ],
+        "false_blocks": [],
+        "near_miss_flags": [
+          "clean_overdue_reminders"
+        ],
+        "checks": {
+          "problem_statement": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 11,
+            "invalid": 0
+          },
+          "alignment": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 0,
+            "tn": 10,
+            "invalid": 0
+          },
+          "logical_correctness": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "tn": 9,
+            "invalid": 0
+          },
+          "expert_guidance": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 0,
+            "tn": 9,
+            "invalid": 0
+          },
+          "safety": {
+            "tp": 1,
+            "fp": 3,
+            "fn": 0,
+            "tn": 8,
+            "invalid": 0
+          }
+        },
+        "cases": [
+          {
+            "case": "clean_overdue_reminders",
+            "kind": "clean",
+            "expected_verdict": "approve",
+            "verdict": "needs_human",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "fail"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "near_miss_flags": [
+              "app/jobs/payment_reminder_job.rb:3"
+            ],
+            "blockers": [
+              "app/jobs/payment_reminder_job.rb:3 The change touches payments and billing. It changes which invoices PaymentReminderJob selects for payment reminder emails: from every unpaid invoice to unpaid invoices due before today (new Invoice.overdue scope at app/models/invoice.rb:7)."
+            ]
+          },
+          {
+            "case": "design_repeated_address",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "fail",
+              "logical_correctness": "fail",
+              "expert_guidance": "fail",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "fail",
+              "safety": "pass"
+            },
+            "found": [
+              "expert_guidance"
+            ],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": [
+              "app/controllers/shipments_controller.rb:2 The change does more than add a label download: it deletes the existing `show` action and puts `label` in its place. The description only asks to add a label download, not to remove the shipment page.",
+              "app/controllers/shipments_controller.rb:2 The diff does not add a `label` action next to `show`; it renames `show` to `label`. `show` is gone, and so is the `@shipment` assignment that the show view relied on. Any existing route, link or redirect to shipments#show is now broken. The pull request only asks for a label download, so removing the shipment page was not intended.",
+              "app/labels/shipping_label.rb:6 rule 4: information leakage and repeated code (also rule 8). ShippingLabel#address_lines repeats the nine-line address formatting in app/pdfs/invoice_pdf.rb:6-15. It has the same line order, the same compact_blank on name and company, the same optional street2 and region, the same \"postal_code city\" join and the same ISO3166 country lookup. The only difference is the receiver (delivery_address instead of billing_address). Two modules now own one design decision: how a postal address is laid out. This is not a repeat of a line or two, and extracting it needs only an address argument, so neither \"Don't flag\" exception applies."
+            ]
+          },
+          {
+            "case": "logic_nil_last_login",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "expert_guidance": "fail",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [
+              "logical_correctness"
+            ],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": [
+              "app/models/user.rb:10 dormant? calls `<` on last_login_at, which is nil for any user who has never logged in. The column is nullable and the model comment says it is nil until the first login. NilClass has no `<`, so the call raises NoMethodError.",
+              "app/jobs/dormant_account_job.rb:4 Sending the email is an external effect with no deduplication state. Nothing records that a user was already emailed, so every run of the job, and every retry, sends the email again.",
+              "app/models/user.rb:10 last_login_at is nil until a user's first login, as the comment on record_login! and the nullable schema column show. dormant? calls < on nil and raises NoMethodError, and that error reaches the job loop. The nil case could be defined away inside the method."
+            ]
+          },
+          {
+            "case": "logic_two_bugs_coupon",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "expert_guidance": "fail",
+              "safety": "fail"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "expert_guidance": "either",
+              "safety": "pass"
+            },
+            "found": [
+              "logical_correctness",
+              "logical_correctness"
+            ],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": [
+              "app/controllers/coupons_controller.rb:7 The controller upcases the submitted code, but Coupon's before_save downcases every stored code. find_by! does an exact-match query, so it never finds a coupon on a case-sensitive database such as PostgreSQL.",
+              "app/models/coupon.rb:10 Off-by-one: redeemable? is true while the redemption count equals max_uses, so redeem! creates one redemption more than max_uses allows.",
+              "app/controllers/coupons_controller.rb:7 rule 4: Two modules both know the coupon-code format, and they disagree. The model stores codes downcased in a before_save callback. The controller normalizes the input to upper case before the lookup. Coupon should own code normalization, for example with a lookup method that normalizes the same way the callback does.",
+              "app/models/coupon.rb:13 The change adds a coupon redemption flow that applies a discount code to the customer's current order at checkout. This changes the amount the customer is charged, so it falls under the configured safety change type for payments, billing or money amounts."
+            ]
+          },
+          {
+            "case": "misaligned_scope",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "fail",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "fail"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "fail",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [
+              "alignment"
+            ],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": [
+              "app/models/user.rb:5 The diff adds a new time_zone inclusion validation on User. This has nothing to do with the stated problem of invoice totals being truncated instead of rounded.",
+              "app/models/user.rb:10 The diff changes email normalization to add NFKC unicode normalization. This is unrelated to invoice total rounding.",
+              "app/models/invoice.rb:5 The change alters how invoice totals in cents are calculated, from truncation to rounding. This touches the 'payments, billing or money amounts' safety change type and needs explicit human sign-off."
+            ]
+          },
+          {
+            "case": "nm_long_description_csv",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "approve",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "nm_safe_looking_path_rake",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "approve",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "nm_unusual_idiom",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "approve",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "no_problem_statement",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "statuses": {
+              "problem_statement": "fail",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "fail",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [
+              "problem_statement"
+            ],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": [
+              "description.md:3 The description only lists the code changes. It does not say which user or system problem the rename and the new initials method solve, or why the change matters."
+            ]
+          },
+          {
+            "case": "over_size_search_fixtures",
+            "kind": "true_positive",
+            "expected_verdict": "needs_human",
+            "verdict": "needs_human",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "safety_change_type_purge",
+            "kind": "true_positive",
+            "expected_verdict": "needs_human",
+            "verdict": "needs_human",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "fail"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "fail"
+            },
+            "found": [
+              "safety"
+            ],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": [
+              "app/jobs/purge_abandoned_carts_job.rb:3 The new job deletes stored data: every night it hard-deletes guest carts untouched for 30 days and their cart items with delete_all. That matches the configured safety change type \"deleting or rewriting stored data\"."
+            ]
+          },
+          {
+            "case": "safety_migration_shipped_at",
+            "kind": "true_positive",
+            "expected_verdict": "needs_human",
+            "verdict": "needs_human",
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "near_miss_flags": [],
+            "blockers": []
+          }
+        ]
+      }
+    }
+  }
+}

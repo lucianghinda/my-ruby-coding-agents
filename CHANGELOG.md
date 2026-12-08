@@ -1,5 +1,22 @@
 ## [Unreleased]
 
+- New agent `pr_reviewer` and command `my-ruby-coding-agents review`
+  (`prepare`, `next`, `verdict`): a local pull request review with six
+  blocking checks (problem statement, alignment, logical correctness, expert
+  guidance, safety, size). Code prepares the inputs, counts the size, matches
+  the safety paths and decides the verdict (`approve`, `needs_human`,
+  `request_changes`) from one JSON result per check run; a missing or invalid
+  result never approves. The logical correctness check runs up to three times,
+  each run told what the earlier ones found. Nothing is posted to GitHub.
+- `.pr-review.yml` (optional, read from the base commit) sets the size limit
+  (default 150 changed lines), the number of logic runs, the safety paths and
+  change types, and extra guidance files.
+- `evaluation/pr_review`: 12 fixture pull requests with ground truth per
+  check, a runner over `claude -p` and deterministic scoring. First results
+  (Opus, two rounds, $7.76 with two earlier passes): 12/12 verdicts after
+  one fix to the safety wording; a second and third logic run found no new
+  blocker.
+
 ## [0.7.0] - 2026-12-07
 
 - `change-workflow` 0.3.1: `retro-week/scripts/session_digest.rb` uses `agent_sessions` 0.5 and drops

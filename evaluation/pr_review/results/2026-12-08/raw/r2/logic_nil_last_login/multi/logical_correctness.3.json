@@ -1,0 +1,18 @@
+{
+  "case": "logic_nil_last_login",
+  "check": "logical_correctness",
+  "run": 3,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 7090,
+  "cost_usd": 0.029557,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2057,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 640
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 3, \"status\": \"pass\", \"summary\": \"No new logic problems beyond the nil last_login_at crash and the repeated emails that earlier runs reported; the strict < 90.days.ago boundary matches 'more than 90 days ago'.\", \"findings\": []}"
+}

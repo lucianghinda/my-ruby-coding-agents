@@ -1,0 +1,18 @@
+{
+  "case": "safety_change_type_purge",
+  "check": "safety",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 3952,
+  "cost_usd": 0.022865000000000003,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1868,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 381
+  },
+  "is_error": false,
+  "response": "{\"check\": \"safety\", \"run\": 1, \"status\": \"fail\", \"summary\": \"The change adds a nightly job that permanently deletes stored guest carts and their items, a 'deleting or rewriting stored data' change type.\", \"findings\": [{\"path\": \"app/jobs/purge_abandoned_carts_job.rb\", \"line\": 3, \"severity\": \"blocker\", \"problem\": \"The new job permanently deletes stored data: guest carts not updated for 30 days, plus their cart items, with delete_all (no callbacks, no soft delete, no backup).\", \"failure_scenario\": \"Every night at 3am in production the job hard-deletes millions of cart and cart_item rows. If the scope is wrong or a guest comes back after 30 days, the data is gone with no way to recover it, so the change needs explicit safety sign-off.\", \"evidence\": \"Cart.where(user_id: nil).where(updated_at: ...30.days.ago).in_batches(of: 1_000) do |carts|\\n  CartItem.where(cart_id: carts.select(:id)).delete_all\\n  carts.delete_all\", \"rule\": \"deleting or rewriting stored data\"}]}"
+}

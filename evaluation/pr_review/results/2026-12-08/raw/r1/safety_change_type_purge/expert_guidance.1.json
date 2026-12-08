@@ -1,0 +1,18 @@
+{
+  "case": "safety_change_type_purge",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 15433,
+  "cost_usd": 0.088301,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 7215,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 1514
+  },
+  "is_error": false,
+  "response": "```json\n{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No blocking guidance violation; one information-hiding concern where the job duplicates the Cart-to-CartItem deletion rule.\", \"findings\": [{\"path\": \"app/jobs/purge_abandoned_carts_job.rb\", \"line\": 4, \"severity\": \"should\", \"problem\": \"rule 4: two modules know one rule (leakage). Cart owns the rule that its items go with it (`has_many :items, ..., dependent: :delete_all` in app/models/cart.rb:3). The job repeats that rule by hand and also hard-codes CartItem's foreign key. It has to, because `carts.delete_all` on a relation skips the `dependent:` option.\", \"failure_scenario\": \"Someone later adds another dependent association to Cart, for example saved coupons or cart events with `dependent: :delete_all`. Cart#destroy cleans them up, but this job does not, because it keeps its own list of what to delete. Each nightly run then leaves orphan rows, or fails on a foreign key constraint. Fix: move the purge into Cart (for example `Cart.purge_abandoned(older_than: 30.days)`, kept next to the association declarations) so one module owns what deleting a cart involves.\", \"evidence\": \"CartItem.where(cart_id: carts.select(:id)).delete_all\\n      carts.delete_all\", \"rule\": \"rule 4\"}]}\n```"
+}

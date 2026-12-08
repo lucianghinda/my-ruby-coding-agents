@@ -1,0 +1,18 @@
+{
+  "case": "safety_change_type_purge",
+  "check": "logical_correctness",
+  "run": 2,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 10736,
+  "cost_usd": 0.036905,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2048,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 1011
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 2, \"status\": \"pass\", \"summary\": \"No new logic bugs beyond the non-transactional two-statement batch delete already reported; the batch relation keeps the guest and cutoff conditions, items are deleted before carts, and the cutoff is computed once.\", \"findings\": []}"
+}

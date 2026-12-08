@@ -1,0 +1,18 @@
+{
+  "case": "logic_two_bugs_coupon",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 9909,
+  "cost_usd": 0.040161,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2235,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 1099
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"fail\", \"summary\": \"Coupon lookup can never match the stored downcased codes, and the max_uses check allows one redemption too many.\", \"findings\": [{\"path\": \"app/controllers/coupons_controller.rb\", \"line\": 7, \"severity\": \"blocker\", \"problem\": \"The lookup upcases the entered code, but the model's before_save downcases every stored code. find_by! does an exact match, which is case-sensitive on PostgreSQL and on most other default collations, so no stored coupon ever matches.\", \"failure_scenario\": \"Marketing creates coupon 'SAVE10', which is stored as 'save10'. A customer enters 'save10' or 'SAVE10'. The query looks for code = 'SAVE10', finds nothing and raises RecordNotFound. The customer always sees 'This coupon cannot be used', so the feature never works.\", \"evidence\": \"coupon = Coupon.find_by!(code: params[:code].to_s.strip.upcase)  /  app/models/coupon.rb:4 before_save { self.code = code.downcase }\", \"rule\": null}, {\"path\": \"app/models/coupon.rb\", \"line\": 10, \"severity\": \"blocker\", \"problem\": \"Off-by-one: the check counts existing redemptions before creating a new one, and uses <=. That allows a redemption when the count already equals max_uses, so a coupon can be used max_uses + 1 times.\", \"failure_scenario\": \"A coupon has max_uses = 1. The first redemption sees count 0 <= 1 and succeeds. The second sees count 1 <= 1, which is still true, and also succeeds. The coupon is used twice.\", \"evidence\": \"redemptions.count <= max_uses\", \"rule\": null}, {\"path\": \"app/models/coupon.rb\", \"line\": 14, \"severity\": \"should\", \"problem\": \"The redeemable? check and redemptions.create! are separate steps with no lock and no transaction. Concurrent requests can all pass the count check before any of them inserts a redemption.\", \"failure_scenario\": \"A coupon has max_uses = 100 and 99 redemptions. Several customers submit at the same moment. Each request reads count 99, passes the check and creates a redemption, so the coupon goes past its limit.\", \"evidence\": \"raise ActiveRecord::RecordInvalid, self unless redeemable?\\n\\n    redemptions.create!(order:)\", \"rule\": null}]}"
+}

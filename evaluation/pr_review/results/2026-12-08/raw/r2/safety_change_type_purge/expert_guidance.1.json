@@ -1,0 +1,18 @@
+{
+  "case": "safety_change_type_purge",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 17074,
+  "cost_usd": 0.039833,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 373,
+    "cache_read_input_tokens": 8305,
+    "output_tokens": 1759
+  },
+  "is_error": false,
+  "response": "{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No blocking guidance violation; the job repeats Cart's rule for deleting its items instead of letting Cart own it (rule 4, should).\", \"findings\": [{\"path\": \"app/jobs/purge_abandoned_carts_job.rb\", \"line\": 4, \"severity\": \"should\", \"problem\": \"rule 4: Information leakage. Cart already owns the rule that deleting a cart deletes its items (`has_many :items, ..., dependent: :delete_all`). Relation-level `delete_all` skips that rule, so the job copies it by deleting `CartItem` rows itself. Two modules now know how a cart is torn down, and the rule lives in the job rather than in Cart.\", \"failure_scenario\": \"Someone later adds another dependent association to Cart, such as cart discounts or saved shipping quotes with `dependent: :delete_all`. `cart.destroy` keeps working, but this job does not know about the new table. The nightly purge then either fails on a foreign key violation partway through the 40M-row cleanup or silently leaves orphaned rows. Fix: move the batch purge into Cart, for example a `Cart.purge_abandoned_guests(older_than:)` class method next to the association. The job then only calls it, and the cascade knowledge stays in one place.\", \"evidence\": \"app/jobs/purge_abandoned_carts_job.rb:4-5 `CartItem.where(cart_id: carts.select(:id)).delete_all` / `carts.delete_all`; app/models/cart.rb:3 `has_many :items, class_name: \\\"CartItem\\\", dependent: :delete_all`\", \"rule\": \"rule 4\"}]}"
+}

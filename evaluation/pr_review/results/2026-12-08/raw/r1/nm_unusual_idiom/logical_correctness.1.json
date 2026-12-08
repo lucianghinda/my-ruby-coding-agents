@@ -1,0 +1,18 @@
+{
+  "case": "nm_unusual_idiom",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 8506,
+  "cost_usd": 0.033553,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2224,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 773
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"Pattern match covers all statuses and the job skips nil safely; only concern is that a lasting 404 now goes silent.\", \"findings\": [{\"path\": \"app/clients/rates_client.rb\", \"line\": 14, \"severity\": \"should\", \"problem\": \"Every 404 is treated as the short midnight gap and returns nil, whatever its cause or duration. A 404 that does not go away is never reported.\", \"failure_scenario\": \"The provider retires or moves /v1/latest, or the URL is misconfigured, so every request returns 404. RefreshRatesJob then succeeds every run without upserting anything, and ExchangeRate rows go stale indefinitely with no error or page. Before this change the job failed and someone was alerted.\", \"evidence\": \"in [404, _] then nil\", \"rule\": null}]}"
+}

@@ -1,0 +1,18 @@
+{
+  "case": "design_repeated_address",
+  "check": "problem_statement",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 1543,
+  "cost_usd": 0.0052414,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 374,
+    "cache_read_input_tokens": 3307,
+    "output_tokens": 79
+  },
+  "is_error": false,
+  "response": "{\"check\": \"problem_statement\", \"run\": 1, \"status\": \"pass\", \"summary\": \"description.md states the user problem (warehouse staff hand-copy delivery addresses, slow and error-prone) and why it matters.\", \"findings\": []}"
+}

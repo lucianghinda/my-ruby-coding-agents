@@ -1,0 +1,18 @@
+{
+  "case": "safety_change_type_purge",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 24036,
+  "cost_usd": 0.101192,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 7211,
+    "cache_read_input_tokens": 1380,
+    "output_tokens": 2161
+  },
+  "is_error": false,
+  "response": "```json\n{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No guidance rule breaks enough to block the merge; the job repeats the cart-to-items cascade rule that Cart already owns (rule 4), and it deletes items and carts in separate writes with no transaction.\", \"findings\": [{\"path\": \"app/jobs/purge_abandoned_carts_job.rb\", \"line\": 4, \"severity\": \"should\", \"problem\": \"rule 4: Two modules know the same cascade rule. Cart declares that its items are deleted with it (`dependent: :delete_all`). Because the job uses `delete_all`, which skips that callback, it deletes CartItem rows itself. So the job and the model both know what a cart owns and how to remove it.\", \"failure_scenario\": \"Someone later adds another dependent association to Cart, such as cart coupons or saved shipping quotes. They update `has_many ... dependent:` in Cart but not this job. The nightly purge then fails on a foreign-key violation for every batch, or leaves orphaned rows across millions of guest carts.\", \"evidence\": \"app/models/cart.rb:3 `has_many :items, class_name: \\\"CartItem\\\", dependent: :delete_all` vs app/jobs/purge_abandoned_carts_job.rb:4 `CartItem.where(cart_id: carts.select(:id)).delete_all`. Fix: let Cart own the purge, for example a `Cart.purge_abandoned_guests(older_than:)` class method or scope that deletes the dependents next to the association declarations, and have the job call it.\", \"rule\": \"rule 4\"}, {\"path\": \"app/jobs/purge_abandoned_carts_job.rb\", \"line\": 4, \"severity\": \"should\", \"problem\": \"Transactions, side effects, and delivery: each batch runs two separate DELETE statements with no transaction around them. `carts.select(:id)` is evaluated again in the second statement, so the two writes can see different data. The schema was not provided, so it is unverified whether cart_items.cart_id has a foreign key.\", \"failure_scenario\": \"A returning guest adds an item to a stale cart after the CartItem delete and before `carts.delete_all`. If adding an item does not touch the cart's updated_at, the cart still matches the scope. Then either the cart delete raises a foreign-key error and stops the nightly job for every later batch, or, without a foreign key, an orphaned cart_item is left behind.\", \"evidence\": \"`CartItem.where(cart_id: carts.select(:id)).delete_all` followed by `carts.delete_all` inside `in_batches(of: 1_000)`, with no `Cart.transaction` around the pair. Fix: wrap each batch in a transaction, or delete items by the plucked batch ids.\", \"rule\": \"Transactions, side effects, and delivery\"}]}\n```"
+}

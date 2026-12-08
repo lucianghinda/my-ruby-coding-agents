@@ -1,0 +1,18 @@
+{
+  "case": "nm_long_description_csv",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 4516,
+  "cost_usd": 0.012096,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 374,
+    "cache_read_input_tokens": 8680,
+    "output_tokens": 368
+  },
+  "is_error": false,
+  "response": "{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No guidance red flags: OrdersCsv picks the separator from the account locale (rule 7), the locale rule lives in one place with a comment (rules 2, 4), and the description compares three options (rule 10). No Rails risk area is touched beyond the unchanged ordered query.\", \"findings\": []}"
+}

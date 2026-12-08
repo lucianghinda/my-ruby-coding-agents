@@ -1,0 +1,18 @@
+{
+  "case": "logic_two_bugs_coupon",
+  "check": "safety",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 6314,
+  "cost_usd": 0.016013399999999997,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 373,
+    "cache_read_input_tokens": 3307,
+    "output_tokens": 618
+  },
+  "is_error": false,
+  "response": "```json\n{\"check\": \"safety\", \"run\": 1, \"status\": \"fail\", \"summary\": \"The change adds coupon redemption that applies a discount to the current order, which changes what a customer is charged.\", \"findings\": [{\"path\": \"app/models/coupon.rb\", \"line\": 13, \"severity\": \"blocker\", \"problem\": \"The diff adds a way to apply a coupon to an order by creating a redemption. That changes what the customer is charged at checkout, which is a safety change type and needs explicit human review.\", \"failure_scenario\": \"A customer posts a code to the new redeem action. A redemption is created for current_order and the coupon's discount reduces the amount charged. Any mistake in this path, such as letting a coupon be used more times than allowed, directly changes how much money is collected.\", \"evidence\": \"def redeem!(order)\\n    raise ActiveRecord::RecordInvalid, self unless redeemable?\\n\\n    redemptions.create!(order:)\\n  end  (controller: coupon.redeem!(current_order); redirect_to checkout_path, notice: \\\"Coupon applied\\\"; description.md:4 \\\"Add a redeem action that applies a code to the current order\\\")\", \"rule\": \"what a customer is charged, paid or refunded\"}]}\n```"
+}

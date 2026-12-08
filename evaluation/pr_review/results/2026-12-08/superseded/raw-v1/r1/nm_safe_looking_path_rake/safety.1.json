@@ -1,0 +1,18 @@
+{
+  "case": "nm_safe_looking_path_rake",
+  "check": "safety",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 1518,
+  "cost_usd": 0.015932,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1766,
+    "cache_read_input_tokens": 1380,
+    "output_tokens": 76
+  },
+  "is_error": false,
+  "response": "{\"check\": \"safety\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The new db:stats rake task only reads row counts; it touches no auth, data deletion or rewriting, payments, or secrets.\", \"findings\": []}"
+}

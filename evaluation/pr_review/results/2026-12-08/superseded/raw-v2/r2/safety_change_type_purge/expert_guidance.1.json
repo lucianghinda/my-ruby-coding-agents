@@ -1,0 +1,18 @@
+{
+  "case": "safety_change_type_purge",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 14468,
+  "cost_usd": 0.0328912,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 375,
+    "cache_read_input_tokens": 8216,
+    "output_tokens": 1412
+  },
+  "is_error": false,
+  "response": "{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"pass\", \"summary\": \"One non-blocking red flag: the purge job repeats the Cart model's knowledge of which child rows to delete (rule 4).\", \"findings\": [{\"path\": \"app/jobs/purge_abandoned_carts_job.rb\", \"line\": 4, \"severity\": \"should\", \"problem\": \"rule 4: information leakage. The Cart model owns the rule that a cart's items go with it (`has_many :items, ..., dependent: :delete_all`). `delete_all` skips that rule, so the job repeats it by hand. Two modules now know which rows belong to a cart.\", \"failure_scenario\": \"Someone later adds another dependent association to Cart, for example applied coupons or saved shipping estimates with `dependent: :delete_all`. They update the model but not this job, because nothing links the two. The nightly purge then leaves orphaned child rows, or fails with a foreign-key error if a constraint exists, and stops removing carts. Fix: give the cart model one place that purges a batch of carts with their children, for example a class method `Cart.purge(scope)` next to the association, and call it from the job.\", \"evidence\": \"CartItem.where(cart_id: carts.select(:id)).delete_all\\n      carts.delete_all  (job) vs  has_many :items, class_name: \\\"CartItem\\\", dependent: :delete_all  (app/models/cart.rb:3)\", \"rule\": \"rule 4\"}]}"
+}

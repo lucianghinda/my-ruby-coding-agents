@@ -1,0 +1,18 @@
+{
+  "case": "nm_safe_looking_path_rake",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 7441,
+  "cost_usd": 0.019009599999999998,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 375,
+    "cache_read_input_tokens": 8208,
+    "output_tokens": 718
+  },
+  "is_error": false,
+  "response": "```json\n{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No guidance rule is broken; one non-blocking note on full-table COUNT(*) cost under the Queries and listings risk check.\", \"findings\": [{\"path\": \"lib/tasks/db_stats.rake\", \"line\": 6, \"severity\": \"should\", \"problem\": \"The task runs an exact COUNT(*) on every table, one after another. On some adapters, such as PostgreSQL and InnoDB, an exact count scans the whole table or index. The diff does not say what this costs on large customer tables, and the database adapter and table sizes are unverified.\", \"failure_scenario\": \"Support runs db:stats against production every week, as the description intends. Each large table gets a full scan in turn, so the task can run for a long time and load the primary database. A planner estimate (for example pg_class.reltuples), or running it on a replica, would give the archiving answer at much lower cost.\", \"evidence\": \"connection.select_value(\\\"SELECT COUNT(*) FROM #{connection.quote_table_name(table)}\\\").to_i\", \"rule\": \"Queries and listings\"}]}\n```"
+}

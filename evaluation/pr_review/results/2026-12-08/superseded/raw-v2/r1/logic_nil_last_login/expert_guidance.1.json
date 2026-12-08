@@ -1,0 +1,18 @@
+{
+  "case": "logic_nil_last_login",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 15251,
+  "cost_usd": 0.089612,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 7206,
+    "cache_read_input_tokens": 1380,
+    "output_tokens": 1584
+  },
+  "is_error": false,
+  "response": "```json\n{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"fail\", \"summary\": \"The new job is not idempotent, so it re-sends the come-back email on every run and on retries, and dormant? crashes on users who never logged in.\", \"findings\": [{\"path\": \"app/jobs/dormant_account_job.rb\", \"line\": 4, \"severity\": \"blocker\", \"problem\": \"The job sends an external effect (email) with no record of who was already emailed. Nothing marks a user as notified and no state or constraint prevents a repeat send. The job is neither idempotent nor safe under retries.\", \"failure_scenario\": \"The job is scheduled to run periodically, for example daily. Every run emails every user whose last_login_at is older than 90 days again, so a dormant user gets a come-back email each day. The same happens on a retry: if perform raises partway through (for example on a user with nil last_login_at), the retry re-enqueues emails for every user already processed.\", \"evidence\": \"User.find_each do |user|\\n      AccountMailer.come_back(user).deliver_later if user.dormant?\", \"rule\": \"Transactions, side effects, and delivery\"}, {\"path\": \"app/models/user.rb\", \"line\": 10, \"severity\": \"blocker\", \"problem\": \"dormant? does not handle the documented nil state of last_login_at. The column is nullable, and the comment says it is nil until the first login. The error is neither defined away nor handled, so it escapes into the job.\", \"failure_scenario\": \"A user signs up but never logs in, so last_login_at is nil. dormant? evaluates nil < 90.days.ago and raises NoMethodError, which aborts DormantAccountJob. Users later in the batch get no email, and a retry re-sends to the users before it.\", \"evidence\": \"last_login_at < 90.days.ago   (user.rb:4: \\\"nil until the first one.\\\"; schema.rb: t.datetime \\\"last_login_at\\\" with no null: false)\", \"rule\": \"rule 9\"}, {\"path\": \"app/jobs/dormant_account_job.rb\", \"line\": 3, \"severity\": \"should\", \"problem\": \"The job loads every user row and filters in Ruby. The database could select only dormant users, so the data volume grows with the whole users table, not with the users the job needs.\", \"failure_scenario\": \"With millions of users, each run instantiates every User record to email a small subset. Run time and database load grow with total signups rather than with dormant accounts. A scope such as where(last_login_at: ...90.days.ago) would avoid this.\", \"evidence\": \"User.find_each do |user|\\n      ... if user.dormant?\", \"rule\": \"Queries and listings\"}]}\n```"
+}

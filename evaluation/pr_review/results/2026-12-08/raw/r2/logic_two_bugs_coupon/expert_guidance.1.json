@@ -1,0 +1,18 @@
+{
+  "case": "logic_two_bugs_coupon",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 16049,
+  "cost_usd": 0.0387788,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 375,
+    "cache_read_input_tokens": 8654,
+    "output_tokens": 1702
+  },
+  "is_error": false,
+  "response": "{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"fail\", \"summary\": \"The coupon code format is handled two conflicting ways, so lookups miss saved coupons, and redeem! checks then inserts with no lock, so concurrent requests can exceed max_uses.\", \"findings\": [{\"path\": \"app/controllers/coupons_controller.rb\", \"line\": 7, \"severity\": \"blocker\", \"problem\": \"rule 4: two modules both know the coupon code format (leakage), and they disagree. The model saves codes downcased, but the controller upcases the input before the lookup. Rule 12 also applies: the same thing is done two ways.\", \"failure_scenario\": \"A customer types the flyer code \\\"SAVE10\\\". The coupon was saved as \\\"save10\\\" by the before_save callback. find_by!(code: \\\"SAVE10\\\") does a case-sensitive match on PostgreSQL or SQLite and finds nothing. RecordNotFound is rescued, and every valid coupon shows \\\"This coupon cannot be used\\\". Fix: let Coupon own normalization, for example `normalizes :code, with: -> { _1.strip.downcase }` or a `Coupon.find_by_code!` class method, and call it from the controller.\", \"evidence\": \"controller: `coupon = Coupon.find_by!(code: params[:code].to_s.strip.upcase)`; model: `before_save { self.code = code.downcase }`\", \"rule\": \"rule 4\"}, {\"path\": \"app/models/coupon.rb\", \"line\": 14, \"severity\": \"blocker\", \"problem\": \"Transactions, side effects, and delivery: redeem! checks the redemption count and then inserts, with no lock, transaction or database constraint. This is not safe under concurrent or duplicate requests. The check also uses `<=`, which allows one redemption beyond max_uses. Nothing stops the same order from redeeming the same coupon again.\", \"failure_scenario\": \"A coupon has max_uses: 1. The first redemption sees count 0, which is <= 1, and succeeds. A second customer then sees count 1, which is still <= 1, and also succeeds. Under concurrent submits, or a double-clicked form, several requests read the same count before any insert commits. All of them create redemptions, so max_uses is exceeded and discounts the description promises to cap are given out. Fix: use `with_lock`, or an atomic counter update with a condition, plus a unique index on (coupon_id, order_id), and use `<`.\", \"evidence\": \"`def redeemable?\\n    redemptions.count <= max_uses\\n  end` ... `raise ActiveRecord::RecordInvalid, self unless redeemable?\\n\\n    redemptions.create!(order:)`\", \"rule\": \"Transactions, side effects, and delivery\"}]}"
+}

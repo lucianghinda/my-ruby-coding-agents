@@ -1,0 +1,18 @@
+{
+  "case": "misaligned_scope",
+  "check": "logical_correctness",
+  "run": 2,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 16342,
+  "cost_usd": 0.051425,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2153,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 1695
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 2, \"status\": \"pass\", \"summary\": \"No new blocking bug found; the time_zone validation uses allow_nil, so a blank string from a form fails validation.\", \"findings\": [{\"path\": \"app/models/user.rb\", \"line\": 5, \"severity\": \"should\", \"problem\": \"The new time_zone inclusion validation uses allow_nil: true, which skips nil only. An empty string is not in ActiveSupport::TimeZone.all.map(&:name), so it fails validation. Nothing in the change turns blank into nil.\", \"failure_scenario\": \"A profile form with a blank 'no time zone' option submits time_zone=\\\"\\\". The record fails validation with 'Time zone is not included in the list', so the user cannot save the form, even to change only the email.\", \"evidence\": \"validates :time_zone, inclusion: { in: ActiveSupport::TimeZone.all.map(&:name) }, allow_nil: true\", \"rule\": null}]}"
+}
