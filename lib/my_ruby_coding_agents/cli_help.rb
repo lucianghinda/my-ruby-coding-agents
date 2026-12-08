@@ -12,6 +12,8 @@ module MyRubyCodingAgents
         list           List bundled agents
         notes          Check the NOTES_FOLDER setup for the skills and
                        chief_of_staff (--init creates its subfolders)
+        review         Local pull request review for pr_reviewer: prepare,
+                       next, verdict (see `review --help`)
 
       Options:
         --codex        Use Codex files only
