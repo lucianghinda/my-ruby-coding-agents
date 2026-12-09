@@ -1,5 +1,14 @@
 ## [Unreleased]
 
+- New plugin `readiness-to-merge`: gets your own open pull request ready to
+  merge. A simplify pass, a code review and a second-model review, each with
+  fixes that must not raise the changed files' complexity; a commit-history
+  check against the project's rules; a risk analysis of what could break and
+  how you would notice, backed by the production evidence source the project
+  names in a "Merge readiness" section (none: "no production data", never a
+  guess). Commits and pushes fixes, asks before a force-push, never merges,
+  approves or posts.
+
 ## [0.8.0] - 2026-12-08
 
 - New agent `pr_reviewer` and command `my-ruby-coding-agents review`

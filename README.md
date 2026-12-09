@@ -342,6 +342,17 @@ my-ruby-coding-agents install --user --pr-watch
 
 In Claude Code, `/loop 10m /pr-watch` checks every ten minutes. To watch without a model, run the script from cron or launchd with `--notify` for a desktop notification; see the [pr-watch skill](plugins/pr-watch/skills/pr-watch/SKILL.md).
 
+## Getting your pull request ready to merge
+
+The `readiness-to-merge` plugin takes one of your own open pull requests and gets it ready: a simplify pass, a code review and a review by a second model, each followed by fixes that must not raise the complexity of the changed files (Skunk for Ruby); a check of the commit history against the project's rules; and a risk analysis of what could break on merge and how you would notice, with each risk backed by production data. It commits and pushes the fixes, asks before a force-push, and never merges, approves or posts. `pr_readiness_checker` is its read-only cousin for other people's pull requests.
+
+```sh
+claude plugin marketplace add lucianghinda/my-ruby-coding-agents
+claude plugin install readiness-to-merge@my-ruby-coding-agents
+```
+
+Then `/readiness-to-merge 1234`. The project-specific parts come from the project: add a **Merge readiness** section to `AGENTS.md` or `CLAUDE.md` naming the production evidence source (an agent, skill or MCP that answers questions about production), the commands CI runs, the commit rules and where reports go. Without a production source, every risk says "no production data" rather than a guess. See the [readiness-to-merge skill](plugins/readiness-to-merge/skills/readiness-to-merge/SKILL.md).
+
 ## Notes folder
 
 The skills and `chief_of_staff` write documents and the work log to `NOTES_FOLDER`, a folder you pick outside every repository, so nothing they write turns up in a commit. One folder per project or job works well:
