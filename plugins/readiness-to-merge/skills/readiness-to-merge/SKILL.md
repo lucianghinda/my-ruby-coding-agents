@@ -69,8 +69,8 @@ Read every commit on the branch: `git log --format='%h%n%B%n----' origin/<base>.
 
 1. **Title**: conventional commits, `type(scope): subject`. When the project uses tickets, the ticket id is in the title where its rules put it, and work without a ticket is a finding.
 2. **Branch name** follows the project's pattern, when it has one.
-3. **Atomic**: one change per commit, the story readable in order. No `wip`, `fixup`, `address review`, `oops`, merge-from-base commits, and no commit that undoes an earlier one on the same branch.
-4. **The body says why**, briefly but explicitly, for whoever reads it next, and names any quirk or workaround. A body that only restates the diff is a finding.
+3. **Atomic and meaningful**: each commit is one change, and read in order the commits tell the story of what changed and why. No `wip`, `fixup`, `address review`, `oops`, merge-from-base commits, and no commit that undoes an earlier one on the same branch.
+4. **The message explains why**, briefly, for any developer or agent reading it later, and names any quirk, hack or thing the next person needs to know. Short but explicit; when the two pull apart, explicit wins. A message that only restates the diff is a finding.
 5. **Trailers** the project requires (co-authors, sign-off) are present.
 
 Fix without changing the final tree: `git commit --fixup=<sha>` (or `--fixup=reword:<sha>`), then `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash origin/<base>`, which runs without an editor. After a history-only rewrite, `git diff <old head> HEAD` must be empty.
