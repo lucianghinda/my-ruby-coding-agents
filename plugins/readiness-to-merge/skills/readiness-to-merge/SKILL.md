@@ -46,7 +46,12 @@ Run the `simplify` skill on the diff against the base when the tool has it (Clau
 
 ## Step 2 — Code review, and fix without adding complexity
 
-Run the `code-review` skill at `high` when the tool has it (never its most expensive levels unless the user asks). Otherwise hand the diff and the PR body, not your conclusions, to a fresh reviewer (`coherence_reviewer`, plus `security_reviewer` when the change touches a trust boundary). For each finding:
+Two reviews, because they look for different things:
+
+1. **The PR review of this gem**, when `my-ruby-coding-agents` is on PATH and the `pr_reviewer` agent is installed. In the PR's worktree, run `my-ruby-coding-agents review prepare --pr <n>`; then start one `pr_reviewer` per brief that `my-ruby-coding-agents review next <bundle>` prints, each with a fresh context, and repeat `review next` until every run has a result; then `my-ruby-coding-agents review verdict <bundle>`. It checks what a bug hunt does not: that the description states the problem, that the diff solves only that problem, the project's guidance files, safety change types and size, plus logical correctness in up to three runs. Its verdict (`approve`, `needs_human`, `request_changes`) goes into the report. A size or safety blocker is not fixed here: report it, and let the user decide whether to split the PR or have a person review it. A missing problem statement is fixed by proposing a PR description for the user to apply (`gh pr edit` posts, so it waits for them).
+2. **A bug-hunting review**: the `code-review` skill at `high` when the tool has it (never its most expensive levels unless the user asks). Without it, and without the gem's review above, hand the diff and the PR body, not your conclusions, to a fresh reviewer (`coherence_reviewer`, plus `security_reviewer` when the change touches a trust boundary).
+
+When findings from the two overlap, fix once. For each finding:
 
 - Real: the smallest fix; re-measure that file. If the score rose, try a simpler fix first (a guard instead of a branch, reuse instead of a new helper); keep the rise only when none exists, and note it.
 - Not real: one line in the report on why.

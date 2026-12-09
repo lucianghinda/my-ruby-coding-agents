@@ -344,7 +344,7 @@ In Claude Code, `/loop 10m /pr-watch` checks every ten minutes. To watch without
 
 ## Getting your pull request ready to merge
 
-The `readiness-to-merge` plugin takes one of your own open pull requests and gets it ready: a simplify pass, a code review and a review by a second model, each followed by fixes that must not raise the complexity of the changed files (Skunk for Ruby); a check of the commit history against the project's rules; and a risk analysis of what could break on merge and how you would notice, with each risk backed by production data. It commits and pushes the fixes, asks before a force-push, and never merges, approves or posts. `pr_readiness_checker` is its read-only cousin for other people's pull requests.
+The `readiness-to-merge` plugin takes one of your own open pull requests and gets it ready: a simplify pass, this gem's own pull request review (`pr_reviewer`) and a bug-hunting code review, and a review by a second model, each followed by fixes that must not raise the complexity of the changed files (Skunk for Ruby); a check of the commit history against the project's rules; and a risk analysis of what could break on merge and how you would notice, with each risk backed by production data. It commits and pushes the fixes, asks before a force-push, and never merges, approves or posts. `pr_readiness_checker` is its read-only cousin for other people's pull requests.
 
 ```sh
 claude plugin marketplace add lucianghinda/my-ruby-coding-agents
