@@ -1,7 +1,7 @@
 ## [Unreleased]
 
 - New plugin `readiness-to-merge`: gets your own open pull request ready to
-  merge. A simplify pass, this gem's own PR review (`pr_reviewer`: problem
+  merge. A simplify pass, this gem's own PR review, always run (`pr_reviewer`: problem
   statement, alignment, guidance, safety, size) plus a bug-hunting code
   review, and a second-model review, each with
   fixes that must not raise the changed files' complexity; a commit-history

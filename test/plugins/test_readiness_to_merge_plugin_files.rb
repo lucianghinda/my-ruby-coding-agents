@@ -22,6 +22,13 @@ class TestReadinessToMergePluginFiles < Minitest::Test
     refute_match(/gh pr (merge|review --approve|comment)/, skill)
   end
 
+  def test_skill_always_runs_the_gems_pr_review
+    skill = File.read(SKILL)
+    assert_match(/The PR review of this gem, always/, skill)
+    assert_match(/review prepare --pr <n>/, skill)
+    assert_match(/do not skip this review/, skill)
+  end
+
   def test_skill_names_no_project_of_its_own
     refute_match(/zar|huron|CORE-\d/i, File.read(SKILL))
   end
