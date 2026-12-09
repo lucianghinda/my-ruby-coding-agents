@@ -18,6 +18,11 @@
       "name": "pr-watch",
       "source": "./plugins/pr-watch",
       "description": "Report new comments, reviews, CI failures and conflicts on your open pull requests."
+    },
+    {
+      "name": "readiness-to-merge",
+      "source": "./plugins/readiness-to-merge",
+      "description": "Get your own pull request ready to merge: review, fix, check the commit history, and a risk analysis backed by production data."
     }
   ]
 }
