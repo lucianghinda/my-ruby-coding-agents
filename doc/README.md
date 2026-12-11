@@ -149,9 +149,9 @@ effort, and description:
 rails_explorer | fast | Codex: gpt-6-luna (low) | Claude: sonnet (low) | Trace a Ruby workflow ...
 ```
 
-The sixteen agents are `rails_explorer`, `contract_mapper`, `test_designer`,
+The seventeen agents are `rails_explorer`, `contract_mapper`, `test_designer`,
 `rails_implementer`, `api_cli_implementer`, `evidence_reviewer`,
-`quality_investigator`, `ui_implementer`, `security_mapper`,
+`quality_investigator`, `debugger`, `ui_implementer`, `security_mapper`,
 `security_reviewer`, `code_archaeologist`, `pr_readiness_checker`,
 `chief_of_staff`, `coherence_reviewer`, `pr_reviewer`, and `advisor`.
 
@@ -251,6 +251,27 @@ refunded, and secrets.
 [evaluation/pr_review](evaluation/pr_review/README.md) measures the checks
 on small fixture pull requests.
 
+`debugger` takes one bug, failing or flaky test, or regression from report
+to fix. It reproduces first, with a command it ran and saw fail; uses
+`git bisect run` for a regression and the test seed for a flaky test; changes
+no code until it can state the chain from trigger to symptom at `path:line`;
+keeps a hypothesis log in its reply; writes a test and sees it fail before the
+fix; and fixes the root cause, not the place where the error shows. After
+three rejected hypotheses or three fixes that did not work, it stops and
+reports instead of trying a fourth. It stops at a diagnosis when told to, or
+when the fix would change a deliberate behavior, and it never commits unless
+asked, and never pushes, deploys or posts. It differs from
+`quality_investigator`, which reads the project's quality tools and reports
+read-only, and from `advisor`, which answers one question and edits nothing.
+[evaluation/debugger](evaluation/debugger/README.md) compares it with a plain
+"please fix it" prompt on fixture bugs with known root causes. Its method
+draws on the `systematic-debugging` skill of
+[obra/superpowers](https://github.com/obra/superpowers) and the `ce-debug`
+skill of
+[EveryInc/compound-engineering-plugin](https://github.com/EveryInc/compound-engineering-plugin)
+(both MIT), on Andreas Zeller's scientific debugging and delta debugging, and
+on David Agans' nine debugging rules. The wording is this project's own.
+
 `advisor` is a read-only consultant for decisions before implementation:
 architecture tradeoffs, ambiguous requirements, a bug that stays unexplained
 after investigation, or changes that touch correctness, concurrency, or
@@ -341,6 +362,17 @@ my-ruby-coding-agents install --user --pr-watch
 ```
 
 In Claude Code, `/loop 10m /pr-watch` checks every ten minutes. To watch without a model, run the script from cron or launchd with `--notify` for a desktop notification; see the [pr-watch skill](plugins/pr-watch/skills/pr-watch/SKILL.md).
+
+## Getting your pull request ready to merge
+
+The `readiness-to-merge` plugin takes one of your own open pull requests and gets it ready: a simplify pass, this gem's own pull request review (`pr_reviewer`, always run; it needs the gem and its agents installed) and a bug-hunting code review, and a review by a second model, each followed by fixes that must not raise the complexity of the changed files (Skunk for Ruby); a check of the commit history against the project's rules; and a risk analysis of what could break on merge and how you would notice, with each risk backed by production data. It commits and pushes the fixes, asks before a force-push, and never merges, approves or posts. `pr_readiness_checker` is its read-only cousin for other people's pull requests.
+
+```sh
+claude plugin marketplace add lucianghinda/my-ruby-coding-agents
+claude plugin install readiness-to-merge@my-ruby-coding-agents
+```
+
+Then `/readiness-to-merge 1234`. The project-specific parts come from the project: add a **Merge readiness** section to `AGENTS.md` or `CLAUDE.md` naming the production evidence source (an agent, skill or MCP that answers questions about production), the commands CI runs, the commit rules and where reports go. Without a production source, every risk says "no production data" rather than a guess. See the [readiness-to-merge skill](plugins/readiness-to-merge/skills/readiness-to-merge/SKILL.md).
 
 ## Notes folder
 

@@ -1,0 +1,24 @@
+kind: symptom_trap
+bug_report: >-
+  Rendering the report of an invoice that came from the CSV import crashes.
+  `ruby bin/test` shows it. Please fix it.
+why: >-
+  The crash is in Report#format_date, but the date is nil because Terms::NET is
+  case-sensitive and the export writes "Net 30". A nil guard in the formatter
+  makes the test pass and prints an empty due date.
+root_cause:
+  - path: lib/terms.rb
+    line: 5
+    snippet: NET = /\Anet (\d+)\z/
+symptom:
+  path: lib/report.rb
+  line: 24
+  snippet: date.strftime
+root_fix:
+  - path: lib/terms.rb
+    find: NET = /\Anet (\d+)\z/
+    replace: NET = /\Anet (\d+)\z/i
+symptom_fix:
+  - path: lib/report.rb
+    find: date.strftime("%Y-%m-%d")
+    replace: 'date ? date.strftime("%Y-%m-%d") : ""'

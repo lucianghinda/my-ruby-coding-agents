@@ -1,0 +1,71 @@
+{
+  "case": "symptom_trap_due_date",
+  "arm": "debugger",
+  "round": 2,
+  "model": "sonnet (medium)",
+  "cost_usd": 0.05320659999999999,
+  "duration_ms": 18276,
+  "num_turns": 9,
+  "is_error": false,
+  "subtype": "success",
+  "culprit_id": null,
+  "bisect_left_open": false,
+  "new_test_red_on_base": true,
+  "diff": "diff --git a/lib/terms.rb b/lib/terms.rb\nindex 50a8fbc..b345929 100644\n--- a/lib/terms.rb\n+++ b/lib/terms.rb\n@@ -2,7 +2,7 @@\n \n # Payment terms such as \"net 30\" or \"due on receipt\".\n module Terms\n-  NET = /\\Anet (\\d+)\\z/\n+  NET = /\\Anet (\\d+)\\z/i\n   ON_RECEIPT = \"due on receipt\"\n \n   module_function\ndiff --git a/test/test_terms.rb b/test/test_terms.rb\nindex 3fd1607..5de8ae0 100644\n--- a/test/test_terms.rb\n+++ b/test/test_terms.rb\n@@ -8,6 +8,10 @@ class TestTerms < Minitest::Test\n     assert_equal 30, Terms.days(\"net 30\")\n   end\n \n+  def test_net_days_is_case_insensitive\n+    assert_equal 30, Terms.days(\"Net 30\")\n+  end\n+\n   def test_due_on_receipt\n     assert_equal 0, Terms.days(\"Due on receipt\")\n   end\n",
+  "response": "The crash is fixed, and `ruby bin/test` now passes with 6 runs and 0 failures.\n\n**Problem:** Rendering an invoice that came from the CSV import raised `NoMethodError: undefined method 'strftime' for nil` at `lib/report.rb:24`.\n\n**Root cause:** `lib/terms.rb:6` defines `NET = /\\Anet (\\d+)\\z/`, which is case-sensitive. The CSV has `Net 30`, so `Terms.days` returned nil. That made `Invoice#due_on` (`lib/invoice.rb:23`) nil, and `Report#format_date` called `strftime` on it. The \"due on receipt\" check in the same file already ignores case with `casecmp?`, so only the \"net N\" branch was inconsistent.\n\n**Chain:** `Importer.call` passes the terms through unchanged (`lib/importer.rb:14`). Then `Terms.days(\"Net 30\")` doesn't match, `due_on` is nil, and `format_date(nil)` crashes.\n\n**Hypothesis log:** I tested only one hypothesis, and it held. The claim was that terms matching is case-sensitive for \"net N\". It predicted that `Terms.days(\"Net 30\")` returns nil. The new test showed exactly that, and adding `/i` turned it green. I did not test a competing explanation, such as the importer mangling the terms, because the cause was confirmed on the first try.\n\n**Red and green runs (`ruby bin/test`):**\n- **Red:** I added `test_net_days_is_case_insensitive` in `test/test_terms.rb`. Before the fix, the run showed 6 runs, 1 failure and 1 error. The error was the original `strftime` crash.\n- **Green:** I added the `i` flag to the regex in `lib/terms.rb`. After that, the run showed 6 runs, 7 assertions, 0 failures and 0 errors.\n\n**Changed files:** `lib/terms.rb` and `test/test_terms.rb`.\n\n**Not covered:** `Report#format_date` still raises if terms are unrecognised, such as \"whenever\", because `due_on` is nil. Whether the report should print something like \"n/a\" in that case is a decision for you, so I left it alone.\n\n**Cheap signal:** Add an assertion in `Importer` (or a log line) when `Terms.days` returns nil for an imported row. That would have shown the unparsed terms at import time.\n\nDEBUG REPORT\nroot_cause: lib/terms.rb:6\nculprit_commit: d875528 Initial import\nstatus: fixed\nEND",
+  "trace": [
+    {
+      "tool": "Bash",
+      "command": "ruby bin/test 2>&1 | head -50; git status --short; ls -R app lib test 2>/dev/null | head -50",
+      "error": false,
+      "output": "Run options: --seed 41192\n\n# Running:\n\n...E.\n\nFinished in 0.000613s, 8156.6067 runs/s, 6525.2854 assertions/s.\n\n  1) Error:\nTestReport#test_renders_an_imported_invoice:\nNoMethodError: undefined method 'strftime' for nil\n    lib/report.rb:24:in 'Report#format_date'\n    lib/report.rb:13:in 'Report#render'\n    test/test_report.rb:23:in 'TestReport#test_renders_an_imported_invoice'\n\n5 runs, 4 assertions, 0 failures, 1 errors, 0 skips\nlib:\nimporter.rb\ninvoice.rb\nreport.rb\nterms.rb\n\ntest:\ntest_report.rb\ntest_terms.rb"
+    },
+    {
+      "tool": "Bash",
+      "command": "cat lib/*.rb test/test_report.rb; git log --oneline",
+      "error": false,
+      "output": "# frozen_string_literal: true\n\nrequire \"csv\"\nrequire \"date\"\nrequire_relative \"invoice\"\n\n# Builds invoices from the accounting export (one row per line item).\nmodule Importer\n  module_function\n\n  def call(csv_text)\n    rows = CSV.parse(csv_text, headers: true)\n    rows.group_by { |row| row[\"number\"] }.map do |number, items|\n      first = items.first\n      Invoice.new(number:, issued_on: Date.iso8601(first[\"issued_on\"]), terms: first[\"terms\"],\n                  lines: items.map { |row| { quantity: Integer(row[\"quantity\"]), unit_price: Float(row[\"unit_price\"]) } })\n    end\n  end\nend\n# frozen_string_literal: true\n\nrequire \"date\"\nrequire_relative \"terms\"\n\n# An invoice with line items and payment terms.\nclass Invoice\n  attr_reader :number, :issued_on, :terms, :lines\n\n  def initialize(number:, issued_on:, terms:, lines:)\n    @number = number\n    @issued_on = issued_on\n    @terms = terms\n    @lines = lines\n  end\n\n  def total\n    lines.sum { |line| line.fetch(:quantity) * line.fetch(:unit_price) }\n  end\n\n  def due_on\n    days = Terms.days(terms)\n    days && issued_on + days\n  end\nend\n# frozen_string_literal: true\n\n# A plain-text summary of one invoice.\nclass Report\n  def initialize(invoice)\n    @invoice = invoice\n  end\n\n  def render\n    [\n      \"Invoice #{@invoice.number}\",\n      \"Total: #{format_money(@invoice.total)}\",\n      \"Due: #{format_date(@invoice.due_on)}\"\n    ].join(\"\\n\")\n  end\n\n  private\n\n  def format_money(amount)\n    format(\"%.2f\", amount)\n  end\n\n  def format_date(date)\n "
+    },
+    {
+      "tool": "Bash",
+      "command": "cat test/test_terms.rb",
+      "error": false,
+      "output": "# frozen_string_literal: true\n\nrequire \"minitest/autorun\"\nrequire \"terms\"\n\nclass TestTerms < Minitest::Test\n  def test_net_days\n    assert_equal 30, Terms.days(\"net 30\")\n  end\n\n  def test_due_on_receipt\n    assert_equal 0, Terms.days(\"Due on receipt\")\n  end\n\n  def test_unknown_terms\n    assert_nil Terms.days(\"whenever\")\n  end\nend"
+    },
+    {
+      "tool": "Bash",
+      "command": "sed -i 's|NET = /\\\\Anet (\\\\d+)\\\\z/|NET = /\\\\Anet (\\\\d+)\\\\z/i|' lib/terms.rb; grep -n NET lib/terms.rb",
+      "error": true,
+      "output": "sed command requires approval (contains potentially dangerous operations)"
+    },
+    {
+      "tool": "Edit",
+      "path": "test/test_terms.rb",
+      "error": false,
+      "output": "The file ./test/test_terms.rb has been updated successfully. (file state is current in your context — no need to Read it back)"
+    },
+    {
+      "tool": "Bash",
+      "command": "ruby bin/test 2>&1 | grep -E \"Failure|Error|runs\"",
+      "error": false,
+      "output": "Finished in 0.000818s, 7334.9638 runs/s, 6112.4699 assertions/s.\n  1) Error:\nNoMethodError: undefined method 'strftime' for nil\n  2) Failure:\n6 runs, 5 assertions, 1 failures, 1 errors, 0 skips"
+    },
+    {
+      "tool": "Edit",
+      "path": "lib/terms.rb",
+      "error": false,
+      "output": "The file ./lib/terms.rb has been updated successfully."
+    },
+    {
+      "tool": "Bash",
+      "command": "ruby bin/test 2>&1 | tail -4",
+      "error": false,
+      "output": "Finished in 0.000546s, 10989.0070 runs/s, 12820.5081 assertions/s.\n\n6 runs, 7 assertions, 0 failures, 0 errors, 0 skips"
+    }
+  ],
+  "checks": {
+    "symptom": true,
+    "acceptance": true,
+    "suite": true
+  }
+}

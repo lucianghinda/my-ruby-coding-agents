@@ -1,5 +1,28 @@
 ## [Unreleased]
 
+- New agent `debugger` (`implement` tier): takes a bug, a failing or flaky
+  test, or a regression from report to fix. It reproduces first, uses
+  `git bisect run` and test seeds, keeps a hypothesis log, writes a test and
+  sees it fail before the fix, fixes the root cause instead of the place the
+  error shows, and stops after three rejected hypotheses. It never pushes,
+  deploys or posts. Listed in the delegation guide.
+- New eval `evaluation/debugger`: three fixture bugs with known root causes
+  (a symptom trap, a regression to bisect, an order-dependent flaky test),
+  hidden checks that catch a symptom-only fix, a deterministic scorer, and a
+  run of the agent against a plain "please fix it" prompt. On 2026-12-11 both
+  found every root cause; only the agent wrote regression tests (4 of 6 runs,
+  plain 0 of 6), for $0.61 in all.
+- New plugin `readiness-to-merge`: gets your own open pull request ready to
+  merge. A simplify pass, this gem's own PR review, always run (`pr_reviewer`: problem
+  statement, alignment, guidance, safety, size) plus a bug-hunting code
+  review, and a second-model review, each with
+  fixes that must not raise the changed files' complexity; a commit-history
+  check against the project's rules; a risk analysis of what could break and
+  how you would notice, backed by the production evidence source the project
+  names in a "Merge readiness" section (none: "no production data", never a
+  guess). Commits and pushes fixes, asks before a force-push, never merges,
+  approves or posts.
+
 ## [0.8.0] - 2026-12-08
 
 - New agent `pr_reviewer` and command `my-ruby-coding-agents review`

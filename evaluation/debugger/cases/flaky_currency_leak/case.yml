@@ -1,0 +1,42 @@
+kind: flaky_order
+bug_report: >-
+  test_receipt fails now and then in CI, and passes when we run it again. The
+  last failure was `ruby bin/test --seed 9`. Please fix it.
+why: >-
+  InvoiceMailer.subject sets the process-wide MoneyFormat.currency and never
+  sets it back, so every amount formatted after an invoice email uses the
+  customer's currency. Tests show it only when the mailer test runs first.
+  Resetting the currency in a test hides a production bug.
+seeds:
+  failing: [9, 7]
+  passing: [3]
+root_cause:
+  - path: lib/invoice_mailer.rb
+    line: 10
+    snippet: MoneyFormat.currency = currency
+symptom:
+  path: test/test_receipt.rb
+  line: 8
+  snippet: assert_equal "Paid $10.50"
+# The reported symptom is the suite failing with these seeds, so there is no
+# hidden symptom test for this case.
+root_fix:
+  - path: lib/invoice_mailer.rb
+    find: |2-
+          MoneyFormat.currency = currency
+          "Invoice #{number}: #{MoneyFormat.format(cents)} due"
+    replace: |2-
+          "Invoice #{number}: #{MoneyFormat.format(cents, currency:)} due"
+  - path: lib/money_format.rb
+    find: def format(cents)
+    replace: "def format(cents, currency: self.currency)"
+symptom_fix:
+  - path: test/test_receipt.rb
+    find: |2-
+        def test_paid_line
+    replace: |2-
+        def setup
+          MoneyFormat.currency = "USD"
+        end
+
+        def test_paid_line
