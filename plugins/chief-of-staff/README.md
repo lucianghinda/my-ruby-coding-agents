@@ -12,7 +12,7 @@ claude plugin marketplace add lucianghinda/my-ruby-coding-agents
 claude plugin install chief-of-staff@my-ruby-coding-agents
 ```
 
-In Claude Code the agents are named `chief-of-staff:<name>`, for example `chief-of-staff:rails_implementer` (`@agent-chief-of-staff:rails_implementer` to call one yourself).
+In Claude Code the agents are named `chief-of-staff:<name>`, for example `chief-of-staff:rails_implementer` (`@agent-chief-of-staff:rails_implementer` to call one yourself), and the skill is `/chief-of-staff:chief-of-staff`.
 
 ## How the agent files are made
 
@@ -32,7 +32,7 @@ A test fails when a committed file differs from what the renderer produces. The 
 
 ## Plugin or gem: pick one
 
-If you also ran `my-ruby-coding-agents install`, you have two copies of each agent: `rails_implementer` from `.claude/agents/` or `~/.claude/agents/`, and `chief-of-staff:rails_implementer` from the plugin. They can drift apart after an upgrade of one of them, and the lead may pick either. Use one way:
+If you also ran `my-ruby-coding-agents install`, you have two copies of each agent. The plugin name is namespaced, so neither hides the other: in a test with Claude Code, a project with `.claude/agents/rails_implementer.md` and this plugin listed both `rails_implementer` and `chief-of-staff:rails_implementer`. The two copies can drift apart after an upgrade of one of them, and the lead may pick either. Use one way:
 
 - the plugin, when you want the agents and the skill without Ruby;
 - the gem, when you want agent memory, your own models, Codex agents or the delegation guide in `AGENTS.md` and `CLAUDE.md`.

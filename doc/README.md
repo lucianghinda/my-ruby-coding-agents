@@ -384,7 +384,7 @@ claude plugin marketplace add lucianghinda/my-ruby-coding-agents
 claude plugin install chief-of-staff@my-ruby-coding-agents
 ```
 
-The plugin's agents are named `chief-of-staff:<name>` and are generated from `templates/agents/` with `bundle exec rake plugin_agents`, using the `models.yml` defaults, with no memory line and no hooks. Pick one way to install: with both the gem's agents and the plugin you get two copies of each agent (`rails_implementer` and `chief-of-staff:rails_implementer`) that can drift apart. Use the gem for agent memory, your own models and the delegation guide. Codex plugins cannot ship agents, so in Codex the plugin carries the skill only; run `my-ruby-coding-agents install` for the agents. See [plugins/chief-of-staff/README.md](plugins/chief-of-staff/README.md).
+The plugin's agents are named `chief-of-staff:<name>` and are generated from `templates/agents/` with `bundle exec rake plugin_agents`, using the `models.yml` defaults, with no memory line and no hooks. Pick one way to install: with both the gem's agents and the plugin, Claude Code lists two copies of each agent (`rails_implementer` and `chief-of-staff:rails_implementer`); neither hides the other, and they can drift apart. Use the gem for agent memory, your own models and the delegation guide. Codex plugins cannot ship agents, so in Codex the plugin carries the skill only; run `my-ruby-coding-agents install` for the agents. See [plugins/chief-of-staff/README.md](plugins/chief-of-staff/README.md).
 
 ## Notes folder
 
