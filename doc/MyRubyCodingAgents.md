@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| **Defined in** | lib/my_ruby_coding_agents/cli.rb, lib/my_ruby_coding_agents/agent.rb, lib/my_ruby_coding_agents/memory.rb, lib/my_ruby_coding_agents/models.rb, lib/my_ruby_coding_agents/planner.rb, lib/my_ruby_coding_agents/version.rb, lib/my_ruby_coding_agents/cli_help.rb, lib/my_ruby_coding_agents/generated.rb, lib/my_ruby_coding_agents/installer.rb, lib/my_ruby_coding_agents/locations.rb, lib/my_ruby_coding_agents/renderers.rb, lib/my_ruby_coding_agents/templates.rb, lib/my_ruby_coding_agents/review/git.rb, lib/my_ruby_coding_agents/cli_options.rb, lib/my_ruby_coding_agents/notes_check.rb, lib/my_ruby_coding_agents/review/plan.rb, lib/my_ruby_coding_agents/review/bundle.rb, lib/my_ruby_coding_agents/review/change.rb, lib/my_ruby_coding_agents/review/config.rb, lib/my_ruby_coding_agents/review/result.rb, lib/my_ruby_coding_agents/review/command.rb, lib/my_ruby_coding_agents/review/prepare.rb, lib/my_ruby_coding_agents/review/verdict.rb, lib/my_ruby_coding_agents/instruction_file.rb, lib/my_ruby_coding_agents/plugin_installer.rb |
+| **Defined in** | lib/my_ruby_coding_agents/cli.rb, lib/my_ruby_coding_agents/agent.rb, lib/my_ruby_coding_agents/memory.rb, lib/my_ruby_coding_agents/models.rb, lib/my_ruby_coding_agents/planner.rb, lib/my_ruby_coding_agents/version.rb, lib/my_ruby_coding_agents/cli_help.rb, lib/my_ruby_coding_agents/generated.rb, lib/my_ruby_coding_agents/installer.rb, lib/my_ruby_coding_agents/locations.rb, lib/my_ruby_coding_agents/renderers.rb, lib/my_ruby_coding_agents/templates.rb, lib/my_ruby_coding_agents/review/git.rb, lib/my_ruby_coding_agents/cli_options.rb, lib/my_ruby_coding_agents/notes_check.rb, lib/my_ruby_coding_agents/review/plan.rb, lib/my_ruby_coding_agents/plugin_agents.rb, lib/my_ruby_coding_agents/review/bundle.rb, lib/my_ruby_coding_agents/review/change.rb, lib/my_ruby_coding_agents/review/config.rb, lib/my_ruby_coding_agents/review/result.rb, lib/my_ruby_coding_agents/review/command.rb, lib/my_ruby_coding_agents/review/prepare.rb, lib/my_ruby_coding_agents/review/verdict.rb, lib/my_ruby_coding_agents/instruction_file.rb, lib/my_ruby_coding_agents/plugin_installer.rb |
 
 ## Constants
 ### `VERSION` <a id="constant-VERSION"></a> <a id="VERSION-constant"></a>
@@ -26,6 +26,7 @@ Gem version. Bump before each release and add a CHANGELOG entry.
 - [MyRubyCodingAgents/NotesCheck.md](MyRubyCodingAgents/NotesCheck.md)
 - [MyRubyCodingAgents/Planner/Entry.md](MyRubyCodingAgents/Planner/Entry.md)
 - [MyRubyCodingAgents/Planner.md](MyRubyCodingAgents/Planner.md)
+- [MyRubyCodingAgents/PluginAgents.md](MyRubyCodingAgents/PluginAgents.md)
 - [MyRubyCodingAgents/PluginInstaller.md](MyRubyCodingAgents/PluginInstaller.md)
 - [MyRubyCodingAgents/Renderers.md](MyRubyCodingAgents/Renderers.md)
 - [MyRubyCodingAgents/Review/Bundle.md](MyRubyCodingAgents/Review/Bundle.md)

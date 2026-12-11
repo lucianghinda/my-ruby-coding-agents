@@ -23,6 +23,11 @@
       "name": "readiness-to-merge",
       "source": "./plugins/readiness-to-merge",
       "description": "Get your own pull request ready to merge: review, fix, check the commit history, and a risk analysis backed by production data."
+    },
+    {
+      "name": "chief-of-staff",
+      "source": "./plugins/chief-of-staff",
+      "description": "The Ruby and Rails agent team without the gem: chief_of_staff, explorers, implementers, reviewers and advisor, plus a skill that routes a request to the right agent."
     }
   ]
 }

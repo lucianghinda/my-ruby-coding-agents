@@ -375,6 +375,17 @@ claude plugin install readiness-to-merge@my-ruby-coding-agents
 
 Then `/readiness-to-merge 1234`. The project-specific parts come from the project: add a **Merge readiness** section to `AGENTS.md` or `CLAUDE.md` naming the production evidence source (an agent, skill or MCP that answers questions about production), the commands CI runs, the commit rules and where reports go. Without a production source, every risk says "no production data" rather than a guess. See the [readiness-to-merge skill](plugins/readiness-to-merge/skills/readiness-to-merge/SKILL.md).
 
+## The agents as a plugin
+
+The `chief-of-staff` plugin ships every agent `install` writes for Claude Code, plus a `chief-of-staff` skill as the front door: it routes a request to the right agent and covers the `chief_of_staff` jobs (main focus, week plan, log, update drafts, showcase, "what now"). Drafts only; it never sends, posts, pushes or merges.
+
+```sh
+claude plugin marketplace add lucianghinda/my-ruby-coding-agents
+claude plugin install chief-of-staff@my-ruby-coding-agents
+```
+
+The plugin's agents are named `chief-of-staff:<name>` and are generated from `templates/agents/` with `bundle exec rake plugin_agents`, using the `models.yml` defaults, with no memory line and no hooks. Pick one way to install: with both the gem's agents and the plugin you get two copies of each agent (`rails_implementer` and `chief-of-staff:rails_implementer`) that can drift apart. Use the gem for agent memory, your own models and the delegation guide. Codex plugins cannot ship agents, so in Codex the plugin carries the skill only; run `my-ruby-coding-agents install` for the agents. See [plugins/chief-of-staff/README.md](plugins/chief-of-staff/README.md).
+
 ## Notes folder
 
 The skills and `chief_of_staff` write documents and the work log to `NOTES_FOLDER`, a folder you pick outside every repository, so nothing they write turns up in a commit. One folder per project or job works well:

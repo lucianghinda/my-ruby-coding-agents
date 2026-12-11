@@ -12,6 +12,14 @@
   run of the agent against a plain "please fix it" prompt. On 2026-12-11 both
   found every root cause; only the agent wrote regression tests first (5 of 6
   runs, plain 0 of 6), for $0.98 in all.
+- New plugin `chief-of-staff` (0.1.0): every agent `install` writes, for
+  Claude Code without the gem, plus a `chief-of-staff` skill that routes a
+  request to the right agent and covers the week (main focus, plan, log,
+  update and showcase drafts, "what now"). Drafts only. The agent files are
+  generated from `templates/agents/` by `rake plugin_agents` (models.yml
+  defaults, no memory line, no hooks) and a test fails when they drift.
+  Codex plugins cannot ship agents, so in Codex it carries the skill only.
+
 - New plugin `readiness-to-merge`: gets your own open pull request ready to
   merge. A simplify pass, this gem's own PR review, always run (`pr_reviewer`: problem
   statement, alignment, guidance, safety, size) plus a bug-hunting code

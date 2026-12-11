@@ -40,4 +40,16 @@ task :skills do
   end
 end
 
+# The chief-of-staff plugin ships the bundled agents. They are generated from
+# templates/agents/ and committed; a test fails when they drift.
+desc "Render the bundled agents into the chief-of-staff plugin"
+task :plugin_agents do
+  $LOAD_PATH.unshift(File.join(ROOT, "lib"))
+  require "my_ruby_coding_agents"
+
+  dir = File.join(ROOT, "plugins/chief-of-staff/agents")
+  removed = MyRubyCodingAgents::PluginAgents.write(dir)
+  puts "wrote #{dir}#{" (removed #{removed.join(", ")})" unless removed.empty?}"
+end
+
 task default: %i[test skills rubocop]

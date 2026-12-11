@@ -1,0 +1,9 @@
+{
+  "name": "chief-of-staff",
+  "version": "0.1.0",
+  "description": "The Ruby and Rails agent team as a plugin: chief_of_staff (main focus, week plan, log, update and showcase drafts, \"what now\"), the explorers, implementers, reviewers and advisor, plus a chief-of-staff skill that routes a request to the right agent. Agents are generated from the gem's templates. Drafts only; never sends, posts, pushes or merges.",
+  "author": { "name": "Lucian Ghinda" },
+  "repository": "https://github.com/lucianghinda/my-ruby-coding-agents",
+  "license": "MIT",
+  "keywords": ["agents", "delegation", "planning", "ruby", "rails"]
+}

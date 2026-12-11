@@ -35,6 +35,9 @@ MyRubyCodingAgents::CLIOptions.parse,Method,MyRubyCodingAgents/CLIOptions.md#met
 MyRubyCodingAgents::CLIOptions.parser,Method,MyRubyCodingAgents/CLIOptions.md#method-c-parser
 MyRubyCodingAgents::CLIOptions.show_help,Method,MyRubyCodingAgents/CLIOptions.md#method-c-show_help
 MyRubyCodingAgents::CLIOptions.user_with_dir?,Method,MyRubyCodingAgents/CLIOptions.md#method-c-user_with_dir-3F
+MyRubyCodingAgents::PluginAgents,Module,MyRubyCodingAgents/PluginAgents.md
+MyRubyCodingAgents::PluginAgents.files,Method,MyRubyCodingAgents/PluginAgents.md#method-c-files
+MyRubyCodingAgents::PluginAgents.write,Method,MyRubyCodingAgents/PluginAgents.md#method-c-write
 MyRubyCodingAgents::Review::ResultFile,Module,MyRubyCodingAgents/Review/ResultFile.md
 MyRubyCodingAgents::Review::ResultFile.SEVERITIES,Constant,MyRubyCodingAgents/Review/ResultFile.md#constant-SEVERITIES
 MyRubyCodingAgents::Review::ResultFile.STATUSES,Constant,MyRubyCodingAgents/Review/ResultFile.md#constant-STATUSES
