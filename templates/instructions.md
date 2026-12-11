@@ -22,7 +22,7 @@ When independent work would benefit from a subagent, use the role that matches t
 - `api_cli_implementer`: implement API and command-line behavior.
 - `evidence_reviewer`: trace source data, attribution, revisions, and derived records.
 - `quality_investigator`: investigate issues using the project's quality tools.
-- `debugger`: find the root cause of a bug, a failing or flaky test, or a regression. It reproduces first, keeps a hypothesis log, proves the cause with a failing test, then makes the smallest fix, and stops after three rejected hypotheses. Use `quality_investigator` to read the project's quality tools and reports, and `advisor` for a second opinion on a question.
+- `debugger`: trace a bug, a failing or flaky test, or a regression to its cause. It reproduces first, keeps a hypothesis log, proves the cause with a failing test, then makes the smallest fix, and stops after three rejected hypotheses. Use `quality_investigator` to read the project's quality tools and reports, and `advisor` for a second opinion on a question.
 - `ui_implementer`: implement interface changes using project design guidance.
 - `security_mapper`: map security-sensitive flows and trust boundaries.
 - `security_reviewer`: review changes for security defects.

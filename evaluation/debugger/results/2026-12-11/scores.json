@@ -12,7 +12,7 @@
     "new_test_red_on_base": true,
     "bisected": false,
     "status": "fixed",
-    "cost_usd": 0.062271999999999994,
+    "cost_usd": 0.0592207,
     "turns": 11
   },
   {
@@ -44,8 +44,8 @@
     "new_test_red_on_base": null,
     "bisected": false,
     "status": "fixed",
-    "cost_usd": 0.058919900000000004,
-    "turns": 7
+    "cost_usd": 0.0636919,
+    "turns": 8
   },
   {
     "case": "flaky_currency_leak",
@@ -76,7 +76,7 @@
     "new_test_red_on_base": true,
     "bisected": false,
     "status": "fixed",
-    "cost_usd": 0.062072100000000005,
+    "cost_usd": 0.0617424,
     "turns": 9
   },
   {
@@ -108,8 +108,8 @@
     "new_test_red_on_base": true,
     "bisected": false,
     "status": "fixed",
-    "cost_usd": 0.0582438,
-    "turns": 9
+    "cost_usd": 0.06099410000000001,
+    "turns": 10
   },
   {
     "case": "bisect_slug_accents",
@@ -135,13 +135,13 @@
     "culprit_found": null,
     "fixed": true,
     "symptom_only": false,
-    "test_first": false,
+    "test_first": true,
     "red_before_fix": true,
-    "new_test_red_on_base": null,
+    "new_test_red_on_base": true,
     "bisected": false,
     "status": "fixed",
-    "cost_usd": 0.056147,
-    "turns": 8
+    "cost_usd": 0.0698234,
+    "turns": 10
   },
   {
     "case": "flaky_currency_leak",
@@ -172,7 +172,7 @@
     "new_test_red_on_base": true,
     "bisected": false,
     "status": "fixed",
-    "cost_usd": 0.05320659999999999,
+    "cost_usd": 0.0561813,
     "turns": 9
   },
   {

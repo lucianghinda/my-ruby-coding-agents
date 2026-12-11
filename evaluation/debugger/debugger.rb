@@ -235,6 +235,8 @@ module Debugger
   # What the model did, read from the reduced trace.
   class Steps
     TEST_SUMMARY = /(\d+) runs?, \d+ assertions?, (\d+) failures?, (\d+) errors?|(\d+) examples?, (\d+) failures?/
+    # A numbered Minitest failure, for output filtered down to the failures.
+    TEST_FAILURE = /^\s*\d+\) (?:Failure|Error):/
     BASH_EDIT = %r{\bsed\s+-i|\bperl\s+-p?i|\bruby\s+-p?i|>>?\s*\S*(?:lib|test)/|\btee\s|\bgit\s+apply\b|\bpatch\b}
     # A Bash command the permission rules stopped; it changed nothing.
     REFUSED = /require[sd]? approval|permission|was blocked|not allowed/i
@@ -257,7 +259,9 @@ module Debugger
     def failing_run?(step)
       return false unless step["tool"] == "Bash"
 
-      step["output"].to_s.scan(TEST_SUMMARY).any? { |match| match.compact.drop(1).map(&:to_i).sum.positive? }
+      output = step["output"].to_s
+      output.match?(TEST_FAILURE) ||
+        output.scan(TEST_SUMMARY).any? { |match| match.compact.drop(1).map(&:to_i).sum.positive? }
     end
 
     def first_source_edit = @trace.index { edit_kind(_1) == :source }

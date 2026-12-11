@@ -10,8 +10,8 @@
   (a symptom trap, a regression to bisect, an order-dependent flaky test),
   hidden checks that catch a symptom-only fix, a deterministic scorer, and a
   run of the agent against a plain "please fix it" prompt. On 2026-12-11 both
-  found every root cause; only the agent wrote regression tests (4 of 6 runs,
-  plain 0 of 6), for $0.61 in all.
+  found every root cause; only the agent wrote regression tests first (5 of 6
+  runs, plain 0 of 6), for $0.98 in all.
 - New plugin `readiness-to-merge`: gets your own open pull request ready to
   merge. A simplify pass, this gem's own PR review, always run (`pr_reviewer`: problem
   statement, alignment, guidance, safety, size) plus a bug-hunting code

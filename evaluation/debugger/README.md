@@ -1,8 +1,8 @@
 # Debugger eval
 
-Measures whether the `debugger` agent finds the root cause of a bug, proves it
-with a failing test before it changes code, and fixes the cause instead of the
-place where the error shows. It compares the agent with a plain "please fix
+Measures whether the `debugger` agent traces a bug to the line that causes
+it, proves it with a failing test before it changes code, and fixes that line
+instead of the place where the error shows. It compares the agent with a plain "please fix
 it" prompt on the same model.
 
 ## Cases
@@ -111,7 +111,8 @@ A change to `lib/` is an Edit or Write tool call on a path under `lib/`, or a
 Bash command that edits a file there (`sed -i`, a redirect, `patch`, ...). A
 failed edit call or a Bash command the permission rules refused is not a
 change. A failing test run is a Bash output with a Minitest or RSpec summary
-that has failures or errors.
+that has failures or errors, or with a numbered Minitest `Failure:` or
+`Error:` line.
 
 ## Add a case
 
@@ -126,9 +127,11 @@ that has failures or errors.
 Three small cases, two rounds per arm, one model. The cases are easy for the
 model: both arms found every root cause (see the results). The eval shows how
 each arm works (test first or not, which red run it relied on), more than
-whether it finds the cause. `test_first` and `red_before_fix` read the order
-of tool calls; an edit made by a script the scorer does not recognise is
-missed. Results are in `results/<date>/`.
+whether it finds the cause, and no session needed `git bisect`. `test_first`
+and `red_before_fix` read the order of tool calls; an edit made by a script
+the scorer does not recognise is missed, and the trace keeps only the first
+1,500 characters of each output, so a test summary at the end of a long
+output can be lost. Results are in `results/<date>/`.
 
 Ideas in the debugger template come from
 [obra/superpowers](https://github.com/obra/superpowers) `systematic-debugging`

@@ -166,6 +166,14 @@ class TestDebuggerScoring < Minitest::Test
     assert_nil Debugger::Steps.new([refused, failed]).first_source_edit
   end
 
+  def test_failures_count_with_or_without_the_summary_line
+    steps = Debugger::Steps.new([])
+
+    assert steps.failing_run?(run_step("  1) Failure:\nTestTerms#test_net [test/test_terms.rb:9]:"))
+    refute steps.failing_run?(run_step(GREEN))
+    refute steps.failing_run?(run_step("Failure: none here"))
+  end
+
   def test_no_library_change_leaves_test_first_unscored
     assert_nil Debugger::Score.new(kase, record([run_step(RED)])).to_h["test_first"]
   end

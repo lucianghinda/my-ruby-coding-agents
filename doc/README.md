@@ -254,9 +254,10 @@ on small fixture pull requests.
 `debugger` takes one bug, failing or flaky test, or regression from report
 to fix. It reproduces first, with a command it ran and saw fail; uses
 `git bisect run` for a regression and the test seed for a flaky test; changes
-no code until it can state the chain from trigger to symptom at `path:line`;
+no code until it can explain each step from cause to failure at `path:line`;
 keeps a hypothesis log in its reply; writes a test and sees it fail before the
-fix; and fixes the root cause, not the place where the error shows. After
+fix; and fixes the line where the value first goes wrong, not the line that
+raised. After
 three rejected hypotheses or three fixes that did not work, it stops and
 reports instead of trying a fourth. It stops at a diagnosis when told to, or
 when the fix would change a deliberate behavior, and it never commits unless

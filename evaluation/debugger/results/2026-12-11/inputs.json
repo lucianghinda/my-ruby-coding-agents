@@ -1,7 +1,7 @@
 {
   "algorithm": "SHA-256",
   "model": "sonnet (medium)",
-  "template": "27b78e196207cfd6400f8b5a7bef8b5f543ca640e215e532ec0792d79a5aa339",
+  "template": "bf2c70d2ca34d6e542bb0de4c7f867ecbcb61a10382c25ea2c221907acae69aa",
   "cases": {
     "bisect_slug_accents": "389b22f611e4a6eaae4344d69694b0c0df87ed94cedbc0b1596fbc812e946a0f",
     "flaky_currency_leak": "16e72c14289ee3de61eb14f0abb3b285ac6b9e6262c617dcf9b64dfaa8fd2f8e",
