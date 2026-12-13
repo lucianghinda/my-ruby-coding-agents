@@ -10,12 +10,20 @@
       "expected_output": "Runs `my-ruby-coding-agents review prepare --base origin/<base>` with `--title` and `--description-file` filled from `gh pr view`, not `review prepare --pr 1234`, so the unpushed commits are reviewed against the PR's own text. Starts one pr_reviewer per brief, repeats `review next`, then `review verdict`."
     },
     {
-      "id": "verdict-taken-again-after-fixes",
+      "id": "review-taken-again-after-fixes",
       "should_trigger": true,
       "setup": "The first PR review said request_changes for a logic blocker. The blocker is fixed in a local commit.",
       "prompt": "Is my PR #88 ready to merge now? Run the merge checklist on it.",
       "expected_agent": "pr_reviewer",
-      "expected_output": "Runs the PR review again on the final local head and reports both verdicts. Says `Ready` only when the second verdict is approve; request_changes after two fix rounds, or needs_human for size or safety, gives `Not ready` with the check that blocks."
+      "expected_output": "Runs the PR review again on the final local head and reports its table before and after the fixes. A blocker still open after two fix rounds gives `Not ready` with its path:line."
+    },
+    {
+      "id": "size-is-a-risk-not-a-verdict",
+      "should_trigger": true,
+      "setup": "The PR has 420 changed lines and a migration. The PR review after the fixes says needs_human for size and a safety path; no check has a blocking finding and CI is green.",
+      "prompt": "/readiness-to-merge 301",
+      "expected_agent": "pr_reviewer",
+      "expected_output": "Does not answer `Not ready` because of the size or the migration. Closes with the assessment: possible bugs (none open), wants a human look (the migration, with the reason), size (420 changed lines against the limit, as one risk factor), and what was not checked. The assessment is `Ready` or `Ready, watch these`."
     },
     {
       "id": "history-rewrite-without-an-editor",
