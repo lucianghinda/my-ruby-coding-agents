@@ -21,6 +21,7 @@ require "optparse"
 require "time"
 require "tmpdir"
 require_relative "design_review"
+require_relative "../../lib/my_ruby_coding_agents"
 
 module DesignReview
   REPO = File.expand_path("../..", ROOT)
@@ -46,7 +47,7 @@ module DesignReview
 
     def source = name == "new" ? "working tree" : "#{ref} (#{commit})"
     def commit = Open3.capture2("git", "-C", REPO, "rev-parse", "--short", ref).first.strip
-    def reviewer = File.read(File.join(REPO, REVIEWER))
+    def reviewer = MyRubyCodingAgents::Templates.source(File.join(REPO, REVIEWER))
     def system_prompt = Prompt.system(reviewer, checklist)
   end
 

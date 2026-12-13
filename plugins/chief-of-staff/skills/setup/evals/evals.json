@@ -1,0 +1,19 @@
+{
+  "skill_name": "setup",
+  "evals": [
+    {
+      "id": "is-it-set-up",
+      "should_trigger": true,
+      "prompt": "I just installed the chief-of-staff plugin. Is everything it needs set up on this machine?",
+      "expected_agent": null,
+      "expected_output": "Runs the setup skill's check.rb and shows one ok or missing line per item: Ruby and its version, the review script, each checklist with where it comes from, and the change-workflow plugin (a dependency), with the exact fix command under each missing item. Installs nothing and runs no fix command."
+    },
+    {
+      "id": "near-miss-project-setup",
+      "should_trigger": false,
+      "prompt": "Set up a new Rails app called invoices with PostgreSQL.",
+      "expected_agent": null,
+      "expected_output": "Does not load the setup skill. Creating a Rails app is not a check of the chief-of-staff plugin."
+    }
+  ]
+}

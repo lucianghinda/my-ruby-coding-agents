@@ -39,3 +39,19 @@ jobs:
       - name: Report decision coverage
         if: always() && hashFiles('.branchproof/coverage.json') != ''
         run: bundle exec branchproof report .branchproof/coverage.json --format github --top 10
+
+  # The chief-of-staff plugin's review script runs with plain Ruby, no gem,
+  # and supports an older Ruby than the gem does. Check only that script.
+  plugin-review-script:
+    runs-on: ubuntu-latest
+    name: chief-of-staff review script on Ruby 3.4
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+      - name: Run the review script end to end
+        run: ruby plugins/chief-of-staff/skills/pr-review/test/review_script_test.rb

@@ -12,6 +12,32 @@
   run of the agent against a plain "please fix it" prompt. On 2026-12-11 both
   found every root cause; only the agent wrote regression tests first (5 of 6
   runs, plain 0 of 6), for $0.98 in all.
+- New plugin `chief-of-staff` (0.1.0): every agent `install` writes, for
+  Claude Code without the gem, plus a `chief-of-staff` skill that routes a
+  request to the right agent and covers the week (main focus, plan, log,
+  update and showcase drafts, "what now"). Drafts only. The agent files are
+  generated from `templates/agents/` by `rake plugin_agents` (models.yml
+  defaults, no memory line, no hooks) and a test fails when they drift.
+  Codex plugins cannot ship agents, so in Codex it carries the skills only.
+- `chief-of-staff` needs no gem: its `pr-review` skill carries the `review`
+  command as a plain Ruby script (Ruby 3.4 or newer, standard library
+  only), and it ships both checklists, read when neither the notes folder
+  nor the project's `docs/` has them. `rake plugin_agents` copies both from
+  `lib/` and `docs/`; a test fails when they drift.
+- `chief-of-staff` declares `change-workflow` in `dependencies` (plugin
+  manifest and marketplace entry), so one install brings both in Claude Code.
+- New skill `/chief-of-staff:setup`: checks Ruby, the review script, where
+  each checklist comes from and `change-workflow`, one `ok` or `missing`
+  line each with the fix command. Installs nothing.
+- Agent templates use `{{review}}`, `{{review_prepare}}`,
+  `{{design_checklist}}` and `{{rails_risk_checklist}}`, so the gem and the
+  plugin render the same template with their own words. `install` output
+  is unchanged.
+- CI runs the chief-of-staff review script end to end on Ruby 3.4, the
+  oldest Ruby it supports (`skills/pr-review/test/`, also in `rake skills`).
+- `review` takes the program name it prints and a fallback folder for the
+  checklists; the gem's command behaves as before.
+- The advisor skill accepts `chief-of-staff:advisor` as well as `advisor`.
 - New plugin `readiness-to-merge`: gets your own open pull request ready to
   merge. A simplify pass, this gem's own PR review, always run (`pr_reviewer`: problem
   statement, alignment, guidance, safety, size) plus a bug-hunting code

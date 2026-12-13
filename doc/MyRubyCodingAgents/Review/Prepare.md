@@ -23,5 +23,7 @@ Writes the bundle for pull request pr_number, or for local commits from base
 to HEAD. title and description replace the ones read. out is the bundle
 folder. Returns the Bundle.
 
-### `initialize(root:, runner: Git::RUNNER, notes: ENV.fetch("NOTES_FOLDER", ""))` <a id="method-i-initialize"></a> <a id="initialize-instance_method"></a>
+### `initialize(root:, runner: Git::RUNNER, notes: ENV.fetch("NOTES_FOLDER", ""), fallback: nil)` <a id="method-i-initialize"></a> <a id="initialize-instance_method"></a>
+fallback is a folder with copies of NOTES_GUIDANCE, or nil. A copy is read
+only when neither the notes folder nor the repository has that file.
 - **@return** [Prepare] a new instance of Prepare

@@ -14,10 +14,13 @@ module MyRubyCodingAgents
       # Guidance kept in the notes folder, read before the repository's copy.
       NOTES_GUIDANCE = ["design-checklist.md", "rails-risk-checklists.md"].freeze
 
-      def initialize(root:, runner: Git::RUNNER, notes: ENV.fetch("NOTES_FOLDER", ""))
+      # fallback is a folder with copies of NOTES_GUIDANCE, or nil. A copy is
+      # read only when neither the notes folder nor the repository has that file.
+      def initialize(root:, runner: Git::RUNNER, notes: ENV.fetch("NOTES_FOLDER", ""), fallback: nil)
         @git = Git.new(File.expand_path(root), runner:)
         @root = @git.root
         @notes = notes
+        @fallback = fallback
       end
 
       # Writes the bundle for pull request pr_number, or for local commits from
@@ -76,7 +79,17 @@ module MyRubyCodingAgents
           text = @git.try("git", "show", "#{base}:#{path}")
           ["guidance/#{path}", text] if text
         end
-        (notes_guidance + repo).to_h
+        found = (notes_guidance + repo).to_h
+        found.merge(fallback_guidance(found.keys.map { |path| File.basename(path) }))
+      end
+
+      def fallback_guidance(found_names)
+        return {} unless @fallback
+
+        (NOTES_GUIDANCE - found_names).filter_map do |name|
+          path = File.join(@fallback, name)
+          ["guidance/plugin/#{name}", File.read(path)] if File.file?(path)
+        end.to_h
       end
 
       def notes_guidance

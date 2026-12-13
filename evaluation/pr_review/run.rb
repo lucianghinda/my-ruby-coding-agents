@@ -25,6 +25,9 @@ module PrReview
   TEMPLATE = File.join(REPO, "templates/agents/pr_reviewer.md")
   ARMS = { "single" => 1, "multi" => 3 }.freeze
 
+  # The reviewer's instructions: the template body with the gem's words filled in.
+  SYSTEM_PROMPT = Prompt.system(MyRubyCodingAgents::Templates.source(TEMPLATE)).freeze
+
   # One `claude -p` call with no tools.
   class ClaudeReviewer
     TIMEOUT_SECONDS = 600
@@ -112,7 +115,7 @@ module PrReview
       return JSON.parse(File.read(path)) if File.exist?(path)
       return unless @reviewer
 
-      save(path, run, @reviewer.call(Prompt.system(File.read(TEMPLATE)), Prompt.user(plan, run, @kase)))
+      save(path, run, @reviewer.call(SYSTEM_PROMPT, Prompt.user(plan, run, @kase)))
     end
 
     def save(path, run, result) # rubocop:disable Metrics/AbcSize
@@ -307,12 +310,12 @@ module PrReview
                  reviewer: ClaudeReviewer.new(model: options[:model], effort: options[:effort])).call
     end
 
-    def self.print_prompt(case_id, check) # rubocop:disable Metrics/AbcSize
+    def self.print_prompt(case_id, check)
       kase = Case.all.find { |candidate| candidate.id == case_id } or abort "no case #{case_id}"
       Dir.mktmpdir("pr-review-prompt-") do |dir|
         plan = MyRubyCodingAgents::Review::Plan.new(Fixture.build(kase, dir, logic_runs: 3))
         run = plan.runs.find { |candidate| candidate.check == check } or abort "no check #{check}"
-        puts Prompt.system(File.read(TEMPLATE)), "\n----- user -----\n", Prompt.user(plan, run, kase)
+        puts SYSTEM_PROMPT, "\n----- user -----\n", Prompt.user(plan, run, kase)
       end
     end
   end

@@ -32,12 +32,27 @@ Branchproof::RakeTask.new(:branchproof) do |task|
   task.minimum = %w[decision=100 mcdc=100 decision_table=100]
 end
 
-# The change-workflow skills keep their own Minitest suites next to their scripts.
-desc "Run the change-workflow skills' own tests"
+# Plugin skills with scripts keep their own Minitest suites next to them.
+desc "Run the plugin skills' own tests"
 task :skills do
-  Dir[File.join(ROOT, "plugins/change-workflow/skills/*/test/*_test.rb")].each do |file|
+  Dir[File.join(ROOT, "plugins/{change-workflow,chief-of-staff}/skills/*/test/*_test.rb")].each do |file|
     sh RbConfig.ruby, "-I#{File.dirname(file)}", file
   end
+end
+
+# The chief-of-staff plugin ships the bundled agents, the review script and
+# the two checklists. They are generated from templates/agents/,
+# lib/my_ruby_coding_agents/review/ and docs/, and committed; a test fails
+# when they drift.
+desc "Render the bundled agents, review script and checklists into the chief-of-staff plugin"
+task :plugin_agents do
+  $LOAD_PATH.unshift(File.join(ROOT, "lib"))
+  require "my_ruby_coding_agents"
+
+  plugin = File.join(ROOT, "plugins/chief-of-staff")
+  removed = MyRubyCodingAgents::PluginAgents.write(File.join(plugin, "agents")) +
+            MyRubyCodingAgents::PluginFiles.write(plugin)
+  puts "wrote #{plugin}#{" (removed #{removed.join(", ")})" unless removed.empty?}"
 end
 
 task default: %i[test skills rubocop]

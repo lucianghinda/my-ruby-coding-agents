@@ -1,0 +1,3 @@
+interface:
+  display_name: "Chief of staff setup"
+  short_description: "Check Ruby, the review script, the checklists and the optional change-workflow plugin. Installs nothing."

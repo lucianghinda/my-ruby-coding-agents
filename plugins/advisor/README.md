@@ -5,7 +5,7 @@ A second-opinion workflow for Claude Code and Codex. The lead agent keeps doing 
 The plugin has three parts:
 
 - `skills/advisor/SKILL.md`: the protocol. It defines `/advisor`, the four checkpoints, the briefing, and what to do with each verdict.
-- The `advisor` subagent is not in the plugin. `my-ruby-coding-agents install` writes it to `.claude/agents/advisor.md` and `.codex/agents/advisor.toml` from the gem's `templates/agents/advisor.md`.
+- The `advisor` subagent is not in the plugin. `my-ruby-coding-agents install` writes it to `.claude/agents/advisor.md` and `.codex/agents/advisor.toml` from the gem's `templates/agents/advisor.md`. The `chief-of-staff` plugin also ships it, as `chief-of-staff:advisor`; the skill accepts either name.
 - `hooks/hooks.json` and `scripts/advisor_hook.rb`: four hooks that give the skill memory and a reminder. `SessionStart` tells the model the mode is on, `PostToolUse` marks pending edits, `SubagentStop` logs each consult, and `Stop` nudges once when a turn ends with unreviewed edits.
 
 Shell tools are tracked conservatively because a shell command can change files without an edit tool; read-only shell commands can therefore also trigger the reminder. Git exclusions are resolved through `git rev-parse`, which supports linked worktrees. If Git is unavailable or the directory is not a repository, the mode still works but `.advisor/` is not automatically excluded. Live hook behavior depends on the host application's hook support and was not integration-tested here.

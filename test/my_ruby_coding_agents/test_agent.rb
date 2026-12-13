@@ -13,6 +13,18 @@ class TestAgent < Minitest::Test
     assert_equal "Read the app and explain the workflow.", agent.body
   end
 
+  def test_fills_body_placeholders_from_the_given_text
+    source = AgentFixture::SOURCE.sub("Read the app", "Run {{review}} on the app")
+    agent = MyRubyCodingAgents::Agent.parse(source, models: AgentFixture.models, text: { "review" => "the script" })
+    assert_equal "Run the script on the app and explain the workflow.", agent.body
+  end
+
+  def test_rejects_a_placeholder_without_text
+    source = AgentFixture::SOURCE.sub("Read the app", "Run {{review}} on the app")
+    error = assert_raises(ArgumentError) { MyRubyCodingAgents::Agent.parse(source, models: AgentFixture.models) }
+    assert_equal "no text for {{review}}", error.message
+  end
+
   def test_resolves_models_and_efforts_from_tier
     agent = AgentFixture.agent(AgentFixture::SOURCE.sub("tier: fast", "tier: strong"))
     assert_equal %w[gpt-6.1-sol high opus high],
