@@ -45,7 +45,7 @@ class TestChiefOfStaffPluginFiles < Minitest::Test
 
   def test_skill_names_only_agents_the_plugin_ships
     shipped = Dir.children(AGENTS).map { |file| File.basename(file, ".md") }
-    named = File.read(SKILL).scan(/`(?:chief-of-staff:)?([a-z]+_[a-z_]+|advisor)`/).flatten.uniq
+    named = File.read(SKILL).scan(/`(?:chief-of-staff:)?([a-z]+_[a-z_]+|advisor|debugger)`/).flatten.uniq
     assert_empty named - shipped
     assert_empty shipped - named, "the skill should route to every shipped agent"
   end

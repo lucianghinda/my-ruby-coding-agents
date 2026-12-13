@@ -35,6 +35,7 @@ It works only in the notes folder (`$NOTES_FOLDER`). If `NOTES_FOLDER` is empty 
 | Implement Ruby, gem, CLI or Rails behaviour | `rails_implementer` |
 | Implement API or command-line behaviour | `api_cli_implementer` |
 | Implement a UI change | `ui_implementer` |
+| Find the root cause of a bug, a failing or flaky test, or a regression, then fix it | `debugger` |
 | Design or write tests, no app code | `test_designer` |
 | Review a diff or plan for coherence | `coherence_reviewer` |
 | Review a change for security defects | `security_reviewer` |

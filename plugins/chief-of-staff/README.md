@@ -2,7 +2,7 @@
 
 The gem's agent team as a plugin, for people who do not want to install the gem.
 
-- `agents/`: every agent that `my-ruby-coding-agents install` writes for Claude Code: `chief_of_staff`, the explorers and mappers, the implementers, the reviewers and `advisor`.
+- `agents/`: every agent that `my-ruby-coding-agents install` writes for Claude Code: `chief_of_staff`, the explorers and mappers, the implementers, `debugger`, the reviewers and `advisor`.
 - `skills/chief-of-staff/SKILL.md`: the front door. It routes a request to one agent and covers the `chief_of_staff` jobs: main focus, week plan, log, update drafts, showcase and "what now". Drafts only; it never sends, posts, pushes or merges.
 
 ## Install
