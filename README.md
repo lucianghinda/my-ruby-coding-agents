@@ -223,7 +223,7 @@ result and writes `verdict.json` and a table in `verdict.md`:
 
 | Verdict | When |
 | --- | --- |
-| `request_changes` | a blocking finding in problem statement, alignment, logical correctness or expert guidance |
+| `request_changes` | a blocking finding in problem statement, alignment, logical correctness or expert guidance, also when another result is still missing (the table names the missing run) |
 | `needs_human` | otherwise, when a result is missing or invalid, a safety path or change type was hit, or the size is over the limit |
 | `approve` | every check passed and the size is within the limit |
 

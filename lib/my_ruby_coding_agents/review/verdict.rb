@@ -7,7 +7,9 @@ module MyRubyCodingAgents
     # Decides the verdict from the bundle and the check results, in code.
     #
     #   request_changes  a blocking finding in problem_statement, alignment,
-    #                    logical_correctness or expert_guidance
+    #                    logical_correctness or expert_guidance, also when
+    #                    another result is missing or invalid: a known
+    #                    blocker is never hidden
     #   needs_human      otherwise, when a result is missing or invalid (fail
     #                    closed), a safety path or change type was hit, or the
     #                    size is over the limit
@@ -72,15 +74,40 @@ module MyRubyCodingAgents
         invalid(check, e.message)
       end
 
-      # Every logical_correctness run must be valid; their findings add up.
+      # The findings of every valid logical_correctness run add up. A run that
+      # is missing or invalid makes the row invalid (fail closed), unless a
+      # valid run holds a blocker: then the row fails and its note names the
+      # run, so a known blocker is never hidden.
       def logic_row
-        runs = @plan.runs.select { |run| run.check == Plan::LOGIC }
-        results = runs.map { |run| @plan.result(run) }
-        findings = results.flat_map(&:findings)
+        findings = logic_runs.flat_map { |run| valid_findings(run) }
+        return logic(findings, @plan.result(logic_runs.last).summary) if broken_logic.empty?
+        return invalid(Plan::LOGIC, broken_logic).with(findings:) unless findings.any?(&:blocker?)
+
+        logic(findings, "known blocker, review incomplete: #{broken_logic}")
+      end
+
+      def logic(findings, note)
         status = findings.any?(&:blocker?) ? "fail" : "pass"
-        Row.new(check: Plan::LOGIC, status:, findings:, note: "#{runs.size} run(s): #{results.last.summary}")
+        Row.new(check: Plan::LOGIC, status:, findings:, note: "#{logic_runs.size} run(s): #{note}")
+      end
+
+      def logic_runs = @logic_runs ||= @plan.runs.select { |run| run.check == Plan::LOGIC }
+
+      # The logic runs whose result cannot be used, each with its reason.
+      def broken_logic = @broken_logic ||= logic_runs.filter_map { |run| broken_run(run) }.join("; ")
+
+      # Why a run's result cannot be used, or nil when it is valid.
+      def broken_run(run)
+        @plan.result(run)
+        nil
       rescue ResultFile::Invalid => e
-        invalid(Plan::LOGIC, e.message)
+        "run #{run.number} #{e.message}"
+      end
+
+      def valid_findings(run)
+        @plan.result(run).findings
+      rescue ResultFile::Invalid
+        []
       end
 
       # Paths are matched in code; change types come from the safety model check.
