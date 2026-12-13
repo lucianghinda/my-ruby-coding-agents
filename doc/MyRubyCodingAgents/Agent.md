@@ -35,11 +35,16 @@ Returns the value of attribute tier.
 Returns the value of attribute tools.
 
 ## Public Class Methods
+### `fill(source, text)` <a id="method-c-fill"></a> <a id="fill-class_method"></a>
+source with each {{placeholder}} replaced by its words from text. Raises
+ArgumentError for a placeholder that text has no words for.
+
 ### `load(path, models:, text: {})` <a id="method-c-load"></a> <a id="load-class_method"></a>
 Not documented.
 
 ### `parse(source, models:, text: {})` <a id="method-c-parse"></a> <a id="parse-class_method"></a>
-text maps each {{placeholder}} in the body to the words that replace it.
+text maps each {{placeholder}} in the description and the body to the words
+that replace it.
 
 ## Public Instance Methods
 ### `claude_effort()` <a id="method-i-claude_effort"></a> <a id="claude_effort-instance_method"></a>

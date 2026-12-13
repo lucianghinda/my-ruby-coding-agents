@@ -1,6 +1,6 @@
 ---
 name: pr_reviewer
-description: Run one check of a local pull request review (problem statement, alignment, logical correctness, expert guidance or safety) on a bundle from `review prepare`, and write one JSON result. Code decides the verdict; nothing is posted.
+description: Run one check of a local pull request review (problem statement, alignment, logical correctness, expert guidance or safety) on a bundle from {{review_prepare}}, and write one JSON result. Code decides the verdict; nothing is posted.
 tier: review
 tools: Read, Grep, Glob, Write
 ---

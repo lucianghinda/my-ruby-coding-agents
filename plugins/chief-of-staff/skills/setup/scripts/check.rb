@@ -4,7 +4,7 @@
 # line per item, ok or missing, with the command that fixes a missing item.
 # Exits 0 when every required item is ok, 1 otherwise.
 #
-# Written for any Ruby, so it can report an old one: no syntax newer than 2.3.
+# Written for old Ruby too, so it can report one: checked on 2.6.
 
 require "json"
 require "open3"

@@ -27,22 +27,23 @@ module MyRubyCodingAgents
     def claude_model = tier.claude_model
     def claude_effort = tier.claude_effort
 
-    # text maps each {{placeholder}} in the body to the words that replace it.
+    # text maps each {{placeholder}} in the description and the body to the
+    # words that replace it.
     def self.parse(source, models:, text: {})
       metadata, body = split(source)
       check_fields(metadata.keys.map(&:to_s))
-      new(name: metadata["name"], description: metadata["description"], tier: models.fetch(metadata["tier"]),
-          tools: metadata["tools"], body: fill(body, text))
+      new(name: metadata["name"], description: fill(metadata["description"].to_s, text),
+          tier: models.fetch(metadata["tier"]), tools: metadata["tools"], body: fill(body, text))
     end
 
+    # source with each {{placeholder}} replaced by its words from text.
     # Raises ArgumentError for a placeholder that text has no words for.
-    def self.fill(body, text)
-      body.gsub(PLACEHOLDER) do
+    def self.fill(source, text)
+      source.gsub(PLACEHOLDER) do
         key = Regexp.last_match(1)
         text.fetch(key) { raise ArgumentError, "no text for {{#{key}}}" }
       end
     end
-    private_class_method :fill
 
     # Returns the frontmatter mapping and the body text.
     def self.split(source)

@@ -27,14 +27,13 @@
 - New skill `/chief-of-staff:setup`: checks Ruby, the review script, where
   each checklist comes from and the optional `change-workflow` plugin, one
   `ok` or `missing` line each with the fix command. Installs nothing.
-- Agent templates use `{{review}}`, `{{design_checklist}}` and
-  `{{rails_risk_checklist}}`, so the gem and the plugin render the same
-  template with their own words. `install` output is unchanged apart from
-  a shorter `pr_reviewer` description.
+- Agent templates use `{{review}}`, `{{review_prepare}}`,
+  `{{design_checklist}}` and `{{rails_risk_checklist}}`, so the gem and the
+  plugin render the same template with their own words. `install` output
+  is unchanged.
 - `review` takes the program name it prints and a fallback folder for the
   checklists; the gem's command behaves as before.
 - The advisor skill accepts `chief-of-staff:advisor` as well as `advisor`.
-
 - New plugin `readiness-to-merge`: gets your own open pull request ready to
   merge. A simplify pass, this gem's own PR review, always run (`pr_reviewer`: problem
   statement, alignment, guidance, safety, size) plus a bug-hunting code

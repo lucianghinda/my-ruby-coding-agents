@@ -14,8 +14,16 @@ class TestPluginAgents < Minitest::Test
   def test_pr_reviewer_points_at_the_plugin_script_and_the_gem_keeps_its_command
     plugin = MyRubyCodingAgents::PluginAgents.files.fetch("pr_reviewer.md")
     assert_includes plugin, '`ruby "${CLAUDE_PLUGIN_ROOT}/skills/pr-review/scripts/review.rb" prepare`'
+    assert_includes plugin, "on a bundle from `review.rb prepare` (the pr-review skill)"
     refute_includes plugin, "my-ruby-coding-agents review"
     assert_includes gem_body("pr_reviewer"), "`my-ruby-coding-agents review prepare`"
+  end
+
+  def test_template_source_fills_the_gem_words_for_the_evaluations
+    path = File.join(MyRubyCodingAgents::Templates::AGENTS_DIR, "pr_reviewer.md")
+    source = MyRubyCodingAgents::Templates.source(path)
+    assert_includes source, "on a bundle from `my-ruby-coding-agents review prepare`"
+    refute_match(/\{\{\w+\}\}/, source)
   end
 
   def test_plugin_checklists_fall_back_to_the_plugin_copy_after_notes_and_docs

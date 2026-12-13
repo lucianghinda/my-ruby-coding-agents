@@ -29,6 +29,7 @@ MyRubyCodingAgents::Templates.TEXT,Constant,MyRubyCodingAgents/Templates.md#cons
 MyRubyCodingAgents::Templates.agents,Method,MyRubyCodingAgents/Templates.md#method-c-agents
 MyRubyCodingAgents::Templates.instructions,Method,MyRubyCodingAgents/Templates.md#method-c-instructions
 MyRubyCodingAgents::Templates.models,Method,MyRubyCodingAgents/Templates.md#method-c-models
+MyRubyCodingAgents::Templates.source,Method,MyRubyCodingAgents/Templates.md#method-c-source
 MyRubyCodingAgents::Review,Module,MyRubyCodingAgents/Review.md
 MyRubyCodingAgents::CLIOptions,Module,MyRubyCodingAgents/CLIOptions.md
 MyRubyCodingAgents::CLIOptions.add_install_options,Method,MyRubyCodingAgents/CLIOptions.md#method-c-add_install_options
@@ -89,6 +90,7 @@ MyRubyCodingAgents::Agent.claude_model,Method,MyRubyCodingAgents/Agent.md#method
 MyRubyCodingAgents::Agent.codex_effort,Method,MyRubyCodingAgents/Agent.md#method-i-codex_effort
 MyRubyCodingAgents::Agent.codex_model,Method,MyRubyCodingAgents/Agent.md#method-i-codex_model
 MyRubyCodingAgents::Agent.initialize,Method,MyRubyCodingAgents/Agent.md#method-i-initialize
+MyRubyCodingAgents::Agent.fill,Method,MyRubyCodingAgents/Agent.md#method-c-fill
 MyRubyCodingAgents::Agent.load,Method,MyRubyCodingAgents/Agent.md#method-c-load
 MyRubyCodingAgents::Agent.parse,Method,MyRubyCodingAgents/Agent.md#method-c-parse
 MyRubyCodingAgents::Agent.body,Attribute,MyRubyCodingAgents/Agent.md#attribute-i-body

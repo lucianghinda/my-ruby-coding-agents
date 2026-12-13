@@ -24,13 +24,13 @@ Not documented.
 Not documented.
 
 ### `TEXT` <a id="constant-TEXT"></a> <a id="TEXT-constant"></a>
-The words for the placeholders in the agent bodies, as `install` writes them.
-The chief-of-staff plugin renders the same templates with its own words
+The words for the placeholders in the agent templates, as `install` writes
+them. The chief-of-staff plugin renders the same templates with its own words
 (PluginAgents::TEXT).
 
 ## Public Class Methods
 ### `agents(models, text = TEXT)` <a id="method-c-agents"></a> <a id="agents-class_method"></a>
-Agents sorted by file name, with models resolved from their tiers and the body
+Agents sorted by file name, with models resolved from their tiers and the
 placeholders filled from text.
 
 ### `instructions(models, agents)` <a id="method-c-instructions"></a> <a id="instructions-class_method"></a>
@@ -39,3 +39,7 @@ the tier table and the agents' tiers.
 
 ### `models()` <a id="method-c-models"></a> <a id="models-class_method"></a>
 Not documented.
+
+### `source(path, text = TEXT)` <a id="method-c-source"></a> <a id="source-class_method"></a>
+The template file at path with its placeholders filled from text, for the
+evaluations that send a template to a model as it is.

@@ -15,6 +15,7 @@ module MyRubyCodingAgents
     # Claude Code replaces ${CLAUDE_PLUGIN_ROOT} in a plugin agent's body.
     TEXT = {
       "review" => "ruby \"#{ROOT}/#{PluginFiles::SCRIPT}\"",
+      "review_prepare" => "`review.rb prepare` (the pr-review skill)",
       "design_checklist" => "#{Templates::TEXT["design_checklist"]}, " \
                             "else the plugin's copy `#{ROOT}/#{PluginFiles::CHECKLIST_DIR}/design-checklist.md`",
       "rails_risk_checklist" => "#{Templates::TEXT["rails_risk_checklist"]}, " \

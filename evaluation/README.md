@@ -34,6 +34,10 @@ from `tasks.json`, ignoring its model tier metadata; the model remains Luna in
 both conditions. Do not give either agent the rubric, results, other fixtures,
 or the parent conversation. Do not execute fixtures or change application code.
 
+Templates hold placeholders (`{{review}}`, `{{design_checklist}}`, ...). Give the
+role agent the filled text, `MyRubyCodingAgents::Templates.source(path)` or the
+file `install` writes, not the raw template.
+
 Use this common instruction before the task request:
 
 > Read only the named fixture [and, for the role condition, the named role
