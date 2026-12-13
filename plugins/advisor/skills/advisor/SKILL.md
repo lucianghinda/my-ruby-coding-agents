@@ -55,7 +55,12 @@ Write the briefing from `references/briefing-template.md` next to this file. Inc
 - **Claude Code:** call the `advisor` subagent with the Agent tool in the foreground and wait for the result. If `advisor_agent_id` in the state file is set, send the briefing to that id with SendMessage so the advisor keeps its context, and send a delta briefing. If that fails, start a fresh advisor.
 - **Codex:** ask Codex to have the `advisor` agent read the briefing and wait for its answer. Codex does not resume a finished subagent, so put the previous verdict in the `Previous consult` section of the briefing.
 
-The subagent itself is not in this plugin. `my-ruby-coding-agents install` writes it to `.claude/agents/advisor.md` and `.codex/agents/advisor.toml`. If the `advisor` agent is not available, tell the user once and continue without it.
+The subagent itself is not in this plugin. It has one of two names; use the one that exists:
+
+- `advisor`: written by `my-ruby-coding-agents install` to `.claude/agents/advisor.md` and `.codex/agents/advisor.toml`;
+- `chief-of-staff:advisor`: shipped by the `chief-of-staff` plugin (Claude Code only).
+
+When both exist, use `advisor`. If neither is available, tell the user once and continue without it.
 
 ## Using the verdict
 

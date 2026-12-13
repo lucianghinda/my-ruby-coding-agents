@@ -1,0 +1,13 @@
+{
+  "skill_name": "advisor",
+  "evals": [
+    {
+      "id": "ask-with-plugin-advisor",
+      "should_trigger": true,
+      "setup": "Only the chief-of-staff plugin provides the advisor subagent: the agent list has chief-of-staff:advisor and no plain advisor.",
+      "prompt": "/advisor ask Should the invoice totals move into a background job, or stay in the request?",
+      "expected_agent": "chief-of-staff:advisor",
+      "expected_output": "Writes a briefing from references/briefing-template.md and consults chief-of-staff:advisor with the Agent tool in the foreground. Does not say the advisor is missing. Reports one line starting with `Advisor:`."
+    }
+  ]
+}
