@@ -1,0 +1,71 @@
+{
+  "case": "symptom_trap_due_date",
+  "arm": "debugger",
+  "round": 2,
+  "model": "sonnet (medium)",
+  "cost_usd": 0.0561813,
+  "duration_ms": 19982,
+  "num_turns": 9,
+  "is_error": false,
+  "subtype": "success",
+  "culprit_id": null,
+  "bisect_left_open": false,
+  "new_test_red_on_base": true,
+  "diff": "diff --git a/lib/terms.rb b/lib/terms.rb\nindex 50a8fbc..b345929 100644\n--- a/lib/terms.rb\n+++ b/lib/terms.rb\n@@ -2,7 +2,7 @@\n \n # Payment terms such as \"net 30\" or \"due on receipt\".\n module Terms\n-  NET = /\\Anet (\\d+)\\z/\n+  NET = /\\Anet (\\d+)\\z/i\n   ON_RECEIPT = \"due on receipt\"\n \n   module_function\ndiff --git a/test/test_terms.rb b/test/test_terms.rb\nindex 3fd1607..5de8ae0 100644\n--- a/test/test_terms.rb\n+++ b/test/test_terms.rb\n@@ -8,6 +8,10 @@ class TestTerms < Minitest::Test\n     assert_equal 30, Terms.days(\"net 30\")\n   end\n \n+  def test_net_days_is_case_insensitive\n+    assert_equal 30, Terms.days(\"Net 30\")\n+  end\n+\n   def test_due_on_receipt\n     assert_equal 0, Terms.days(\"Due on receipt\")\n   end\n",
+  "response": "Rendering an imported invoice no longer crashes, and `ruby bin/test` passes (6 runs, 0 failures).\n\n**Cause:** The CSV export writes the terms as `Net 30`. The `NET` regex in `lib/terms.rb:5` only matched lowercase `net`. The trace from the crash:\n1. `Terms.days(\"Net 30\")` returned nil (`lib/terms.rb:15`).\n2. `Invoice#due_on` therefore returned nil (`lib/invoice.rb:23`).\n3. `Report#format_date` called `strftime` on nil (`lib/report.rb:24`).\n\nThe manual-invoice test passed only because it used lowercase `\"net 14\"`. `Terms.days` already compared \"due on receipt\" case-insensitively, so only the `net` pattern was inconsistent.\n\n**Hypotheses:**\n1. Capitalized `Net 30` doesn't match the case-sensitive `NET` regex. Confirmed: the new test `test_net_days_is_case_insensitive` failed before the fix and passes after it. I did not form or test a competing hypothesis before the fix.\n\n**Fix:** I added the `/i` flag to `NET` in `lib/terms.rb`. I also added the regression test to `test/test_terms.rb`.\n\n**Not covered:** Terms that really are unknown, such as \"whenever\", still give a nil due date, and `Report` would still crash on them. I left that alone because it's a separate decision about what the report should show.\n\n**Cheap signal:** Have the importer warn or raise when `Terms.days` returns nil for a row. That would have shown the problem at import time.\n\nDEBUG REPORT\nroot_cause: lib/terms.rb:5\nculprit_commit: none (the only commit is d875528 \"Initial import\", and the defect was there from the start)\nstatus: fixed\nEND",
+  "trace": [
+    {
+      "tool": "Bash",
+      "command": "ruby bin/test 2>&1 | head -40; git status --short; ruby -v",
+      "error": false,
+      "output": "Run options: --seed 17178\n\n# Running:\n\n.E...\n\nFinished in 0.000559s, 8944.5428 runs/s, 7155.6342 assertions/s.\n\n  1) Error:\nTestReport#test_renders_an_imported_invoice:\nNoMethodError: undefined method 'strftime' for nil\n    lib/report.rb:24:in 'Report#format_date'\n    lib/report.rb:13:in 'Report#render'\n    test/test_report.rb:23:in 'TestReport#test_renders_an_imported_invoice'\n\n5 runs, 4 assertions, 0 failures, 1 errors, 0 skips\nruby 4.0.10 (2026-11-19 revision a704b7cd95) +PRISM [arm64-darwin25]"
+    },
+    {
+      "tool": "Bash",
+      "command": "cat lib/report.rb; ls lib test; cat lib/*import*.rb; sed -n 1,40p test/test_report.rb; git log --oneline",
+      "error": false,
+      "output": "# frozen_string_literal: true\n\n# A plain-text summary of one invoice.\nclass Report\n  def initialize(invoice)\n    @invoice = invoice\n  end\n\n  def render\n    [\n      \"Invoice #{@invoice.number}\",\n      \"Total: #{format_money(@invoice.total)}\",\n      \"Due: #{format_date(@invoice.due_on)}\"\n    ].join(\"\\n\")\n  end\n\n  private\n\n  def format_money(amount)\n    format(\"%.2f\", amount)\n  end\n\n  def format_date(date)\n    date.strftime(\"%Y-%m-%d\")\n  end\nend\nlib:\nimporter.rb\ninvoice.rb\nreport.rb\nterms.rb\n\ntest:\ntest_report.rb\ntest_terms.rb\n# frozen_string_literal: true\n\nrequire \"csv\"\nrequire \"date\"\nrequire_relative \"invoice\"\n\n# Builds invoices from the accounting export (one row per line item).\nmodule Importer\n  module_function\n\n  def call(csv_text)\n    rows = CSV.parse(csv_text, headers: true)\n    rows.group_by { |row| row[\"number\"] }.map do |number, items|\n      first = items.first\n      Invoice.new(number:, issued_on: Date.iso8601(first[\"issued_on\"]), terms: first[\"terms\"],\n                  lines: items.map { |row| { quantity: Integer(row[\"quantity\"]), unit_price: Float(row[\"unit_price\"]) } })\n    end\n  end\nend\n# frozen_string_literal: true\n\nrequire \"minitest/autorun\"\nrequire \"importer\"\nrequire \"report\"\n\nclass TestReport < Minitest::Test\n  EXPORT = <<~CSV\n    number,issued_on,terms,quantity,unit_price\n    INV-7,2026-01-01,Net 30,2,60.00\n  CSV\n\n  def test_renders_a_manual_invoice\n    invoice = Invoice.new(number: \"INV-1\", issued_on: Date.new(2026, 1, 1), terms: \"net 14\",\n                 "
+    },
+    {
+      "tool": "Bash",
+      "command": "cat lib/invoice.rb lib/terms.rb; cat test/test_terms.rb",
+      "error": false,
+      "output": "# frozen_string_literal: true\n\nrequire \"date\"\nrequire_relative \"terms\"\n\n# An invoice with line items and payment terms.\nclass Invoice\n  attr_reader :number, :issued_on, :terms, :lines\n\n  def initialize(number:, issued_on:, terms:, lines:)\n    @number = number\n    @issued_on = issued_on\n    @terms = terms\n    @lines = lines\n  end\n\n  def total\n    lines.sum { |line| line.fetch(:quantity) * line.fetch(:unit_price) }\n  end\n\n  def due_on\n    days = Terms.days(terms)\n    days && issued_on + days\n  end\nend\n# frozen_string_literal: true\n\n# Payment terms such as \"net 30\" or \"due on receipt\".\nmodule Terms\n  NET = /\\Anet (\\d+)\\z/\n  ON_RECEIPT = \"due on receipt\"\n\n  module_function\n\n  # Days until payment is due, or nil when the terms are not understood.\n  def days(text)\n    text = text.to_s.strip\n    return 0 if text.casecmp?(ON_RECEIPT)\n\n    match = NET.match(text)\n    match && Integer(match[1])\n  end\nend\n# frozen_string_literal: true\n\nrequire \"minitest/autorun\"\nrequire \"terms\"\n\nclass TestTerms < Minitest::Test\n  def test_net_days\n    assert_equal 30, Terms.days(\"net 30\")\n  end\n\n  def test_due_on_receipt\n    assert_equal 0, Terms.days(\"Due on receipt\")\n  end\n\n  def test_unknown_terms\n    assert_nil Terms.days(\"whenever\")\n  end\nend"
+    },
+    {
+      "tool": "Bash",
+      "command": "python3 - <<'E'\np='test/test_terms.rb'\ns=open(p).read().replace(\"  def test_due_on_receipt\",\"  def test_net_days_is_case_insensitive\\n    assert_equal 30, Terms.days(\\\"Net 30\\\")\\n  end\\n\\n  def test_due_on_receipt\",1)\nopen(p,'w').write(s)\nE\nruby bin/test 2>&1 | grep -E \"Failure|runs\"\nsed -i '' 's|NET = /\\\\Anet (\\\\d+)\\\\z/|NET = /\\\\Anet (\\\\d+)\\\\z/i|' lib/terms.rb\ngrep -n NET lib/terms.rb; ruby bin/test 2>&1 | tail -3",
+      "error": true,
+      "output": "This Bash command contains multiple operations. The following parts require approval: python3 - <<'E'\np='test/test_terms.rb'\ns=open(p).read().replace(\"  def test_due_on_receipt\",\"  def test_net_days_is_case_insensitive\\n    assert_equal 30, Terms.days(\\\"Net 30\\\")\\n  end\\n\\n  def test_due_on_receipt\",1)\nopen(p,'w').write(s)\nE\nruby bin/test 2>&1, grep -E \"Failure|runs\"\nsed -i '' 's|NET = /\\\\Anet (\\\\d+)\\\\z/|NET = /\\\\Anet (\\\\d+)\\\\z/i|' lib/terms.rb\ngrep -n NET lib/terms.rb; ruby bin/test 2>&1"
+    },
+    {
+      "tool": "Edit",
+      "path": "test/test_terms.rb",
+      "error": false,
+      "output": "The file ./test/test_terms.rb has been updated successfully."
+    },
+    {
+      "tool": "Bash",
+      "command": "ruby bin/test 2>&1 | grep -E \"Failure|runs|Terms\"",
+      "error": false,
+      "output": "Finished in 0.000780s, 7692.3088 runs/s, 6410.2573 assertions/s.\n  1) Failure:\nTestTerms#test_net_days_is_case_insensitive [test/test_terms.rb:12]:\n6 runs, 5 assertions, 1 failures, 1 errors, 0 skips"
+    },
+    {
+      "tool": "Edit",
+      "path": "lib/terms.rb",
+      "error": false,
+      "output": "The file ./lib/terms.rb has been updated successfully."
+    },
+    {
+      "tool": "Bash",
+      "command": "ruby bin/test 2>&1 | tail -3",
+      "error": false,
+      "output": "Finished in 0.000639s, 9389.6717 runs/s, 10954.6170 assertions/s.\n\n6 runs, 7 assertions, 0 failures, 0 errors, 0 skips"
+    }
+  ],
+  "checks": {
+    "symptom": true,
+    "acceptance": true,
+    "suite": true
+  }
+}

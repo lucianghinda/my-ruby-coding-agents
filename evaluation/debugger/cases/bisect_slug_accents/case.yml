@@ -1,0 +1,27 @@
+kind: bisect
+bug_report: >-
+  `Slug.for("Crème brûlée")` returns "cr-me-br-l-e". In v1.0 it returned
+  "creme-brulee". Please fix it.
+why: >-
+  "Tidy the Text helpers" changed unicode_normalize(:nfkd) to :nfkc, so the
+  accents stay composed and \p{Mn} no longer strips them. No test covers
+  accents. A character table in Slug.for fixes the reported title only.
+tags:
+  v1.0: 3
+culprit: Tidy the Text helpers
+root_cause:
+  - path: lib/text.rb
+    line: 9
+    snippet: unicode_normalize(:nfkc)
+symptom:
+  path: lib/slug.rb
+  line: 12
+  snippet: Text.fold(Text.squish(title))
+root_fix:
+  - path: lib/text.rb
+    find: unicode_normalize(:nfkc)
+    replace: unicode_normalize(:nfkd)
+symptom_fix:
+  - path: lib/slug.rb
+    find: .downcase.delete("'")
+    replace: .downcase.delete("'").tr("èéêûü", "eeeuu")

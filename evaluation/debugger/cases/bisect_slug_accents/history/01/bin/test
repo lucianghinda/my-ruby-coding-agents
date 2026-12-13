@@ -1,0 +1,11 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Runs the tests: ruby bin/test [test files] [--seed N]
+root = File.expand_path("..", __dir__)
+$LOAD_PATH.unshift(File.join(root, "lib"), File.join(root, "test"))
+files, options = ARGV.partition { |arg| arg.end_with?(".rb") }
+files = Dir[File.join(root, "test/**/test_*.rb")] if files.empty?
+ARGV.replace(options)
+require "minitest/autorun"
+files.sort.each { |file| require File.expand_path(file) }

@@ -149,9 +149,9 @@ effort, and description:
 rails_explorer | fast | Codex: gpt-6-luna (low) | Claude: sonnet (low) | Trace a Ruby workflow ...
 ```
 
-The sixteen agents are `rails_explorer`, `contract_mapper`, `test_designer`,
+The seventeen agents are `rails_explorer`, `contract_mapper`, `test_designer`,
 `rails_implementer`, `api_cli_implementer`, `evidence_reviewer`,
-`quality_investigator`, `ui_implementer`, `security_mapper`,
+`quality_investigator`, `debugger`, `ui_implementer`, `security_mapper`,
 `security_reviewer`, `code_archaeologist`, `pr_readiness_checker`,
 `chief_of_staff`, `coherence_reviewer`, `pr_reviewer`, and `advisor`.
 
@@ -250,6 +250,28 @@ deleting or rewriting stored data, what a customer is charged, paid or
 refunded, and secrets.
 [evaluation/pr_review](evaluation/pr_review/README.md) measures the checks
 on small fixture pull requests.
+
+`debugger` takes one bug, failing or flaky test, or regression from report
+to fix. It reproduces first, with a command it ran and saw fail; uses
+`git bisect run` for a regression and the test seed for a flaky test; changes
+no code until it can explain each step from cause to failure at `path:line`;
+keeps a hypothesis log in its reply; writes a test and sees it fail before the
+fix; and fixes the line where the value first goes wrong, not the line that
+raised. After
+three rejected hypotheses or three fixes that did not work, it stops and
+reports instead of trying a fourth. It stops at a diagnosis when told to, or
+when the fix would change a deliberate behavior, and it never commits unless
+asked, and never pushes, deploys or posts. It differs from
+`quality_investigator`, which reads the project's quality tools and reports
+read-only, and from `advisor`, which answers one question and edits nothing.
+[evaluation/debugger](evaluation/debugger/README.md) compares it with a plain
+"please fix it" prompt on fixture bugs with known root causes. Its method
+draws on the `systematic-debugging` skill of
+[obra/superpowers](https://github.com/obra/superpowers) and the `ce-debug`
+skill of
+[EveryInc/compound-engineering-plugin](https://github.com/EveryInc/compound-engineering-plugin)
+(both MIT), on Andreas Zeller's scientific debugging and delta debugging, and
+on David Agans' nine debugging rules. The wording is this project's own.
 
 `advisor` is a read-only consultant for decisions before implementation:
 architecture tradeoffs, ambiguous requirements, a bug that stays unexplained

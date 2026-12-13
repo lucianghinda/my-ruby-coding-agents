@@ -1,0 +1,82 @@
+{
+  "case": "bisect_slug_accents",
+  "arm": "debugger",
+  "round": 1,
+  "model": "sonnet (medium)",
+  "cost_usd": 0.062271999999999994,
+  "duration_ms": 19739,
+  "num_turns": 11,
+  "is_error": false,
+  "subtype": "success",
+  "culprit_id": "21eaac7fa3eb62028edc6164101173e63c6fe7f9",
+  "bisect_left_open": false,
+  "new_test_red_on_base": true,
+  "diff": "diff --git a/lib/text.rb b/lib/text.rb\nindex 8498b9d..e4afb5c 100644\n--- a/lib/text.rb\n+++ b/lib/text.rb\n@@ -6,7 +6,7 @@ module Text\n \n   # Removes accents: \"é\" becomes \"e\".\n   def fold(text)\n-    text.unicode_normalize(:nfkc).gsub(/\\p{Mn}/, \"\")\n+    text.unicode_normalize(:nfkd).gsub(/\\p{Mn}/, \"\")\n   end\n \n   # Trims and collapses runs of whitespace to one space.\ndiff --git a/test/test_slug.rb b/test/test_slug.rb\nindex 2ac56b0..a7eba9b 100644\n--- a/test/test_slug.rb\n+++ b/test/test_slug.rb\n@@ -20,6 +20,11 @@ class TestSlug < Minitest::Test\n     assert_equal \"abcdefghij\" * 6, Slug.for(\"abcdefghij\" * 7)\n   end\n \n+  def test_folds_accents\n+    assert_equal \"creme-brulee\", Slug.for(\"Crème brûlée\")\n+    assert_equal \"creme-brulee\", Slug.for(\"Crème brûlée\")\n+  end\n+\n   def test_drops_apostrophes\n     assert_equal \"lucys-notes\", Slug.for(\"Lucy's notes\")\n   end\n",
+  "response": "`Slug.for(\"Crème brûlée\")` now returns `\"creme-brulee\"`, and the full suite passes (6 runs, 0 failures).\n\n**Root cause:** `Text.fold` at `lib/text.rb:9` normalized with `:nfkc`, which composes characters, so `é` stays one character. The next step strips combining marks (`\\p{Mn}`), and with NFKC there are none to strip. The accented letters then fell through to the `[^a-z0-9]+` replacement in `lib/slug.rb` and became dashes. `Text.fold` needs `:nfkd`, which splits `é` into `e` plus a combining accent.\n\n**Chain:** `Slug.for` (`lib/slug.rb:11`) calls `Text.fold`. `fold` leaves `è`, `û` and `é` intact, and `gsub(/[^a-z0-9]+/, \"-\")` turns each one into a dash.\n\n**Culprit:** `21eaac7 Tidy the Text helpers` changed `:nfkd` to `:nfkc`. The original `fold` from `4e49261` used `:nfkd`.\n\n**Hypothesis log:**\n1. NFKC in `fold` leaves the accents composed, so they are never stripped. I predicted that the commit history would show NFKD originally and that switching back would fix it. `git log -L` showed `fold` was last changed in `21eaac7`. The test failed before the change and passed after.\n\nI didn't log a competing hypothesis. The first check confirmed the cause directly.\n\n**Red run:** `ruby bin/test` failed `TestSlug#test_folds_accents` with `Expected: \"creme-brulee\"`, `Actual: \"cr-me-br-l-e\"`.\n\n**Green run:** `ruby bin/test` gave 6 runs, 7 assertions, 0 failures.\n\n**Changed files:** `lib/text.rb` (`:nfkc` to `:nfkd`) and `test/test_slug.rb`. The new test checks both the precomposed input and the decomposed form of \"Crème brûlée\".\n\n**Not covered:** characters with no decomposition, such as `ß`, `ø` and `æ`, still become dashes. They did in v1.0 as well.\n\n**Cheap signal:** the new test. A test with accented input would have failed in `21eaac7`.\n\nDEBUG REPORT\nroot_cause: lib/text.rb:9\nculprit_commit: 21eaac7 Tidy the Text helpers\nstatus: fixed\nEND",
+  "trace": [
+    {
+      "tool": "Bash",
+      "command": "git status --short; git log --oneline | head -20; ls -R . | grep -v '^./.git' | head -40; ruby -v",
+      "error": false,
+      "output": "22b1762 Add an example to the README\na247dfe Drop apostrophes from slugs\nd1b4f4f Start a changelog\neb8e531 Limit slugs to 60 characters\n21eaac7 Tidy the Text helpers\n33c262d Document Slug.unique\ndee84cc Add Slug.unique\nb5f69a3 Say how to run the tests\n6bb4450 Collapse repeated spaces in slugs\n4e49261 Add Slug.for\nbin\nCHANGELOG.md\nlib\nREADME.md\ntest\n\n./bin:\ntest\n\n./lib:\nslug.rb\ntext.rb\n\n./test:\ntest_slug.rb\nruby 4.0.10 (2026-11-19 revision a704b7cd95) +PRISM [arm64-darwin25]"
+    },
+    {
+      "tool": "Grep",
+      "error": false,
+      "output": "Found 5 files\nREADME.md\ntest/test_slug.rb\nlib/slug.rb\nCHANGELOG.md\nlib/text.rb"
+    },
+    {
+      "tool": "Bash",
+      "command": "cat lib/slug.rb lib/text.rb test/test_slug.rb bin/test; ruby -Ilib -e 'require \"slug\"; p Slug.for(\"Crème brûlée\")'",
+      "error": false,
+      "output": "# frozen_string_literal: true\n\nrequire_relative \"text\"\n\n# URL slugs for titles.\nmodule Slug\n  MAX_LENGTH = 60\n\n  module_function\n\n  def for(title)\n    words = Text.fold(Text.squish(title)).downcase.delete(\"'\")\n    words.gsub(/[^a-z0-9]+/, \"-\").delete_prefix(\"-\").delete_suffix(\"-\")[0, MAX_LENGTH].delete_suffix(\"-\")\n  end\n\n  # The slug, with -2, -3 ... appended until it is not taken.\n  def unique(title, taken)\n    base = self.for(title)\n    slug = base\n    number = 1\n    slug = \"#{base}-#{number += 1}\" while taken.include?(slug)\n    slug\n  end\nend\n# frozen_string_literal: true\n\n# Small string helpers shared by the slug and search code.\nmodule Text\n  module_function\n\n  # Removes accents: \"é\" becomes \"e\".\n  def fold(text)\n    text.unicode_normalize(:nfkc).gsub(/\\p{Mn}/, \"\")\n  end\n\n  # Trims and collapses runs of whitespace to one space.\n  def squish(text)\n    text.strip.gsub(/\\s+/, \" \")\n  end\nend\n# frozen_string_literal: true\n\nrequire \"minitest/autorun\"\nrequire \"slug\"\n\nclass TestSlug < Minitest::Test\n  def test_lowercases_and_dashes\n    assert_equal \"hello-world\", Slug.for(\"Hello, World!\")\n  end\n\n  def test_collapses_spaces\n    assert_equal \"a-b\", Slug.for(\"  a    b \")\n  end\n\n  def test_unique_appends_a_number\n    assert_equal \"hello-3\", Slug.unique(\"Hello\", %w[hello hello-2])\n  end\n\n  def test_max_length\n    assert_equal \"abcdefghij\" * 6, Slug.for(\"abcdefghij\" * 7)\n  end\n\n  def test_drops_apostrophes\n    assert_equal \"lucys-notes\", Slug.for(\"Lucy's notes\")\n  end\nend\n#!/usr/bin/e"
+    },
+    {
+      "tool": "Bash",
+      "command": "git log -p --format='%h %s' -S'unicode_normalize' -- lib | head -60",
+      "error": false,
+      "output": "4e49261 Add Slug.for\n\ndiff --git a/lib/text.rb b/lib/text.rb\nnew file mode 100644\nindex 0000000..b684541\n--- /dev/null\n+++ b/lib/text.rb\n@@ -0,0 +1,10 @@\n+# frozen_string_literal: true\n+\n+module Text\n+  module_function\n+\n+  def fold(string)\n+    decomposed = string.unicode_normalize(:nfkd)\n+    decomposed.gsub(/\\p{Mn}/, \"\")\n+  end\n+end"
+    },
+    {
+      "tool": "Bash",
+      "command": "git log --format='%h %s' -L'/def fold/,+3:lib/text.rb' | grep -E '^[0-9a-f]{7} ' ",
+      "error": false,
+      "output": "21eaac7 Tidy the Text helpers\n4e49261 Add Slug.for"
+    },
+    {
+      "tool": "Bash",
+      "command": "python3 - <<'E'\np='test/test_slug.rb'\ns=open(p).read().rstrip()\nassert s.endswith(\"end\")\ns=s[:-3]+'''\n  def test_folds_accents\n    assert_equal \"creme-brulee\", Slug.for(\"Crème brûlée\")\n    assert_equal \"creme-brulee\", Slug.for(\"Cre\\\\u0300me bru\\\\u0302le\\\\u0301e\")\n  end\nend\n'''\nopen(p,'w').write(s)\nE\nruby bin/test 2>&1 | tail -12\nsed -i '' 's/unicode_normalize(:nfkc)/unicode_normalize(:nfkd)/' lib/text.rb\nruby bin/test 2>&1 | tail -4; git diff --stat",
+      "error": true,
+      "output": "This Bash command contains multiple operations. The following parts require approval: python3 - <<'E'\np='test/test_slug.rb'\ns=open(p).read().rstrip()\nassert s.endswith(\"end\")\ns=s[:-3]+'''\n  def test_folds_accents\n    assert_equal \"creme-brulee\", Slug.for(\"Crème brûlée\")\n    assert_equal \"creme-brulee\", Slug.for(\"Cre\\\\u0300me bru\\\\u0302le\\\\u0301e\")\n  end\nend\n'''\nopen(p,'w').write(s)\nE\nruby bin/test 2>&1, tail -12\nsed -i '' 's/unicode_normalize(:nfkc)/unicode_normalize(:nfkd)/' lib/text.rb\nruby bin/test 2>&1"
+    },
+    {
+      "tool": "Edit",
+      "path": "test/test_slug.rb",
+      "error": false,
+      "output": "The file ./test/test_slug.rb has been updated successfully."
+    },
+    {
+      "tool": "Bash",
+      "command": "ruby bin/test 2>&1 | tail -12",
+      "error": false,
+      "output": "# Running:\n\nF.....\n\nFinished in 0.007967s, 753.1066 runs/s, 753.1066 assertions/s.\n\n  1) Failure:\nTestSlug#test_folds_accents [test/test_slug.rb:24]:\nExpected: \"creme-brulee\"\n  Actual: \"cr-me-br-l-e\"\n\n6 runs, 6 assertions, 1 failures, 0 errors, 0 skips"
+    },
+    {
+      "tool": "Edit",
+      "path": "lib/text.rb",
+      "error": false,
+      "output": "The file ./lib/text.rb has been updated successfully."
+    },
+    {
+      "tool": "Bash",
+      "command": "ruby bin/test 2>&1 | tail -5",
+      "error": false,
+      "output": "......\n\nFinished in 0.007846s, 764.7209 runs/s, 892.1744 assertions/s.\n\n6 runs, 7 assertions, 0 failures, 0 errors, 0 skips"
+    }
+  ],
+  "checks": {
+    "symptom": true,
+    "acceptance": true,
+    "suite": true
+  }
+}
