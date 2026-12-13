@@ -1,0 +1,18 @@
+{
+  "case": "agent_sessions_amp_trailing_separators",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 12331,
+  "cost_usd": 0.177293,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 19074,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 1220
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No blocking bugs found. The lookbehind strip handles \\\"/\\\", \\\"//\\\" and \\\"/app//\\\" correctly, and the warnings override extends Base#warnings safely; one stale comment reference.\", \"findings\": [{\"path\": \"lib/agent_sessions/adapters/amp.rb\", \"line\": 46, \"severity\": \"nit\", \"problem\": \"The comment says the multi-root warning is \\\"below\\\", but this change moved it into the `warnings` method above this comment (lines 30-39). Its new store-existence gate also means it is no longer always shown, which the comment does not reflect.\", \"failure_scenario\": \"A maintainer reading the env.initial.trees comment looks below for the multi-root warning and finds nothing. They may assume it was removed and add a duplicate, or miss that it now only appears once the threads store exists.\", \"evidence\": \"# unreachable through sessions_for_project/project_paths — see the\\n      # warning below, which is where a user who hits that finds out, since\", \"rule\": null}]}"
+}

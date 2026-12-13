@@ -1,0 +1,18 @@
+{
+  "case": "agent_sessions_amp_shape_guards",
+  "check": "logical_correctness",
+  "run": 2,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 18838,
+  "cost_usd": 0.153285,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14568,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 1822
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 2, \"status\": \"pass\", \"summary\": \"The per-level shape guards are correct, but an opaque file: URI can still raise an unrescued NoMethodError after the guards, against the PR's no-raise goal.\", \"findings\": [{\"path\": \"lib/agent_sessions/adapters/amp.rb\", \"line\": 90, \"severity\": \"should\", \"problem\": \"A uri string that passes every new guard can still make project_path_for raise, and the rescue does not catch it. A rootless file URI such as \\\"file:foo\\\" parses with scheme \\\"file\\\" but path nil (the text goes to #opaque). URI.decode_uri_component(nil) then raises NoMethodError, which `rescue URI::InvalidURIError, ArgumentError` does not cover. This line predates the PR, but the PR's stated goal is that a bad shape at any level returns nil, and the new comment says nothing in the method can raise for malformed data.\", \"failure_scenario\": \"A partial-mirror thread holds {\\\"env\\\":{\\\"initial\\\":{\\\"trees\\\":[{\\\"uri\\\":\\\"file:foo\\\"}]}}}. Every is_a? guard passes and parsed.scheme == \\\"file\\\", so URI.decode_uri_component(parsed.path) is called with nil and raises NoMethodError. The error propagates out of the lazy filter_map in project_paths or sessions_for_project. That is the same whole-listing outage the PR describes, now reached through the URI step instead of #dig.\", \"evidence\": \"parsed = URI.parse(uri)\\n        return nil unless parsed.scheme == \\\"file\\\"\\n\\n        URI.decode_uri_component(parsed.path)\\n      rescue URI::InvalidURIError, ArgumentError\\n        nil\", \"rule\": null}]}"
+}

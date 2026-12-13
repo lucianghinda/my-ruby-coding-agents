@@ -1,0 +1,23 @@
+{
+  "algorithm": "SHA-256",
+  "model": "opus (medium)",
+  "set": "real",
+  "checks": [
+    "logical_correctness"
+  ],
+  "template": "884e5a004606c9be5c41b22322699f4618501d5f5c24b6877325853bd531b567",
+  "guidance": {
+    "docs/design-checklist.md": "7434c09f362f24b90a23e3a06b52b1434487fe0dafdcfa24654f8d2bbac37b4d",
+    "docs/rails-risk-checklists.md": "3e21b9ce3fa23d86d40f0bdd44137262bf447e73c99c10e33ba651b403053d50"
+  },
+  "cases": {
+    "agent_sessions_amp_project_path": "628915ed2c334763448a33fc1cfd481fe9cfb97942df88ea7bae5851eeb390f7",
+    "agent_sessions_amp_shape_guards": "f80d2f8a6b1deed1ed48b065163ad0551719836e1834a6f95a746ebaba5df2d2",
+    "agent_sessions_amp_trailing_separators": "44a405978495cd974e09b6f25248a90b231f257ae374833939ba4ea459726224",
+    "agent_sessions_opencode_sqlite": "ae3d1b502b01ebd5e2fb6d16d5e18d4e9530805a24abe71d94523a19b255c756",
+    "agent_sessions_scan_rescue": "55a4f5e5ed5a8b11ca9529fb7709735c22dc3ec095cbbd1c4c94930f9c402373",
+    "branchproof_jump_operands": "6d3dc7222b9e04c1a40ad5aa32253df92d930cf67b6036ff15300c5267254056",
+    "branchproof_jump_tail_statement": "674f38ea4440cf563224a35f50a160fcec49be305d8194ea6b722c0d8c75e49d",
+    "mrca_pr12_readiness_skill": "187c8a9bce033d2574f4405e9da7936493df2301e279f8ee78f9f2b68505669b"
+  }
+}

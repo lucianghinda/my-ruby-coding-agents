@@ -1,0 +1,18 @@
+{
+  "case": "branchproof_jump_operands",
+  "check": "logical_correctness",
+  "run": 2,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 30815,
+  "cost_usd": 0.25311700000000004,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 23702,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 3160
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 2, \"status\": \"pass\", \"summary\": \"One non-blocking gap: an operand that is a conditional whose every branch jumps is still treated as a fallback operand.\", \"findings\": [{\"path\": \"lib/branchproof/fallback_syntax.rb\", \"line\": 55, \"severity\": \"should\", \"problem\": \"jump_operand? only matches an operand that is itself a jump node after paren unwrapping. A conditional operand whose every branch jumps is not caught. Examples are `(cond ? return : next)`, `(if cond then return else break end)`, or a case/when whose branches and else all jump. Ruby treats such an expression as a void value, just like a bare jump. These chains still pass fallback_chain? and get wrapped in Runtime.fallback_operand.\", \"failure_scenario\": \"Take `items.each { |v| v || (v.nil? ? next : break) || \\\"x\\\" }`. The middle operand is a ParenthesesNode around one IfNode. unwrap_predicate returns the IfNode, which is not in JUMP_NODES, so the chain is classified as a fallback. The rewrite becomes `Runtime.fallback_operand(id, 1, false, ((v.nil? ? next : break)))`, which puts a void value expression in argument position. This is the same \\\"void value expression\\\" SyntaxError the PR sets out to fix, so the whole file again loads uninstrumented.\", \"evidence\": \"def jump_operand?(operand)\\n  operand = unwrap_predicate(operand)\\n  JUMP_NODES.any? { |type| operand.is_a?(type) }\\nend\", \"rule\": null}]}"
+}

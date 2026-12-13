@@ -1,0 +1,18 @@
+{
+  "case": "agent_sessions_opencode_sqlite",
+  "check": "logical_correctness",
+  "run": 2,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 42436,
+  "cost_usd": 0.329557,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 30077,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 4432
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 2, \"status\": \"pass\", \"summary\": \"No new blocking bugs; one should-level issue: externally iterating the lazy sessions enumerator and abandoning it leaves the SQLite connection and its read snapshot open until GC.\", \"findings\": [{\"path\": \"lib/agent_sessions/adapters/opencode.rb\", \"line\": 57, \"severity\": \"should\", \"problem\": \"The returned lazy enumerator wraps each_session_row in an Enumerator.new block. With external iteration (Enumerator::Lazy#next, peek, or zip), that block runs in a fiber that stays suspended inside db.execute. Ruby does not run ensure clauses of an abandoned suspended fiber, so `db&.close` never fires and the connection plus its open statement stay alive until the Database object is garbage-collected. The comment above #sessions says the connection closes promptly 'either way a caller can stop early', but the cases cited (`.lazy.first(n)` and `each { break }`) are both internal iteration.\", \"failure_scenario\": \"A caller does `adapter.sessions.next` to peek at the first session and keeps going. The suspended fiber holds a read-only connection with an active statement, so the reader holds an open WAL snapshot on the live opencode.db. opencode's checkpoints cannot get past that snapshot, so the -wal file keeps growing for as long as the enumerator object stays reachable, and nothing closes the handle until GC.\", \"evidence\": \"Enumerator.new do |yielder|\\n  each_session_row(db_path, \\\"SELECT #{SESSION_COLUMNS} FROM session\\\") do |row|\\n    yielder << build_db_session(db_path, row)\\n  end\\nend.lazy  /  comment: \\\"the `ensure db&.close` inside each_session_row fires promptly either way a caller can stop early — `.lazy.first(n)` and an external `each { break }` both unwind the generator fiber immediately\\\"\", \"rule\": null}]}"
+}

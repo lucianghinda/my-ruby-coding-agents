@@ -1,0 +1,18 @@
+{
+  "case": "agent_sessions_amp_project_path",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 21839,
+  "cost_usd": 0.051991,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 375,
+    "cache_read_input_tokens": 15315,
+    "output_tokens": 2296
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The file:// URI parsing works for the observed thread shape, but some malformed or unexpected thread JSON raises errors that the rescue does not catch.\", \"findings\": [{\"path\": \"lib/agent_sessions/adapters/amp.rb\", \"line\": 55, \"severity\": \"should\", \"problem\": \"The rescue catches only URI::InvalidURIError and ArgumentError. Unexpected but parseable JSON raises TypeError or NoMethodError in `dig`, which escapes. This contradicts the comment's promise that malformed file data is rescued rather than allowed to propagate.\", \"failure_scenario\": \"A thread file has a top-level array, or `\\\"env\\\": \\\"x\\\"`, or `\\\"trees\\\": [\\\"file:///a\\\"]`. `read_json` returns the Array or Hash, and the `dig` chain hits a String or Array with a String key. That raises TypeError (\\\"String does not have #dig method\\\" or \\\"no implicit conversion of String into Integer\\\"). A file containing `null` makes `read_json` return nil, so `nil.dig` raises NoMethodError. Any of these raises out of `Session#project_path`, so `project_paths` and `sessions_for_project` fail for the whole Amp store instead of returning nil for that one thread. The adapter comment says local layouts drift between machines.\", \"evidence\": \"uri = read_json(path).dig(\\\"env\\\", \\\"initial\\\", \\\"trees\\\", 0, \\\"uri\\\")\\n...\\nrescue URI::InvalidURIError, ArgumentError\\n  nil\", \"rule\": null}, {\"path\": \"lib/agent_sessions/adapters/amp.rb\", \"line\": 61, \"severity\": \"nit\", \"problem\": \"An opaque file URI such as `file:foo` parses with scheme \\\"file\\\" and `path` nil. `URI.decode_uri_component(nil)` then raises NoMethodError, which is not rescued. Separately, `file://host` with an empty path returns \\\"\\\" as the project path instead of nil.\", \"failure_scenario\": \"A thread whose tree uri is `file:relative/app` makes project_path raise NoMethodError, which breaks `project_paths` for Amp. A uri of `file://localhost` reports the project as the empty string \\\"\\\", which then appears as a project in `project_paths`.\", \"evidence\": \"parsed = URI.parse(uri)\\nreturn nil unless parsed.scheme == \\\"file\\\"\\n\\nURI.decode_uri_component(parsed.path)\", \"rule\": null}]}"
+}

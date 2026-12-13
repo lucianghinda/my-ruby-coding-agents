@@ -1,0 +1,18 @@
+{
+  "case": "agent_sessions_opencode_sqlite",
+  "check": "logical_correctness",
+  "run": 2,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 28347,
+  "cost_usd": 0.29884499999999997,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 29948,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 2948
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 2, \"status\": \"pass\", \"summary\": \"No blocking bug found; the is_a?(String) guard does not exclude BLOB-stored directories as the code and its comments claim, so project_paths can return duplicate or unsorted entries.\", \"findings\": [{\"path\": \"lib/agent_sessions/adapters/opencode.rb\", \"line\": 90, \"severity\": \"should\", \"problem\": \"The sqlite3 gem returns a BLOB-storage-class value as a Ruby String with ASCII-8BIT encoding, so `row.first.is_a?(String)` is true for a BLOB directory. The comments on project_paths (lines 79-83) and build_db_session (lines 99-107) say the String check excludes the BLOB case, but it does not. SQLite also treats a BLOB and a TEXT with the same bytes as different values for DISTINCT, and sorts every BLOB after every TEXT under ORDER BY. So project_paths no longer keeps its promise of a distinct, sorted list.\", \"failure_scenario\": \"The session table holds one row whose directory is TEXT '/Users/you/app' and another whose directory is a BLOB with the same bytes (the BLOB-storage-class case the code says it guards against). `SELECT DISTINCT directory ... ORDER BY directory` returns both rows. Both pass `is_a?(String)`, so project_paths returns [\\\"/Users/you/app\\\", \\\"/Users/you/app\\\"], a duplicate. A BLOB '/a/x' row would also sort after a TEXT '/z/y' row, which breaks the sorted order Base#project_paths guarantees. In sessions_for_project, the BLOB row's session reports project_path '/Users/you/app', but `WHERE directory = ?` with a TEXT bind never matches it, so that session is missing from its own project's listing.\", \"evidence\": \"paths << row.first if row.first.is_a?(String)  /  comment: \\\"is_a?(String) excludes a row whose directory could not pass build_db_session's own guard (NULL, or the BLOB-storage-class edge case documented there)\\\"  /  project_path = directory.is_a?(String) ? directory : nil\", \"rule\": null}]}"
+}
