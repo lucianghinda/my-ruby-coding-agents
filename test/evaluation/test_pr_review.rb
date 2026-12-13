@@ -278,6 +278,24 @@ class TestPrReviewRunner < Minitest::Test
     assert_match(/^- multi, when every case takes all 3 logic runs: 28 calls, /, report)
   end
 
+  # The cap holds each call's assumed worst cost first, so the spend cannot pass it.
+  def test_a_capped_reviewer_refuses_the_call_that_could_pass_the_cap # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
+    inner = Object.new
+    inner.define_singleton_method(:label) { "fake" }
+    inner.define_singleton_method(:call) { |_system, _prompt| { "total_cost_usd" => 0.4 } }
+    capped = PrReview::CappedReviewer.new(inner, cap: 1.5, spent: 0.2)
+
+    first = capped.call("s", "p")
+    second = capped.call("s", "p")
+    third = nil
+    _, err = capture_io { third = capped.call("s", "p") }
+
+    assert_equal([0.4, 0.4, nil], [first, second, third].map { |result| result&.fetch("total_cost_usd") })
+    assert_in_delta 1.0, capped.spent
+    assert_match(/cap \$1\.50: call not made \(spent \$1\.00/, err)
+    assert_equal "fake", capped.label
+  end
+
   def test_the_estimate_can_count_one_check_only
     cases = PrReview::Case.set("real").select { |kase| kase.id.start_with?("branchproof") }
 

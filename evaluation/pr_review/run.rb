@@ -2,7 +2,8 @@
 
 # Runs the pr_reviewer checks on the golden set and scores them.
 #
-#   ruby evaluation/pr_review/run.rb review --out DIR [--set real] [--checks NAMES] [--runs 2] [--cases IDS] [--jobs 4]
+#   ruby evaluation/pr_review/run.rb review --out DIR [--set real] [--checks NAMES] [--max-usd N] [--runs 2]
+#                                           [--cases IDS] [--jobs 4]
 #   ruby evaluation/pr_review/run.rb score DIR
 #   ruby evaluation/pr_review/run.rb prompt CASE_ID CHECK
 #   ruby evaluation/pr_review/run.rb estimate [--set real] [--checks NAMES] [--runs 2]
@@ -12,6 +13,8 @@
 # `review` records the set in DIR/inputs.json and `score` reads it from there.
 # --checks limits the model calls to those checks (for the real set, where
 # only logical_correctness is graded in most cases); the others score as invalid.
+# --max-usd stops the run before a call that could take the folder's total cost
+# past N dollars.
 # `estimate` calls no model: it prints the prompt sizes of a set and a cost range.
 #
 # Two arms differ only in the logical_correctness check: `single` runs it once,
@@ -77,6 +80,53 @@ module PrReview
     end
   end
 
+  # Wraps a reviewer and stops calling the model before the spend can pass a
+  # cap. Each call first holds its assumed worst cost; a call that does not fit
+  # under the cap is refused (nil), so its run stays without a result.
+  class CappedReviewer
+    # Twice the first-round rate of the 2026-12-08 run, plus a flat part for
+    # the reply and the thinking.
+    WORST_USD_PER_1K_CHARS = 0.0064
+    WORST_FLAT_USD = 0.5
+
+    # spent is what the results folder already cost before this run.
+    def initialize(reviewer, cap:, spent: 0.0)
+      @reviewer = reviewer
+      @cap = cap
+      @spent = spent
+      @held = 0.0
+      @mutex = Mutex.new
+    end
+
+    def label = @reviewer.label
+    def spent = @mutex.synchronize { @spent }
+
+    def call(system_prompt, prompt)
+      hold = WORST_FLAT_USD + ((system_prompt.size + prompt.size) / 1000.0 * WORST_USD_PER_1K_CHARS)
+      return refuse(hold) unless reserve(hold)
+
+      result = @reviewer.call(system_prompt, prompt)
+      @mutex.synchronize do
+        @held -= hold
+        @spent += result["total_cost_usd"].to_f
+      end
+      result
+    end
+
+    private
+
+    # A call that raises keeps its hold: its cost is unknown.
+    def reserve(hold)
+      @mutex.synchronize { @spent + @held + hold <= @cap && (@held += hold) }
+    end
+
+    def refuse(hold)
+      warn format("cap $%<cap>.2f: call not made (spent $%<spent>.2f, this call could cost $%<hold>.2f)",
+                  cap: @cap, spent: spent, hold:)
+      nil
+    end
+  end
+
   # Where each raw response lives. Logic runs after the first belong to multi.
   module RawPath
     def self.for(out, round, kase, run)
@@ -125,7 +175,8 @@ module PrReview
       return JSON.parse(File.read(path)) if File.exist?(path)
       return unless @reviewer && (@checks.nil? || @checks.include?(run.check))
 
-      save(path, run, @reviewer.call(SYSTEM_PROMPT, Prompt.user(plan, run, @kase)))
+      result = @reviewer.call(SYSTEM_PROMPT, Prompt.user(plan, run, @kase))
+      result && save(path, run, result)
     end
 
     def save(path, run, result) # rubocop:disable Metrics/AbcSize
@@ -365,6 +416,7 @@ module PrReview
         %i[model effort out set].each { |key| parser.on("--#{key} VALUE") { |value| options[key] = value } }
         parser.on("--jobs N", Integer) { |value| options[:jobs] = value }
         parser.on("--runs N", Integer) { |value| options[:runs] = value }
+        parser.on("--max-usd N", Float) { |value| options[:max_usd] = value }
         parser.on("--cases IDS", Array) { |value| options[:cases] = value }
         parser.on("--checks NAMES", Array) { |value| options[:checks] = value }
       end.parse!(argv)
@@ -375,9 +427,16 @@ module PrReview
       abort "--out DIR is required" unless options[:out]
       cases = Case.set(options[:set])
       cases = cases.select { |kase| options[:cases].include?(kase.id) } if options[:cases]
-      Runner.new(out: File.expand_path(options[:out]), rounds: options[:runs], cases:, jobs: options[:jobs],
-                 set: options[:set], checks: options[:checks],
-                 reviewer: ClaudeReviewer.new(model: options[:model], effort: options[:effort])).call
+      out = File.expand_path(options[:out])
+      reviewer = ClaudeReviewer.new(model: options[:model], effort: options[:effort])
+      reviewer = CappedReviewer.new(reviewer, cap: options[:max_usd], spent: spent(out)) if options[:max_usd]
+      Runner.new(out:, rounds: options[:runs], cases:, jobs: options[:jobs],
+                 set: options[:set], checks: options[:checks], reviewer:).call
+    end
+
+    # What the saved responses in a results folder cost so far.
+    def self.spent(out)
+      Dir.glob(File.join(out, "raw", "**", "*.json")).sum { |path| JSON.parse(File.read(path))["cost_usd"].to_f }
     end
 
     def self.print_prompt(case_id, check)
