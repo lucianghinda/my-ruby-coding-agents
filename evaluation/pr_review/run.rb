@@ -2,9 +2,17 @@
 
 # Runs the pr_reviewer checks on the golden set and scores them.
 #
-#   ruby evaluation/pr_review/run.rb review --out DIR [--runs 2] [--cases IDS] [--jobs 4]
+#   ruby evaluation/pr_review/run.rb review --out DIR [--set real] [--checks NAMES] [--runs 2] [--cases IDS] [--jobs 4]
 #   ruby evaluation/pr_review/run.rb score DIR
 #   ruby evaluation/pr_review/run.rb prompt CASE_ID CHECK
+#   ruby evaluation/pr_review/run.rb estimate [--set real] [--checks NAMES] [--runs 2]
+#
+# --set picks the cases: fixtures (the default, small hand-written pull
+# requests), real (public commits replayed where a known bug existed) or all.
+# `review` records the set in DIR/inputs.json and `score` reads it from there.
+# --checks limits the model calls to those checks (for the real set, where
+# only logical_correctness is graded in most cases); the others score as invalid.
+# `estimate` calls no model: it prints the prompt sizes of a set and a cost range.
 #
 # Two arms differ only in the logical_correctness check: `single` runs it once,
 # `multi` up to three times in sequence, each run told what earlier runs found.
@@ -81,7 +89,9 @@ module PrReview
   # `review next` would list, until none is due. With a reviewer it calls the
   # model for a missing response; without one it only replays saved ones.
   class CaseRun
-    def initialize(kase, out:, round:, arm:, reviewer: nil)
+    # checks: the checks the reviewer may be called for; nil for every check.
+    def initialize(kase, out:, round:, arm:, reviewer: nil, checks: nil) # rubocop:disable Metrics/ParameterLists
+      @checks = checks
       @kase = kase
       @out = out
       @round = round
@@ -113,7 +123,7 @@ module PrReview
     def record(plan, run)
       path = RawPath.for(@out, @round, @kase, run)
       return JSON.parse(File.read(path)) if File.exist?(path)
-      return unless @reviewer
+      return unless @reviewer && (@checks.nil? || @checks.include?(run.check))
 
       save(path, run, @reviewer.call(SYSTEM_PROMPT, Prompt.user(plan, run, @kase)))
     end
@@ -133,8 +143,10 @@ module PrReview
   # The `review` command: runs the multi arm, which makes every call the
   # single arm needs too.
   class Runner
-    def initialize(out:, rounds:, cases:, jobs:, reviewer:)
+    def initialize(out:, rounds:, cases:, jobs:, reviewer:, set: "fixtures", checks: nil) # rubocop:disable Metrics/ParameterLists
+      @checks = checks
       @out = out
+      @set = set
       @rounds = rounds
       @cases = cases
       @jobs = jobs
@@ -154,10 +166,10 @@ module PrReview
     # later run can tell what changed.
     def record_inputs # rubocop:disable Metrics/AbcSize
       sha = ->(text) { Digest::SHA256.hexdigest(text) }
-      inputs = { algorithm: "SHA-256", model: @reviewer.label,
+      inputs = { algorithm: "SHA-256", model: @reviewer.label, set: @set, checks: @checks,
                  template: sha.call(File.read(TEMPLATE)),
                  guidance: GUIDANCE.to_h { |path| [path, sha.call(File.read(File.join(REPO, path)))] },
-                 cases: @cases.to_h { |kase| [kase.id, sha.call(JSON.generate(kase.to_h))] } }
+                 cases: @cases.to_h { |kase| [kase.id, sha.call(JSON.generate(kase.digest_data))] } }
       FileUtils.mkdir_p(@out)
       File.write(File.join(@out, "inputs.json"), "#{JSON.pretty_generate(inputs)}\n")
     end
@@ -170,7 +182,7 @@ module PrReview
     end
 
     def run_case(round, kase)
-      CaseRun.new(kase, out: @out, round:, arm: "multi", reviewer: @reviewer).call { nil }
+      CaseRun.new(kase, out: @out, round:, arm: "multi", reviewer: @reviewer, checks: @checks).call { nil }
     rescue StandardError => e
       warn "r#{round} #{kase.id}: #{e.message}"
     end
@@ -185,9 +197,15 @@ module PrReview
   # The `score` command: replays the saved responses through the gem's
   # verdict code per arm and writes DIR/scores.json.
   class Scoring
+    # Scores the cases the run recorded in DIR/inputs.json: its set, narrowed
+    # to the case ids it ran. A run from before sets existed used the fixtures.
     def initialize(out)
       @out = out
-      @cases = Case.all
+      inputs = File.join(out, "inputs.json")
+      recorded = File.exist?(inputs) ? JSON.parse(File.read(inputs)) : {}
+      @set = recorded.fetch("set", "fixtures")
+      ids = recorded["cases"]&.keys
+      @cases = Case.set(@set).select { |kase| ids.nil? || ids.include?(kase.id) }
     end
 
     def call # rubocop:disable Metrics/AbcSize
@@ -206,11 +224,11 @@ module PrReview
     end
 
     def summary(by_arm)
-      { costs:, arms: by_arm.transform_values do |rounds|
+      { set: @set, costs:, arms: by_arm.transform_values do |rounds|
         rounds.transform_values do |scores|
           tally = Tally.new(scores)
           { verdicts_correct: tally.verdicts_correct, logic_found: tally.logic_found,
-            expected_found: tally.expected_found, false_blocks: tally.false_blocks,
+            expected_found: tally.expected_found, known_found: tally.known_found, false_blocks: tally.false_blocks,
             near_miss_flags: tally.near_miss_flags,
             checks: MODEL_CHECKS.to_h { |check| [check, tally.check(check).to_h] }, cases: scores.map(&:to_h) }
         end
@@ -248,6 +266,7 @@ module PrReview
       rows = { "Verdict correct" => ->(tally) { pair(tally.verdicts_correct) },
                "Logic bugs found" => ->(tally) { pair(tally.logic_found) },
                "Expected findings at their lines" => ->(tally) { pair(tally.expected_found) },
+               "Known should/nit problems found" => ->(tally) { pair(tally.known_found) },
                "False blocks" => lambda { |tally|
                  tally.false_blocks.join(", ").then do |text|
                    text.empty? ? "none" : text
@@ -278,6 +297,53 @@ module PrReview
     end
   end
 
+  # The `estimate` command: prompt sizes and a cost range for a set, with no
+  # model call. The rates come from the 2026-12-08 fixture run (Opus, medium
+  # effort): cost divided by prompt characters, output included. `fresh` is its
+  # first round, `cached` its second, which reread the prompt cache.
+  class Estimate
+    USD_PER_1K_CHARS = { fresh: 0.0032, cached: 0.0013 }.freeze
+    EXTRA_LOGIC_RUNS = ARMS.fetch("multi") - ARMS.fetch("single")
+
+    # One case: its model calls with one logic run, and their prompt characters.
+    Row = Data.define(:id, :calls, :chars, :logic_chars)
+
+    def initialize(cases, rounds:, checks: nil)
+      @rounds = rounds
+      @checks = checks
+      @rows = cases.map { |kase| row(kase) }
+    end
+
+    def to_markdown
+      lines = @rows.map { |row| "| `#{row.id}` | #{row.calls} | #{row.chars} | #{row.logic_chars} |" }
+      ["| Case | Calls (single) | Prompt characters | Of which one logic run |", "| --- | --- | --- | --- |", *lines,
+       "", "#{@rounds} round(s), #{@rows.size} cases:",
+       "- single: #{calls(0)} calls, #{range(chars(0))}",
+       "- multi, when every case takes all #{ARMS.fetch("multi")} logic runs: #{calls(EXTRA_LOGIC_RUNS)} calls, " \
+       "#{range(chars(EXTRA_LOGIC_RUNS))}",
+       "The low end has every round after the first reread the prompt cache; the high end has none do."].join("\n")
+    end
+
+    private
+
+    def row(kase) # rubocop:disable Metrics/AbcSize
+      Dir.mktmpdir("pr-review-estimate-") do |dir|
+        plan = Review::Plan.new(Fixture.build(kase, dir, logic_runs: 1))
+        runs = plan.runs.select { |run| @checks.nil? || @checks.include?(run.check) }
+        sizes = runs.to_h { |run| [run.check, SYSTEM_PROMPT.size + Prompt.user(plan, run, kase).size] }
+        Row.new(id: kase.id, calls: sizes.size, chars: sizes.values.sum, logic_chars: sizes.fetch(LOGIC, 0))
+      end
+    end
+
+    def calls(extra) = @rounds * @rows.sum { |row| row.calls + extra }
+    def chars(extra) = @rows.sum { |row| row.chars + (extra * row.logic_chars) }
+
+    def range(chars)
+      fresh, cached = USD_PER_1K_CHARS.values_at(:fresh, :cached).map { |rate| chars / 1000.0 * rate }
+      format("$%<low>.2f to $%<high>.2f", low: fresh + ((@rounds - 1) * cached), high: @rounds * fresh)
+    end
+  end
+
   # Command line entry point.
   module CLI
     def self.run(argv)
@@ -287,31 +353,35 @@ module PrReview
       when "review" then review(options)
       when "score" then Scoring.new(argv.fetch(0)).call
       when "prompt" then print_prompt(*argv.first(2))
-      else abort "usage: run.rb review|score|prompt (see the file header)"
+      when "estimate"
+        puts Estimate.new(Case.set(options[:set]), rounds: options[:runs], checks: options[:checks]).to_markdown
+      else abort "usage: run.rb review|score|prompt|estimate (see the file header)"
       end
     end
 
-    def self.parse(argv)
-      options = { model: "opus", effort: "medium", jobs: 4, runs: 2, cases: nil, out: nil }
+    def self.parse(argv) # rubocop:disable Metrics/AbcSize
+      options = { model: "opus", effort: "medium", jobs: 4, runs: 2, cases: nil, out: nil, set: "fixtures" }
       OptionParser.new do |parser|
-        %i[model effort out].each { |key| parser.on("--#{key} VALUE") { |value| options[key] = value } }
+        %i[model effort out set].each { |key| parser.on("--#{key} VALUE") { |value| options[key] = value } }
         parser.on("--jobs N", Integer) { |value| options[:jobs] = value }
         parser.on("--runs N", Integer) { |value| options[:runs] = value }
         parser.on("--cases IDS", Array) { |value| options[:cases] = value }
+        parser.on("--checks NAMES", Array) { |value| options[:checks] = value }
       end.parse!(argv)
       options
     end
 
     def self.review(options) # rubocop:disable Metrics/AbcSize
       abort "--out DIR is required" unless options[:out]
-      cases = Case.all
+      cases = Case.set(options[:set])
       cases = cases.select { |kase| options[:cases].include?(kase.id) } if options[:cases]
       Runner.new(out: File.expand_path(options[:out]), rounds: options[:runs], cases:, jobs: options[:jobs],
+                 set: options[:set], checks: options[:checks],
                  reviewer: ClaudeReviewer.new(model: options[:model], effort: options[:effort])).call
     end
 
     def self.print_prompt(case_id, check)
-      kase = Case.all.find { |candidate| candidate.id == case_id } or abort "no case #{case_id}"
+      kase = Case.set("all").find { |candidate| candidate.id == case_id } or abort "no case #{case_id}"
       Dir.mktmpdir("pr-review-prompt-") do |dir|
         plan = MyRubyCodingAgents::Review::Plan.new(Fixture.build(kase, dir, logic_runs: 3))
         run = plan.runs.find { |candidate| candidate.check == check } or abort "no check #{check}"
