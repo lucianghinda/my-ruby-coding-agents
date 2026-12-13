@@ -33,6 +33,8 @@
   `{{design_checklist}}` and `{{rails_risk_checklist}}`, so the gem and the
   plugin render the same template with their own words. `install` output
   is unchanged.
+- CI runs the chief-of-staff review script end to end on Ruby 3.4, the
+  oldest Ruby it supports (`skills/pr-review/test/`, also in `rake skills`).
 - `review` takes the program name it prints and a fallback folder for the
   checklists; the gem's command behaves as before.
 - The advisor skill accepts `chief-of-staff:advisor` as well as `advisor`.
