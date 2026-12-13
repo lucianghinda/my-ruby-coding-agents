@@ -88,6 +88,12 @@ class TestChiefOfStaffPluginFiles < Minitest::Test
     assert_includes check, %(MINIMUM_RUBY = "#{MyRubyCodingAgents::PluginFiles::MINIMUM_RUBY}")
   end
 
+  def test_claude_manifest_and_marketplace_entry_depend_on_change_workflow
+    entry = read_json(REPO, ".claude-plugin/marketplace.json")["plugins"].find { |p| p["name"] == "chief-of-staff" }
+    assert_equal ["change-workflow"], read_json(PLUGIN, ".claude-plugin/plugin.json")["dependencies"]
+    assert_equal ["change-workflow"], entry["dependencies"]
+  end
+
   def test_marketplaces_list_the_plugin
     claude = read_json(REPO, ".claude-plugin/marketplace.json")["plugins"].map { |p| p["source"] }
     codex = read_json(REPO, ".agents/plugins/marketplace.json")["plugins"].map { |p| p.dig("source", "path") }

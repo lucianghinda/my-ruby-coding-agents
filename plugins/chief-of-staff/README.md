@@ -7,13 +7,11 @@ The gem's agent team as a plugin, for people who do not want to install the gem.
 ```sh
 claude plugin marketplace add lucianghinda/my-ruby-coding-agents
 claude plugin install chief-of-staff@my-ruby-coding-agents
-# optional, only for change-spec briefs:
-claude plugin install change-workflow@my-ruby-coding-agents
 ```
 
-Then run `/chief-of-staff:setup` in Claude Code. It checks Ruby, the review script, the checklists and the optional plugin, prints `ok` or `missing` per item with the command that fixes it, and installs nothing.
+The plugin declares `change-workflow` (codebase-research, open-decision, change-spec, handoff, retros) in `dependencies`, so this one install brings both, and Claude Code installs it again if it goes missing. Codex does not read that field: there, install `change-workflow` yourself.
 
-`change-workflow` is a separate install on purpose. Claude Code plugin manifests can declare `dependencies`, but a declared dependency is required: Claude Code installs and enables it with the plugin. `change-workflow` is optional here (only `change-spec` briefs need it, and `rails_implementer` does not), so the plugin does not declare it.
+Then run `/chief-of-staff:setup` in Claude Code. It checks Ruby, the review script, the checklists and `change-workflow`, prints `ok` or `missing` per item with the command that fixes it, and installs nothing.
 
 ## What is in it
 
@@ -21,11 +19,12 @@ Then run `/chief-of-staff:setup` in Claude Code. It checks Ruby, the review scri
 - `skills/chief-of-staff/`: the front door. It routes a request to one agent and covers the `chief_of_staff` jobs: main focus, week plan, log, update drafts, showcase and "what now". Drafts only; it never sends, posts, pushes or merges.
 - `skills/pr-review/`: a local pull request review with `pr_reviewer`. Its `scripts/review.rb` is the gem's `review` command (`prepare`, `next`, `verdict`) as a plain Ruby script: Ruby 3.4 or newer and the standard library, no gem.
 - `skills/setup/`: the check above.
+- `change-workflow`: not in this folder; a separate plugin in the same marketplace that this one depends on.
 - `checklists/`: `design-checklist.md` and `rails-risk-checklists.md`. The agents look for each one in `$NOTES_FOLDER/context/`, then in the project's `docs/`, then here. `review.rb prepare` reads the notes folder and the project's `docs/` (as of the base commit) and uses the plugin's copy only for a checklist neither has.
 
 In Claude Code the agents are named `chief-of-staff:<name>`, for example `chief-of-staff:rails_implementer` (`@agent-chief-of-staff:rails_implementer` to call one yourself), and the skills are `/chief-of-staff:chief-of-staff`, `/chief-of-staff:pr-review` and `/chief-of-staff:setup`.
 
-`rails_implementer` does not need `change-workflow`. It uses the two checklists when it finds them.
+`rails_implementer` does not need `change-workflow` to work. It uses the two checklists when it finds them, and a `change-spec` brief when you give it one.
 
 ## How the generated files are made
 

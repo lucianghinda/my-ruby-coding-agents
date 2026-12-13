@@ -24,9 +24,11 @@
   only), and it ships both checklists, read when neither the notes folder
   nor the project's `docs/` has them. `rake plugin_agents` copies both from
   `lib/` and `docs/`; a test fails when they drift.
+- `chief-of-staff` declares `change-workflow` in `dependencies` (plugin
+  manifest and marketplace entry), so one install brings both in Claude Code.
 - New skill `/chief-of-staff:setup`: checks Ruby, the review script, where
-  each checklist comes from and the optional `change-workflow` plugin, one
-  `ok` or `missing` line each with the fix command. Installs nothing.
+  each checklist comes from and `change-workflow`, one `ok` or `missing`
+  line each with the fix command. Installs nothing.
 - Agent templates use `{{review}}`, `{{review_prepare}}`,
   `{{design_checklist}}` and `{{rails_risk_checklist}}`, so the gem and the
   plugin render the same template with their own words. `install` output

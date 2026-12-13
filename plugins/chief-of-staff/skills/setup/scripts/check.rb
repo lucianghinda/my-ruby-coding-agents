@@ -14,17 +14,16 @@ require "rbconfig"
 class SetupLine
   attr_reader :status
 
-  def initialize(status, item, detail, fix = nil, optional: false)
+  def initialize(status, item, detail, fix = nil)
     @status = status
-    @optional = optional
     @item = item
     @detail = detail
     @fix = fix
   end
 
-  # A required item that is not ok.
+  # A missing item fails the check; unknown means the check could not tell.
   def blocking?
-    status != "ok" && !@optional
+    status == "missing"
   end
 
   def to_s
@@ -91,19 +90,21 @@ class SetupCheck
                   "claude plugin install chief-of-staff@#{MARKETPLACE}")
   end
 
-  # Optional: only the change-spec briefs need it.
+  # A dependency of chief-of-staff: installing the plugin installs and
+  # enables it, so missing or disabled means something removed it.
   def change_workflow
-    item = "change-workflow (optional)"
+    item = "change-workflow"
     fix = "claude plugin install change-workflow@#{MARKETPLACE}"
     plugins = installed_plugins
-    unless plugins
-      return SetupLine.new("unknown", item, "could not run `#{@claude} plugin list --json`", fix, optional: true)
-    end
+    return SetupLine.new("unknown", item, "could not run `#{@claude} plugin list --json`", fix) unless plugins
 
     entry = plugins.find { |plugin| plugin["id"].to_s.start_with?("change-workflow@") }
-    return SetupLine.new("ok", item, "#{entry["id"]} installed, for change-spec briefs") if entry
+    return SetupLine.new("missing", item, "not installed", fix) unless entry
+    if entry["enabled"] == false
+      return SetupLine.new("missing", item, "#{entry["id"]} is disabled", "claude plugin enable #{entry["id"]}")
+    end
 
-    SetupLine.new("missing", item, "needed only for change-spec briefs", fix, optional: true)
+    SetupLine.new("ok", item, "#{entry["id"]} installed and enabled")
   end
 
   def installed_plugins
@@ -116,7 +117,7 @@ end
 
 # The repository root, or the current folder outside a repository.
 def project_root
-  out, status = Open3.capture2("git", "rev-parse", "--show-toplevel")
+  out, status = Open3.capture2("git", "rev-parse", "--show-toplevel", err: File::NULL)
   status.success? ? out.strip : Dir.pwd
 rescue SystemCallError
   Dir.pwd

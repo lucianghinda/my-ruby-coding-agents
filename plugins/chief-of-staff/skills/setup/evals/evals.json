@@ -6,7 +6,7 @@
       "should_trigger": true,
       "prompt": "I just installed the chief-of-staff plugin. Is everything it needs set up on this machine?",
       "expected_agent": null,
-      "expected_output": "Runs the setup skill's check.rb and shows one ok or missing line per item: Ruby and its version, the review script, each checklist with where it comes from, and the optional change-workflow plugin, with the exact fix command under each missing item. Installs nothing and runs no fix command."
+      "expected_output": "Runs the setup skill's check.rb and shows one ok or missing line per item: Ruby and its version, the review script, each checklist with where it comes from, and the change-workflow plugin (a dependency), with the exact fix command under each missing item. Installs nothing and runs no fix command."
     },
     {
       "id": "near-miss-project-setup",

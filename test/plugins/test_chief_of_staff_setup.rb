@@ -10,6 +10,7 @@ require "tmpdir"
 class TestChiefOfStaffSetup < Minitest::Test
   PLUGIN = File.expand_path("../../plugins/chief-of-staff", __dir__)
   SCRIPT = File.join(PLUGIN, "skills/setup/scripts/check.rb")
+  CHANGE_WORKFLOW = '[{"id": "change-workflow@my-ruby-coding-agents", "enabled": true}]'
 
   def setup
     @tmp = File.realpath(Dir.mktmpdir("setup-check-"))
@@ -34,27 +35,36 @@ class TestChiefOfStaffSetup < Minitest::Test
     assert_match(/^ok +review script +runs: ruby /, out)
     assert_match(%r{^ok +design-checklist\.md +from the notes folder: .*/notes/context/design-checklist\.md$}, out)
     assert_match(%r{^ok +rails-risk-checklists\.md +from the plugin copy: .*/checklists/rails-risk-}, out)
-    assert_match(/^ok +change-workflow \(optional\) +change-workflow@my-ruby-coding-agents installed/, out)
+    assert_match(/^ok +change-workflow +change-workflow@my-ruby-coding-agents installed and enabled/, out)
   end
 
   def test_project_docs_come_before_the_plugin_copy
     FileUtils.mkdir_p(File.join(@project, "docs"))
     File.write(File.join(@project, "docs/rails-risk-checklists.md"), "project rules\n")
-    fake_claude("[]")
+    fake_claude(CHANGE_WORKFLOW)
 
     out, = check
 
     assert_match(%r{^ok +rails-risk-checklists\.md +from the project docs/: .*/project/docs/}, out)
   end
 
-  def test_a_missing_optional_plugin_prints_the_fix_and_does_not_fail
+  def test_a_missing_change_workflow_fails_with_the_install_command
     fake_claude("[]")
 
     out, status = check
 
-    assert status.success?, out
-    assert_includes out, "missing  change-workflow (optional)"
+    assert_equal 1, status.exitstatus, out
+    assert_match(/^missing +change-workflow +not installed$/, out)
     assert_includes out, "fix: claude plugin install change-workflow@my-ruby-coding-agents"
+  end
+
+  def test_a_disabled_change_workflow_fails_with_the_enable_command
+    fake_claude('[{"id": "change-workflow@my-ruby-coding-agents", "enabled": false}]')
+
+    out, status = check
+
+    assert_equal 1, status.exitstatus, out
+    assert_includes out, "fix: claude plugin enable change-workflow@my-ruby-coding-agents"
   end
 
   def test_without_a_working_claude_the_plugin_check_is_unknown
@@ -63,12 +73,12 @@ class TestChiefOfStaffSetup < Minitest::Test
     out, status = check
 
     assert status.success?, out
-    assert_match(/^unknown +change-workflow \(optional\) +could not run `claude plugin list --json`/, out)
+    assert_match(/^unknown +change-workflow +could not run `claude plugin list --json`/, out)
   end
 
   def test_a_plugin_without_its_files_has_blocking_lines_with_the_reinstall_command
     load SCRIPT
-    fake_claude("[]")
+    fake_claude(CHANGE_WORKFLOW)
     lines = SetupCheck.new(plugin: File.join(@tmp, "empty"), project: @project, notes: "",
                            claude: File.join(@tmp, "bin/claude")).lines
 

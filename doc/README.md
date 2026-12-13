@@ -382,11 +382,9 @@ The `chief-of-staff` plugin ships every agent `install` writes for Claude Code, 
 ```sh
 claude plugin marketplace add lucianghinda/my-ruby-coding-agents
 claude plugin install chief-of-staff@my-ruby-coding-agents
-# optional, only for change-spec briefs:
-claude plugin install change-workflow@my-ruby-coding-agents
 ```
 
-Then run `/chief-of-staff:setup`: one `ok` or `missing` line per item (Ruby and its version, the review script, where each checklist comes from, the optional `change-workflow`), with the command that fixes each missing one. The plugin does not declare `change-workflow` as a dependency: Claude Code plugin dependencies are required and install with the plugin, and `change-workflow` is optional. `rails_implementer` does not need it; it uses the two checklists when it finds them.
+`chief-of-staff` declares `change-workflow` in its `dependencies`, so that one install brings both (in Codex, install `change-workflow` yourself). Then run `/chief-of-staff:setup`: one `ok` or `missing` line per item (Ruby and its version, the review script, where each checklist comes from, `change-workflow`), with the command that fixes each missing one. `rails_implementer` does not need `change-workflow` to work; it uses the two checklists when it finds them.
 
 The plugin does not need the gem. Its `pr-review` skill carries the `review` command (`prepare`, `next`, `verdict`) as a plain Ruby script (Ruby 3.4 or newer, standard library only), and it ships copies of `docs/design-checklist.md` and `docs/rails-risk-checklists.md`, which its agents read when neither `$NOTES_FOLDER/context/` nor the project's `docs/` has them. The agents, the script and the checklists are generated with `bundle exec rake plugin_agents` from `templates/agents/`, `lib/my_ruby_coding_agents/review/` and `docs/`; the agents use the `models.yml` defaults, with no memory line and no hooks.
 

@@ -27,9 +27,9 @@ One line per item, `ok` or `missing` (`unknown` when it cannot tell), and under 
 - **Ruby**: present, and its version. The review script needs 3.4 or newer.
 - **Review script**: `skills/pr-review/scripts/review.rb --help` runs.
 - **Checklists**: where each one comes from, in the order the agents look: `$NOTES_FOLDER/context/`, the project's `docs/`, the plugin's `checklists/`.
-- **change-workflow plugin** (optional): needed only for `change-spec` briefs. `rails_implementer` does not need it.
+- **change-workflow plugin**: a dependency of chief-of-staff, so installing chief-of-staff installs and enables it. Missing or disabled means it was removed or turned off; the line shows the command that brings it back.
 
-The script exits 1 when a required item is missing; an optional one never fails the check.
+The script exits 1 when an item is missing. An `unknown` line (for example no `claude` command, as in Codex) does not fail the check.
 
 ## Rules
 
