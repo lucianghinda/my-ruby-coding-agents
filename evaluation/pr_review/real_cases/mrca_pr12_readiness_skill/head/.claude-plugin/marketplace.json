@@ -1,0 +1,28 @@
+{
+  "name": "my-ruby-coding-agents",
+  "owner": {
+    "name": "Lucian Ghinda"
+  },
+  "plugins": [
+    {
+      "name": "advisor",
+      "source": "./plugins/advisor",
+      "description": "Consult a stronger read-only model at checkpoints: before a major decision, when stuck, and before declaring a change done."
+    },
+    {
+      "name": "change-workflow",
+      "source": "./plugins/change-workflow",
+      "description": "Skills for a code change: codebase-research, open-decision, change-spec, handoff and retros on one session or a week. Documents go to NOTES_FOLDER."
+    },
+    {
+      "name": "pr-watch",
+      "source": "./plugins/pr-watch",
+      "description": "Report new comments, reviews, CI failures and conflicts on your open pull requests."
+    },
+    {
+      "name": "readiness-to-merge",
+      "source": "./plugins/readiness-to-merge",
+      "description": "Get your own pull request ready to merge: review, fix, check the commit history, and a risk analysis backed by production data."
+    }
+  ]
+}

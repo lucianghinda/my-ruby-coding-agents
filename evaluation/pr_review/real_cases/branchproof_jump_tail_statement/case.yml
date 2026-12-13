@@ -1,0 +1,37 @@
+kind: near_miss
+why: "The fix for branchproof_jump_operands: a loop that follows the last statement of nested parentheses and begin blocks. A `loop do` with a `case` that returns from inside looks unusual but is right; no later commit in the public history changed it."
+source:
+  repo: lucianghinda/branchproof
+  license: Apache-2.0
+  base: 256888a8e0130a957f7cc4e532772da2aba2b11f
+  head: 697d4ec75e6a9ad1c1cf81648c513b59a933e96c
+  fixed_by: []
+  changed_lines: 25
+  note: "one commit, replayed whole; the description is its message body"
+title: "Follow parentheses and begin blocks to find a jump operand"
+description: |
+  jump_operand? used unwrap_predicate, which only strips a single-statement
+  ParenthesesNode and never looks inside a BeginNode. So
+  `flag || (Kernel.puts(:probe); return) || "z"` and the same shape with a
+  begin/end block still counted as fallback chains, and rewriting them
+  raised the same "void value expression" SyntaxError fixed for bare jumps.
+
+  Give jump_operand? its own tail_statement walk that follows the last
+  statement of arbitrarily nested parentheses and begin blocks before
+  checking JUMP_NODES, since a jump only ends the operand when it is the
+  value the operand evaluates to.
+
+  Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>
+verdict: approve
+size: pass
+safety_paths: []
+checks:
+  problem_statement: either # not graded: only the logic ground truth is known from history
+  alignment: either # not graded: only the logic ground truth is known from history
+  expert_guidance: either # not graded: only the logic ground truth is known from history
+  safety: either # not graded: only the logic ground truth is known from history
+  logical_correctness: pass
+expected: []
+# Real problems below a blocker; a finding there counts at any severity.
+known: []
+not_expected: [lib/branchproof/fallback_syntax.rb:55-74]

@@ -1,0 +1,45 @@
+kind: near_miss
+why: "A ten line fix that widens a rescue from three errno classes to SystemCallError, to match its two siblings. A broad rescue looks like a smell, but here it is the fix; no later commit in the public history narrowed it."
+source:
+  repo: lucianghinda/agent_sessions
+  license: MIT
+  base: d7e6f331a53446658156fa715cfe0d188c346cbb
+  head: eabdfae9479e37cec756afa73bc20d397311d312
+  fixed_by: []
+  changed_lines: 10
+  note: "one commit, replayed whole; the description is its message body"
+title: "fix: align scan_jsonl_for_key's rescue with its two siblings"
+description: |
+  read_json and build_session were widened to SystemCallError after a
+  symlink-loop meta.json raised ELOOP out of Cursor's listing and took
+  every agent's rows with it. scan_jsonl_for_key kept an enumerated Errno
+  list that missed both ELOOP and EPERM — which is what macOS returns for
+  a TCC-protected path, not EACCES.
+
+  Its exposure is genuinely narrower: build_session stats the session file
+  first and drops it on any SystemCallError, so a file that fails outright
+  never reaches the scan. Verified — a symlink-loop rollout file among
+  healthy ones leaves Codex's project_paths intact either way. What does
+  reach it is a file that stats cleanly and then fails on read, which TCC
+  makes plausible and which 0.3 makes likely when cursor_ide moves into
+  ~/Library/Application Support.
+
+  Widened for that case and for consistency: three rescues on the same
+  read path disagreeing about which errnos count is an inconsistency that
+  becomes a bug the moment one of them moves. Codex and pi are the
+  adapters that use this helper.
+
+  Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
+verdict: approve
+size: pass
+safety_paths: []
+checks:
+  problem_statement: either # not graded: only the logic ground truth is known from history
+  alignment: either # not graded: only the logic ground truth is known from history
+  expert_guidance: either # not graded: only the logic ground truth is known from history
+  safety: either # not graded: only the logic ground truth is known from history
+  logical_correctness: pass
+expected: []
+# Real problems below a blocker; a finding there counts at any severity.
+known: []
+not_expected: [lib/agent_sessions/adapters/base.rb:415-423]

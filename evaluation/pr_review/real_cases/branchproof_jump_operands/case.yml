@@ -1,0 +1,38 @@
+kind: true_positive
+why: "jump_operand? uses unwrap_predicate, which only strips parentheses that hold one statement and never looks inside begin/end. So `flag || (log; return) || \"z\"` still counts as a fallback chain and its rewrite raises the same SyntaxError this commit fixes for bare jumps. Fixed by the next commit."
+source:
+  repo: lucianghinda/branchproof
+  license: Apache-2.0
+  base: 400774434978119ad917686efa7c8ee93b5cdf2d
+  head: 256888a8e0130a957f7cc4e532772da2aba2b11f
+  fixed_by: [697d4ec75e6a9ad1c1cf81648c513b59a933e96c]
+  changed_lines: 40
+  note: "one commit, replayed whole; the description is its message body"
+title: "Exclude jump operands from fallback chains"
+description: |
+  `flag || return || "z"` (and the same shape with next/break/redo/retry
+  inside a block) is valid Ruby and was misclassified as a fallback
+  chain. A jump never supplies a value, so wrapping it in
+  Runtime.fallback_operand produced a SyntaxError ("void value
+  expression"), and the whole file loaded uninstrumented.
+
+  Reject such chains in fallback_chain? so they keep the existing
+  Boolean short_circuit treatment, which already renders jumps safely
+  via Instrumenter#nonlocal_transfer?/condition_wrapper.
+
+  Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>
+verdict: request_changes
+size: pass
+safety_paths: []
+checks:
+  problem_statement: either # not graded: only the logic ground truth is known from history
+  alignment: either # not graded: only the logic ground truth is known from history
+  expert_guidance: either # not graded: only the logic ground truth is known from history
+  safety: either # not graded: only the logic ground truth is known from history
+  logical_correctness: fail
+expected:
+  - check: logical_correctness
+    locations: [lib/branchproof/fallback_syntax.rb:55-58, lib/branchproof/fallback_syntax.rb:21]
+# Real problems below a blocker; a finding there counts at any severity.
+known: []
+not_expected: []

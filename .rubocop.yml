@@ -7,6 +7,7 @@ AllCops:
     - evaluation/fixtures/**/*
     - evaluation/design_review/cases/**/*
     - evaluation/pr_review/cases/**/*
+    - evaluation/pr_review/real_cases/**/*
     - evaluation/debugger/cases/**/*
     # The change-workflow skill scripts keep their own style and Minitest
     # suites (rake skills), so their copies stay easy to compare elsewhere.
