@@ -1,5 +1,5 @@
 kind: near_miss
-why: "The last fix of the Amp project path chain. The lookbehind regex that strips a run of trailing slashes and the gated warning look unusual but are right; no later commit in the public history changed them."
+why: "The last fix of the Amp project path chain. The lookbehind regex that strips a run of trailing slashes and the gated warning look unusual but are right: both are still in the code at the head of the public repository, moved only by a rename."
 source:
   repo: lucianghinda/agent_sessions
   license: MIT

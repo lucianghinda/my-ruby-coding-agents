@@ -7,7 +7,7 @@ source:
   head: a4c2c0d44c44eb0b949671ede5ee23d6859e79ef
   fixed_by: []
   changed_lines: 242
-  note: "pull request 12, replayed whole; the description is its body without the two footer lines. Fixed on the branch that added this case. The other four model checks passed in the first real run. A fourth known problem (the verdict is taken once, before the fixes) sits on the blocker's own line 51, so it is not listed: a location cannot tell the two apart."
+  note: "pull request 12, replayed whole; the description is its body without the two footer lines. Fixed on the branch that added this case. The other four model checks passed in the first real run. That run confirmed four should and two nit problems besides the blocker; they are three known locations here, because three of the should problems are on line 81 (the rebase target, no working fix for commits that exist, a reword that opens an editor). The fourth should problem (the verdict is taken once, before the fixes) sits on the blocker's own line 51, so it is not listed: a location cannot tell the two apart."
 title: "Add the readiness-to-merge plugin"
 description: |
   ## Why

@@ -55,8 +55,8 @@ Each folder in `real_cases/` has the same layout, plus two keys in `case.yml`:
 
 The ground truth comes from history, not from a planted bug: a true positive
 is a change that a later commit had to fix, and its expected finding is where
-that fix landed. A near miss is a change whose odd-looking lines no later
-commit changed. Only the logical correctness check is graded in most cases;
+that fix landed. A near miss is a change whose odd-looking lines are still
+in the code at the head of its repository. Only the logical correctness check is graded in most cases;
 the other checks are `either`, because history does not say whether a commit
 message states its problem well.
 
@@ -157,7 +157,7 @@ run reads it with tools and may read more or less of it.
 
 For the real set: seven of the eight cases are single commits, not pull
 requests, so their description is a commit message. A near miss is only
-"no later commit changed these lines", which is weaker than a planted
+"these lines are still there", which is weaker than a planted
 clean case: a blocker there may be a bug nobody has found. The reviewer
 template was not tuned on any real case, but `mrca_pr12_readiness_skill` is
 the pull request its first real run reviewed, so that one is a replay, not a

@@ -1,5 +1,5 @@
 kind: near_miss
-why: "A ten line fix that widens a rescue from three errno classes to SystemCallError, to match its two siblings. A broad rescue looks like a smell, but here it is the fix; no later commit in the public history narrowed it."
+why: "A ten line fix that widens a rescue from three errno classes to SystemCallError, to match its two siblings. A broad rescue looks like a smell, but here it is the fix: the same rescue is still in the code at the head of the public repository, moved only by a rename."
 source:
   repo: lucianghinda/agent_sessions
   license: MIT

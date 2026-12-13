@@ -1,5 +1,5 @@
 kind: near_miss
-why: "The fix for branchproof_jump_operands: a loop that follows the last statement of nested parentheses and begin blocks. A `loop do` with a `case` that returns from inside looks unusual but is right; no later commit in the public history changed it."
+why: "The fix for branchproof_jump_operands: a loop that follows the last statement of nested parentheses and begin blocks. A `loop do` with a `case` that returns from inside looks unusual but is right: no later commit in the public history changed these methods."
 source:
   repo: lucianghinda/branchproof
   license: Apache-2.0
