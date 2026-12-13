@@ -18,7 +18,22 @@
   update and showcase drafts, "what now"). Drafts only. The agent files are
   generated from `templates/agents/` by `rake plugin_agents` (models.yml
   defaults, no memory line, no hooks) and a test fails when they drift.
-  Codex plugins cannot ship agents, so in Codex it carries the skill only.
+  Codex plugins cannot ship agents, so in Codex it carries the skills only.
+- `chief-of-staff` needs no gem: its `pr-review` skill carries the `review`
+  command as a plain Ruby script (Ruby 3.4 or newer, standard library
+  only), and it ships both checklists, read when neither the notes folder
+  nor the project's `docs/` has them. `rake plugin_agents` copies both from
+  `lib/` and `docs/`; a test fails when they drift.
+- New skill `/chief-of-staff:setup`: checks Ruby, the review script, where
+  each checklist comes from and the optional `change-workflow` plugin, one
+  `ok` or `missing` line each with the fix command. Installs nothing.
+- Agent templates use `{{review}}`, `{{design_checklist}}` and
+  `{{rails_risk_checklist}}`, so the gem and the plugin render the same
+  template with their own words. `install` output is unchanged apart from
+  a shorter `pr_reviewer` description.
+- `review` takes the program name it prints and a fallback folder for the
+  checklists; the gem's command behaves as before.
+- The advisor skill accepts `chief-of-staff:advisor` as well as `advisor`.
 
 - New plugin `readiness-to-merge`: gets your own open pull request ready to
   merge. A simplify pass, this gem's own PR review, always run (`pr_reviewer`: problem

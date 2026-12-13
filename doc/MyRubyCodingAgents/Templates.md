@@ -23,9 +23,15 @@ Not documented.
 ### `ROUTING_PLACEHOLDER` <a id="constant-ROUTING_PLACEHOLDER"></a> <a id="ROUTING_PLACEHOLDER-constant"></a>
 Not documented.
 
+### `TEXT` <a id="constant-TEXT"></a> <a id="TEXT-constant"></a>
+The words for the placeholders in the agent bodies, as `install` writes them.
+The chief-of-staff plugin renders the same templates with its own words
+(PluginAgents::TEXT).
+
 ## Public Class Methods
-### `agents(models)` <a id="method-c-agents"></a> <a id="agents-class_method"></a>
-Agents sorted by file name, with models resolved from their tiers.
+### `agents(models, text = TEXT)` <a id="method-c-agents"></a> <a id="agents-class_method"></a>
+Agents sorted by file name, with models resolved from their tiers and the body
+placeholders filled from text.
 
 ### `instructions(models, agents)` <a id="method-c-instructions"></a> <a id="instructions-class_method"></a>
 Instructions with the routing placeholder replaced by a sentence built from
