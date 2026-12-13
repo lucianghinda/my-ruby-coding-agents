@@ -12,7 +12,9 @@ There are two sets, run and scored apart:
   check, not as a measure.
 - **real** (`real_cases/`): eight commits and pull requests from public
   history, replayed at the point where a known bug existed. This is the
-  harder set.
+  harder set. Its [first run](results/2026-12-13-real/README.md) reported 1
+  of 5 expected bugs as a blocker and 3 to 5 of 5 at their lines at any
+  severity.
 
 ## Fixture cases
 
@@ -100,7 +102,8 @@ ruby evaluation/pr_review/run.rb score evaluation/pr_review/results/<date>-real
 into `inputs.json` and `score` reads it from there, so a results folder
 always scores against the cases it ran. `--checks logical_correctness` calls
 the model for that check only; the other checks then score as `invalid`. Use
-it on the real set to pay only for the graded check.
+it on the real set to pay only for the graded check. `--max-usd N` refuses
+the call that could take the cost of the results folder past N dollars.
 
 `estimate` calls no model. It builds each case, measures every prompt and
 multiplies by the cost per prompt character of the 2026-12-08 run (Opus,
@@ -115,7 +118,8 @@ round that rereads the prompt cache). On 2026-12-13, for two rounds:
 
 The real prompts are five to ten times longer than the fixture prompts, and
 the rate was measured on short ones, so treat the real numbers as a rough
-upper range. The real set has not been run yet.
+upper range. The 2026-12-13 run of the real set with the logic check only
+took 32 calls and $5.94.
 
 Each model call is one `claude -p` with no tools, in an empty folder, with the
 `pr_reviewer` template as the system prompt and the brief from `review next`
@@ -138,6 +142,9 @@ Deterministic, no judge model:
   `fail`. `either` is not scored. An invalid result counts as `invalid`.
 - **Findings at their lines**: an expected finding is found when a blocker of
   that check points within two lines of one of its locations.
+- **The same, at any severity**: an expected finding counts when a finding
+  of any severity points at it. The gap to the line above is real bugs the
+  check saw and graded below a blocker.
 - **Known problems found**: a finding of any severity at a `known` location.
 - **False blocks**: `request_changes` on a case whose expected verdict is not
   `request_changes`, caused by a check whose ground truth is `pass`. **Near
