@@ -73,6 +73,21 @@ class TestChiefOfStaffPluginFiles < Minitest::Test
     triggers.each { |e| assert_includes shipped_agents, e["expected_agent"], e["id"] }
   end
 
+  def test_pr_review_and_setup_skills_have_a_name_an_interface_and_evals
+    %w[pr-review setup].each do |name|
+      dir = File.join(PLUGIN, "skills", name)
+      assert_match(/^name: #{name}$/, File.read(File.join(dir, "SKILL.md")))
+      assert File.file?(File.join(dir, "agents/openai.yaml")), name
+      triggers = read_json(dir, "evals/evals.json")["evals"].map { |e| e["should_trigger"] }
+      assert_equal [false, true], triggers.uniq.sort_by(&:to_s), name
+    end
+  end
+
+  def test_setup_checks_the_ruby_the_review_script_needs
+    check = File.read(File.join(PLUGIN, "skills/setup/scripts/check.rb"))
+    assert_includes check, %(MINIMUM_RUBY = "#{MyRubyCodingAgents::PluginFiles::MINIMUM_RUBY}")
+  end
+
   def test_marketplaces_list_the_plugin
     claude = read_json(REPO, ".claude-plugin/marketplace.json")["plugins"].map { |p| p["source"] }
     codex = read_json(REPO, ".agents/plugins/marketplace.json")["plugins"].map { |p| p.dig("source", "path") }
