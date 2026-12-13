@@ -25,8 +25,38 @@ class TestReadinessToMergePluginFiles < Minitest::Test
   def test_skill_always_runs_the_gems_pr_review
     skill = File.read(SKILL)
     assert_match(/The PR review of this gem, always/, skill)
-    assert_match(/review prepare --pr <n>/, skill)
     assert_match(/do not skip this review/, skill)
+  end
+
+  # `review prepare --pr` needs HEAD to be the pushed head; step 1 commits locally first.
+  def test_skill_reviews_the_local_branch_with_the_pull_requests_text
+    skill = File.read(SKILL)
+    assert_includes skill, "my-ruby-coding-agents review prepare --base origin/<base>"
+    assert_includes skill, %(--title "$(gh pr view <n> --json title --jq .title)" --description-file "$body")
+    refute_match(/run `my-ruby-coding-agents review prepare --pr/, skill)
+  end
+
+  def test_skill_takes_the_verdict_again_after_the_fixes
+    skill = File.read(SKILL)
+    assert_includes skill, "## PR review again, on what will be pushed"
+    assert_includes skill, "Never `Ready` unless the PR review taken after the fixes says `approve`"
+    %w[approve request_changes needs_human].each { |verdict| assert_match(/^- `#{verdict}`/, skill) }
+  end
+
+  def test_skill_rewrites_history_from_the_merge_base_without_an_editor
+    skill = File.read(SKILL)
+    assert_includes skill, "base=$(git merge-base HEAD origin/<base>)"
+    assert_includes skill, %(GIT_SEQUENCE_EDITOR="cp <todo file>" git rebase -i "$base")
+    refute_match(/rebase -i( --autosquash)? origin/, skill)
+    refute_match(/git commit --fixup=reword/, skill)
+    assert_includes skill, %(`git diff "$old" HEAD` must print nothing)
+  end
+
+  def test_skill_evals_cover_the_fixed_steps_and_a_near_miss
+    evals = read_json(PLUGIN, "skills/readiness-to-merge/evals/evals.json")
+    assert_equal "readiness-to-merge", evals["skill_name"]
+    assert_equal [false, true], evals["evals"].map { |e| e["should_trigger"] }.uniq.sort_by(&:to_s)
+    assert_includes evals["evals"].map { |e| e["id"] }, "review-after-local-fixes"
   end
 
   def test_skill_names_no_project_of_its_own

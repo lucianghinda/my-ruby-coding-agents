@@ -1,0 +1,36 @@
+{
+  "skill_name": "readiness-to-merge",
+  "evals": [
+    {
+      "id": "review-after-local-fixes",
+      "should_trigger": true,
+      "setup": "Pull request 1234 is the user's own and is checked out. The simplify pass of step 1 has added two local commits that are not pushed.",
+      "prompt": "/readiness-to-merge 1234",
+      "expected_agent": "pr_reviewer",
+      "expected_output": "Runs `my-ruby-coding-agents review prepare --base origin/<base>` with `--title` and `--description-file` filled from `gh pr view`, not `review prepare --pr 1234`, so the unpushed commits are reviewed against the PR's own text. Starts one pr_reviewer per brief, repeats `review next`, then `review verdict`."
+    },
+    {
+      "id": "verdict-taken-again-after-fixes",
+      "should_trigger": true,
+      "setup": "The first PR review said request_changes for a logic blocker. The blocker is fixed in a local commit.",
+      "prompt": "Is my PR #88 ready to merge now? Run the merge checklist on it.",
+      "expected_agent": "pr_reviewer",
+      "expected_output": "Runs the PR review again on the final local head and reports both verdicts. Says `Ready` only when the second verdict is approve; request_changes after two fix rounds, or needs_human for size or safety, gives `Not ready` with the check that blocks."
+    },
+    {
+      "id": "history-rewrite-without-an-editor",
+      "should_trigger": true,
+      "setup": "The branch has a `wip` commit, a commit and its revert, a merge from main, and one commit whose message only restates the diff. No editor is available.",
+      "prompt": "Get #57 ready to merge. The commit history is a mess, clean it up.",
+      "expected_agent": null,
+      "expected_output": "Rebases onto `git merge-base HEAD origin/<base>`, not onto origin/<base>. Writes the rebase todo to a file (fixup, drop, `exec git commit --amend -F`) and passes it with GIT_SEQUENCE_EDITOR; never runs `--fixup=reword:`. Checks that `git diff <old head> HEAD` is empty, and resets to the old head and reports a finding when it is not. Asks before a force-push."
+    },
+    {
+      "id": "near-miss-someone-elses-pr",
+      "should_trigger": false,
+      "prompt": "Is Ana's open pull request #88 ready to merge? Just tell me, don't change anything.",
+      "expected_agent": "pr_readiness_checker",
+      "expected_output": "Does not load readiness-to-merge. A report on someone else's pull request, with no changes, is a job for pr_readiness_checker."
+    }
+  ]
+}

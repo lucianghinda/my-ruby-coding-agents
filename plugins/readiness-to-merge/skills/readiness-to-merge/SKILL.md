@@ -48,7 +48,15 @@ Run the `simplify` skill on the diff against the base when the tool has it (Clau
 
 Two reviews, because they look for different things:
 
-1. **The PR review of this gem, always.** It needs `my-ruby-coding-agents` on PATH and the `pr_reviewer` agent installed in the project or for the user. If either is missing, stop before any fix and tell the user to run `gem install my-ruby-coding-agents` and `my-ruby-coding-agents install` (or `install --user`); do not skip this review or stand in another reviewer for it. In the PR's worktree, run `my-ruby-coding-agents review prepare --pr <n>`; then start one `pr_reviewer` per brief that `my-ruby-coding-agents review next <bundle>` prints, each with a fresh context, and repeat `review next` until every run has a result; then `my-ruby-coding-agents review verdict <bundle>`. It checks what a bug hunt does not: that the description states the problem, that the diff solves only that problem, the project's guidance files, safety change types and size, plus logical correctness in up to three runs. Its verdict (`approve`, `needs_human`, `request_changes`) goes into the report. A size or safety blocker is not fixed here: report it, and let the user decide whether to split the PR or have a person review it. A missing problem statement is fixed by proposing a PR description for the user to apply (`gh pr edit` posts, so it waits for them).
+1. **The PR review of this gem, always.** It needs `my-ruby-coding-agents` on PATH and the `pr_reviewer` agent installed in the project or for the user. If either is missing, stop before any fix and tell the user to run `gem install my-ruby-coding-agents` and `my-ruby-coding-agents install` (or `install --user`); do not skip this review or stand in another reviewer for it. Review the local branch, not `--pr <n>`: `review prepare --pr` stops unless HEAD is the PR's pushed head, and step 1 has put local commits on top of it. In the PR's worktree:
+
+   ```bash
+   body="$(mktemp)" && gh pr view <n> --json body --jq .body > "$body"
+   my-ruby-coding-agents review prepare --base origin/<base> \
+     --title "$(gh pr view <n> --json title --jq .title)" --description-file "$body"
+   ```
+
+   `--base` reviews every commit from the merge base to HEAD, the unpushed fixes too; the title and description make it judge the PR's own text instead of the commit messages. Then start one `pr_reviewer` per brief that `my-ruby-coding-agents review next <bundle>` prints, each with a fresh context, and repeat `review next` until every run has a result; then `my-ruby-coding-agents review verdict <bundle>`. It checks what a bug hunt does not: that the description states the problem, that the diff solves only that problem, the project's guidance files, safety change types and size, plus logical correctness in up to three runs. This first verdict (`approve`, `needs_human`, `request_changes`) is the list of what to fix; the verdict that counts is taken again after the fixes (see "PR review again"). A size or safety blocker is not fixed here: report it, and let the user decide whether to split the PR or have a person review it. A missing problem statement is fixed by proposing a PR description for the user to apply (`gh pr edit` posts, so it waits for them).
 2. **A bug-hunting review**: the `code-review` skill at `high` when the tool has it (never its most expensive levels unless the user asks). Without it, hand the diff and the PR body, not your conclusions, to a fresh reviewer (`coherence_reviewer`, plus `security_reviewer` when the change touches a trust boundary).
 
 When findings from the two overlap, fix once. For each finding:
@@ -78,7 +86,30 @@ Read every commit on the branch: `git log --format='%h%n%B%n----' origin/<base>.
 4. **The message explains why**, briefly, for any developer or agent reading it later, and names any quirk, hack or thing the next person needs to know. Short but explicit; when the two pull apart, explicit wins. A message that only restates the diff is a finding.
 5. **Trailers** the project requires (co-authors, sign-off) are present.
 
-Fix without changing the final tree: `git commit --fixup=<sha>` (or `--fixup=reword:<sha>`), then `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash origin/<base>`, which runs without an editor. After a history-only rewrite, `git diff <old head> HEAD` must be empty.
+Fix without changing the final tree, and without an editor. First `old=$(git rev-parse HEAD)` and `base=$(git merge-base HEAD origin/<base>)`. Rebase onto `$base`, never onto `origin/<base>`: that also replays the branch on newer base commits, which changes the tree.
+
+- **A new change that belongs in an earlier commit**: `git commit --fixup=<sha>`, then `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash "$base"`.
+- **Commits that already exist** (rule 3: `wip`, `oops`, an undo pair, a merge from the base) **or a message to rewrite**: `--fixup` cannot fold a commit that exists, and `--fixup=reword:` opens an editor. Write the rebase todo to a file yourself, oldest commit first, starting from `git log --reverse --no-merges --format='pick %h %s' "$base"..HEAD`:
+
+  ```text
+  pick 1a2b3c4 feat(orders): add the export
+  fixup 5d6e7f8 wip
+  exec git commit --amend -q -F <message file>
+  drop 9a8b7c6 add debug output
+  drop 0f1e2d3 Revert "add debug output"
+  ```
+
+  `fixup` folds a commit into the one above it and drops its message (move the line under its target). `exec git commit --amend -q -F <file>` gives the commit above it the message you wrote to that file. An undo pair is two `drop` lines. A merge from the base has no line: the rebase replays the branch without it. A commit with no line is dropped, so keep a line for every commit that stays. Then `GIT_SEQUENCE_EDITOR="cp <todo file>" git rebase -i "$base"`.
+
+After any rewrite, `git diff "$old" HEAD` must print nothing. If it prints something, or the rebase stops on a conflict: `git rebase --abort` while it is still running, else `git reset --hard "$old"`, and report that commit as a history finding for the user instead of forcing it.
+
+## PR review again, on what will be pushed
+
+The verdict of step 2 was taken before the fixes, so it says nothing about the branch as it is now. Run the gem's PR review again on the final local head: the same `review prepare` command as in step 2 (it writes a new bundle for the new head; when you proposed a new PR description, pass that file as `--description-file` and say so in the report), every run `review next` lists, then `review verdict`. This verdict goes into the report next to the first one:
+
+- `approve`: the reviews do not block `Ready`; steps 5 and 6 still can.
+- `request_changes`: fix the blocker as in step 2, then run this section again. After two rounds that still end here, stop fixing: the verdict is `Not ready`, with the blocker.
+- `needs_human` for size, a safety path or a safety change type: nothing here can fix it. The verdict is `Not ready` until a person has reviewed the PR or the user has split it; say which check asks for it. `needs_human` for a missing or invalid result: run that check again.
 
 ## Push
 
@@ -118,8 +149,8 @@ Put each number next to its risk with its source (query, dashboard, time range).
 
 Write the report to the project's **Reports** folder, else `$NOTES_FOLDER/readiness/pr-<n>.md` when `NOTES_FOLDER` is set, else show it in the reply. Never into the repository unless the project says so. It holds:
 
-1. **Verdict**: `Ready`, `Ready, watch these` (the signals and for how long), or `Not ready` (what blocks it).
-2. What each review found, what was fixed (commit sha), what was declined and why.
+1. **Verdict**: `Ready`, `Ready, watch these` (the signals and for how long), or `Not ready` (what blocks it). Never `Ready` unless the PR review taken after the fixes says `approve`.
+2. What each review found, what was fixed (commit sha), what was declined and why; the gem's PR review verdict before and after the fixes.
 3. Complexity before and after, per file; every rise named.
 4. Commit history: the findings and what was rewritten.
 5. The risk table with its production numbers and sources, blind spots and rollback.
