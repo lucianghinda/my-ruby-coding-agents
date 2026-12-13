@@ -69,7 +69,29 @@ class TestCLIReview < Minitest::Test
     assert_includes err, "run `review prepare` first"
   end
 
+  def test_a_given_program_name_and_guidance_fallback
+    fallback = File.join(@tmp, "plugin")
+    write_files(fallback, { "rails-risk-checklists.md" => "plugin rails\n" })
+
+    code, out, = review("prepare", "--out", "tmp/r", fallback:)
+    assert_equal 0, code
+    assert_includes out, "Guidance: guidance/plugin/rails-risk-checklists.md"
+    assert_includes out, "Next: ruby review.rb next tmp/r"
+    assert_includes review("next", "tmp/r")[1], "Then run `ruby review.rb next tmp/r` again."
+    assert_includes review("--help")[1], "Usage: ruby review.rb <step> [options]"
+  end
+
   private
 
   def in_repo(&) = Dir.chdir(@repo, &)
+
+  def review(*argv, fallback: nil)
+    out = StringIO.new
+    err = StringIO.new
+    code = in_repo do
+      MyRubyCodingAgents::Review::Command.new(argv, out:, err:, program: "ruby review.rb",
+                                                    guidance_fallback: fallback).run
+    end
+    [code, out.string, err.string]
+  end
 end

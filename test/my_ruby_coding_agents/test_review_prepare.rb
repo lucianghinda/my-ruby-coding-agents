@@ -95,6 +95,30 @@ class TestReviewPrepare < Minitest::Test # rubocop:disable Metrics/ClassLength
     assert_equal ["guidance/notes/design-checklist.md"], bundle.guidance
   end
 
+  def test_the_fallback_copy_fills_only_a_checklist_nobody_else_has
+    fallback = File.join(@tmp, "plugin")
+    write_files(fallback, { "design-checklist.md" => "plugin design\n",
+                            "rails-risk-checklists.md" => "plugin rails\n" })
+    repo = review_repo(@tmp, base_files: { "docs/design-checklist.md" => "repo design\n" })
+    write_files(repo, { "a.rb" => "1\n" })
+    commit_all(repo, "Add a")
+
+    bundle = Review::Prepare.new(root: repo, notes: "", fallback:).call
+
+    assert_equal ["guidance/docs/design-checklist.md", "guidance/plugin/rails-risk-checklists.md"], bundle.guidance
+    assert_equal "plugin rails\n", read(bundle, "guidance/plugin/rails-risk-checklists.md")
+  end
+
+  def test_a_fallback_folder_without_the_file_adds_nothing
+    repo = review_repo(@tmp)
+    write_files(repo, { "a.rb" => "1\n" })
+    commit_all(repo, "Add a")
+
+    bundle = Review::Prepare.new(root: repo, notes: "", fallback: File.join(@tmp, "empty")).call
+
+    assert_empty bundle.guidance
+  end
+
   def test_safety_hits_cover_both_sides_of_a_rename
     repo = review_repo(@tmp, base_files: { "db/migrate/1_create_users.rb" => "x\n", "app/keep.rb" => "y\n" })
     git(repo, "mv", "db/migrate/1_create_users.rb", "app/create_users.rb")
