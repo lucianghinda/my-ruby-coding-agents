@@ -8,6 +8,7 @@ module MyRubyCodingAgents
   class Agent
     FIELDS = %w[name description tier tools].freeze
     REQUIRED_FIELDS = %w[name description tier].freeze
+    PLACEHOLDER = /\{\{(\w+)\}\}/
 
     attr_reader :name, :description, :tier, :tools, :body
 
@@ -26,12 +27,22 @@ module MyRubyCodingAgents
     def claude_model = tier.claude_model
     def claude_effort = tier.claude_effort
 
-    def self.parse(source, models:)
+    # text maps each {{placeholder}} in the body to the words that replace it.
+    def self.parse(source, models:, text: {})
       metadata, body = split(source)
       check_fields(metadata.keys.map(&:to_s))
       new(name: metadata["name"], description: metadata["description"], tier: models.fetch(metadata["tier"]),
-          tools: metadata["tools"], body:)
+          tools: metadata["tools"], body: fill(body, text))
     end
+
+    # Raises ArgumentError for a placeholder that text has no words for.
+    def self.fill(body, text)
+      body.gsub(PLACEHOLDER) do
+        key = Regexp.last_match(1)
+        text.fetch(key) { raise ArgumentError, "no text for {{#{key}}}" }
+      end
+    end
+    private_class_method :fill
 
     # Returns the frontmatter mapping and the body text.
     def self.split(source)
@@ -56,8 +67,8 @@ module MyRubyCodingAgents
     end
     private_class_method :check_fields
 
-    def self.load(path, models:)
-      parse(File.read(path), models:)
+    def self.load(path, models:, text: {})
+      parse(File.read(path), models:, text:)
     rescue ArgumentError => e
       raise ArgumentError, "#{File.basename(path)}: #{e.message}"
     end

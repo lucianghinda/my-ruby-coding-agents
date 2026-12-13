@@ -10,15 +10,27 @@ module MyRubyCodingAgents
     MODELS_PATH = File.join(ROOT, "models.yml")
     ROUTING_PLACEHOLDER = "{{model_routing}}"
 
+    # The words for the placeholders in the agent bodies, as `install` writes
+    # them. The chief-of-staff plugin renders the same templates with its own
+    # words (PluginAgents::TEXT).
+    TEXT = {
+      "review" => "my-ruby-coding-agents review",
+      "design_checklist" =>
+        "`$NOTES_FOLDER/context/design-checklist.md`, else the project's `docs/design-checklist.md`",
+      "rails_risk_checklist" =>
+        "`$NOTES_FOLDER/context/rails-risk-checklists.md`, else the project's `docs/rails-risk-checklists.md`"
+    }.freeze
+
     module_function
 
     def models
       Models.load(MODELS_PATH)
     end
 
-    # Agents sorted by file name, with models resolved from their tiers.
-    def agents(models)
-      Dir.glob(File.join(AGENTS_DIR, "*.md")).sort.map { |path| Agent.load(path, models:) }
+    # Agents sorted by file name, with models resolved from their tiers and
+    # the body placeholders filled from text.
+    def agents(models, text = TEXT)
+      Dir.glob(File.join(AGENTS_DIR, "*.md")).sort.map { |path| Agent.load(path, models:, text:) }
     end
 
     # Instructions with the routing placeholder replaced by a sentence built

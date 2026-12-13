@@ -40,16 +40,19 @@ task :skills do
   end
 end
 
-# The chief-of-staff plugin ships the bundled agents. They are generated from
-# templates/agents/ and committed; a test fails when they drift.
-desc "Render the bundled agents into the chief-of-staff plugin"
+# The chief-of-staff plugin ships the bundled agents, the review script and
+# the two checklists. They are generated from templates/agents/,
+# lib/my_ruby_coding_agents/review/ and docs/, and committed; a test fails
+# when they drift.
+desc "Render the bundled agents, review script and checklists into the chief-of-staff plugin"
 task :plugin_agents do
   $LOAD_PATH.unshift(File.join(ROOT, "lib"))
   require "my_ruby_coding_agents"
 
-  dir = File.join(ROOT, "plugins/chief-of-staff/agents")
-  removed = MyRubyCodingAgents::PluginAgents.write(dir)
-  puts "wrote #{dir}#{" (removed #{removed.join(", ")})" unless removed.empty?}"
+  plugin = File.join(ROOT, "plugins/chief-of-staff")
+  removed = MyRubyCodingAgents::PluginAgents.write(File.join(plugin, "agents")) +
+            MyRubyCodingAgents::PluginFiles.write(plugin)
+  puts "wrote #{plugin}#{" (removed #{removed.join(", ")})" unless removed.empty?}"
 end
 
 task default: %i[test skills rubocop]

@@ -19,6 +19,14 @@ class TestChiefOfStaffPluginFiles < Minitest::Test
     end
   end
 
+  def test_committed_review_script_and_checklists_match_the_renderer
+    MyRubyCodingAgents::PluginFiles.files.each do |path, content|
+      assert_equal content, File.read(File.join(PLUGIN, path)), "#{path} is stale; run `bundle exec rake plugin_agents`"
+    end
+    lib = Dir.children(File.join(PLUGIN, "skills/pr-review/scripts/lib")).map { |name| File.basename(name, ".rb") }
+    assert_equal MyRubyCodingAgents::PluginFiles::REVIEW_FILES.sort, lib.sort
+  end
+
   def test_plugin_ships_every_agent_the_installer_writes
     installed = MyRubyCodingAgents::Templates.agents(MyRubyCodingAgents::Templates.models).map(&:name)
     assert_equal installed.sort, Dir.children(AGENTS).map { |file| File.basename(file, ".md") }.sort

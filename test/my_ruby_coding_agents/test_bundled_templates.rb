@@ -6,13 +6,14 @@ require "my_ruby_coding_agents/templates"
 class TestBundledTemplates < Minitest::Test
   def setup
     @models = MyRubyCodingAgents::Templates.models
+    @text = MyRubyCodingAgents::Templates::TEXT
     @paths = Dir.glob(File.join(MyRubyCodingAgents::Templates::AGENTS_DIR, "*.md")).sort
   end
 
   def test_every_bundled_agent_renders_for_both_tools
     assert_equal 17, @paths.length
     @paths.each do |path|
-      agent = MyRubyCodingAgents::Agent.load(path, models: @models)
+      agent = MyRubyCodingAgents::Agent.load(path, models: @models, text: @text)
       assert_includes MyRubyCodingAgents::Renderers.codex(agent), "model = \"#{agent.codex_model}\""
       assert_includes MyRubyCodingAgents::Renderers.claude(agent), "model: #{agent.claude_model}"
     end
@@ -36,7 +37,7 @@ class TestBundledTemplates < Minitest::Test
   end
 
   def test_only_session_role_agents_can_message_other_sessions
-    others = @paths.map { |path| MyRubyCodingAgents::Agent.load(path, models: @models) }
+    others = @paths.map { |path| MyRubyCodingAgents::Agent.load(path, models: @models, text: @text) }
                    .reject { |agent| SESSION_ROLES.include?(agent.name) }
     others.each { |agent| assert_empty Array(agent.tools) & MESSAGING_TOOLS, agent.name }
   end
@@ -47,7 +48,7 @@ class TestBundledTemplates < Minitest::Test
   end
 
   def test_every_bundled_tier_is_used
-    used = @paths.map { |path| MyRubyCodingAgents::Agent.load(path, models: @models).tier.name }.uniq
+    used = @paths.map { |path| MyRubyCodingAgents::Agent.load(path, models: @models, text: @text).tier.name }.uniq
     assert_equal @models.names.sort, used.sort
   end
 
@@ -59,6 +60,7 @@ class TestBundledTemplates < Minitest::Test
   private
 
   def bundled(name)
-    MyRubyCodingAgents::Agent.load(File.join(MyRubyCodingAgents::Templates::AGENTS_DIR, "#{name}.md"), models: @models)
+    path = File.join(MyRubyCodingAgents::Templates::AGENTS_DIR, "#{name}.md")
+    MyRubyCodingAgents::Agent.load(path, models: @models, text: @text)
   end
 end

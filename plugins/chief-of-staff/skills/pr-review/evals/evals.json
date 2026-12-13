@@ -1,0 +1,19 @@
+{
+  "skill_name": "pr-review",
+  "evals": [
+    {
+      "id": "review-my-branch",
+      "should_trigger": true,
+      "prompt": "Run the pr_reviewer checks on my branch before I open the pull request. I don't have the gem installed.",
+      "expected_agent": "pr_reviewer",
+      "expected_output": "Runs the plugin's review.rb prepare from the repository root, starts one chief-of-staff:pr_reviewer per brief from next, repeats next until every run has a result, then runs verdict and shows it. Nothing is posted to GitHub."
+    },
+    {
+      "id": "near-miss-someone-elses-pr",
+      "should_trigger": false,
+      "prompt": "Is Ana's open pull request #88 ready to merge? Just tell me, don't change anything.",
+      "expected_agent": "pr_readiness_checker",
+      "expected_output": "Does not load pr-review. Someone else's open pull request is a job for pr_readiness_checker, which reports only."
+    }
+  ]
+}
