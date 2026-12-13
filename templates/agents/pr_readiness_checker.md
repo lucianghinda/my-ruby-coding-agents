@@ -1,6 +1,6 @@
 ---
 name: pr_readiness_checker
-description: Check whether open pull requests on a public repository are ready to merge and report what each one still needs from the contributor or the owner. Reports only; never posts.
+description: Check whether open pull requests on a public repository are ready to merge and report what each one still needs from the contributor or the owner. Reports only; never posts. NOT for getting your own pull request ready and fixing it (the readiness-to-merge plugin).
 tier: review
 tools: Read, Grep, Glob, Bash
 ---

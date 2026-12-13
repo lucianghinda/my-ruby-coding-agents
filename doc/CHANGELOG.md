@@ -38,6 +38,8 @@
 - `review` takes the program name it prints and a fallback folder for the
   checklists; the gem's command behaves as before.
 - The advisor skill accepts `chief-of-staff:advisor` as well as `advisor`.
+- `pr_readiness_checker`'s description names the `readiness-to-merge` plugin
+  for getting your own pull request ready, so the two point at each other.
 - New plugin `readiness-to-merge`: gets your own open pull request ready to
   merge. A simplify pass, this gem's own PR review, always run (`pr_reviewer`:
   problem statement, alignment, logical correctness, guidance, safety, size)
