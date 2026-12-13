@@ -202,6 +202,10 @@ module PrReview
     def expected_found = kase.expected.select { |expected| expected.found_by?(blockers(expected.check)) }
     def expected_missed = kase.expected - expected_found
 
+    # Expected findings a finding of any severity points at: the check saw the
+    # problem, whether or not it graded it a blocker.
+    def expected_located = kase.expected.select { |expected| expected.found_by?(row(expected.check).findings) }
+
     # Blocking findings at a near-miss location.
     def near_miss_flags
       all_blockers.select { |finding| kase.not_expected.any? { |location| location.covers?(finding) } }
@@ -221,6 +225,7 @@ module PrReview
       { case: kase.id, kind: kase.kind, expected_verdict: kase.verdict, verdict: actual_verdict,
         verdict_scored: kase.verdict_scored?, statuses:, expected_checks: kase.checks,
         found: expected_found.map(&:check), missed: expected_missed.map(&:check),
+        located: expected_located.map { |expected| expected.locations.first.to_s },
         known_found: known_found.map { |known| known.locations.first.to_s },
         near_miss_flags: near_miss_flags.map(&:location),
         blockers: all_blockers.map { |finding| "#{finding.location} #{finding.problem}" } }
@@ -274,6 +279,10 @@ module PrReview
 
     def expected_found
       [@scores.sum { |score| score.expected_found.size }, @scores.sum { |score| score.kase.expected.size }]
+    end
+
+    def expected_located
+      [@scores.sum { |score| score.expected_located.size }, @scores.sum { |score| score.kase.expected.size }]
     end
 
     def logic_found

@@ -205,6 +205,27 @@ class TestPrReviewFixtures < Minitest::Test # rubocop:disable Metrics/ClassLengt
     assert_equal [0, 0], tally.verdicts_correct
   end
 
+  # A real bug graded `should` is located but not found: the verdict misses it.
+  def test_an_expected_finding_graded_below_a_blocker_is_located_not_found # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
+    kase = PrReview::Case.set("real").find { |candidate| candidate.id == "branchproof_jump_operands" }
+    bundle = PrReview::Fixture.build(kase, @tmp, logic_runs: 1)
+    write_ground_truth(kase, bundle)
+    should = { "path" => "lib/branchproof/fallback_syntax.rb", "line" => 55, "severity" => "should",
+               "problem" => "misses jumps in parentheses", "failure_scenario" => "SyntaxError",
+               "evidence" => "code", "rule" => nil }
+    File.write(bundle.result_path(PrReview::LOGIC, 1), JSON.generate(
+                                                         "check" => PrReview::LOGIC, "run" => 1, "status" => "pass",
+                                                         "summary" => "one should", "findings" => [should]
+                                                       ))
+
+    score = PrReview::Score.new(kase, MyRubyCodingAgents::Review::Verdict.new(bundle))
+    tally = PrReview::Tally.new([score])
+
+    assert_equal [[0, 1], [1, 1]], [tally.expected_found, tally.expected_located]
+    assert_equal ["lib/branchproof/fallback_syntax.rb:55-58"], score.to_h.fetch(:located)
+    refute_predicate score, :verdict_correct?
+  end
+
   def test_a_block_from_a_check_that_should_pass_is_a_false_block # rubocop:disable Metrics/MethodLength
     kase = PrReview::Case.set("fixtures").find { |candidate| candidate.id == "clean_overdue_reminders" }
     bundle = PrReview::Fixture.build(kase, @tmp, logic_runs: 1)
@@ -243,7 +264,7 @@ class TestPrReviewRunner < Minitest::Test
   SAVED = File.join(PrReview::ROOT, "results/2026-12-08")
 
   # The saved fixture run must score as it did before the real set existed.
-  def test_the_saved_fixture_run_still_scores_twelve_of_twelve # rubocop:disable Metrics/MethodLength
+  def test_the_saved_fixture_run_still_scores_twelve_of_twelve # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
     fixtures = PrReview::Case.set("fixtures")
     scores = fixtures.map do |kase|
       PrReview::CaseRun.new(kase, out: SAVED, round: 1, arm: "multi").call do |verdict|
@@ -255,6 +276,7 @@ class TestPrReviewRunner < Minitest::Test
     assert_equal [12, 12], tally.verdicts_correct
     assert_equal [3, 3], tally.logic_found
     assert_equal [0, 0], tally.known_found
+    assert_equal tally.expected_found, tally.expected_located
     assert_empty tally.false_blocks
   end
 

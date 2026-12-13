@@ -279,7 +279,8 @@ module PrReview
         rounds.transform_values do |scores|
           tally = Tally.new(scores)
           { verdicts_correct: tally.verdicts_correct, logic_found: tally.logic_found,
-            expected_found: tally.expected_found, known_found: tally.known_found, false_blocks: tally.false_blocks,
+            expected_found: tally.expected_found, expected_located: tally.expected_located,
+            known_found: tally.known_found, false_blocks: tally.false_blocks,
             near_miss_flags: tally.near_miss_flags,
             checks: MODEL_CHECKS.to_h { |check| [check, tally.check(check).to_h] }, cases: scores.map(&:to_h) }
         end
@@ -317,6 +318,7 @@ module PrReview
       rows = { "Verdict correct" => ->(tally) { pair(tally.verdicts_correct) },
                "Logic bugs found" => ->(tally) { pair(tally.logic_found) },
                "Expected findings at their lines" => ->(tally) { pair(tally.expected_found) },
+               "The same, at any severity" => ->(tally) { pair(tally.expected_located) },
                "Known should/nit problems found" => ->(tally) { pair(tally.known_found) },
                "False blocks" => lambda { |tally|
                  tally.false_blocks.join(", ").then do |text|
