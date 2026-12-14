@@ -39,8 +39,19 @@ class TestReadinessToMergePluginFiles < Minitest::Test
   def test_skill_takes_the_verdict_again_after_the_fixes
     skill = File.read(SKILL)
     assert_includes skill, "## PR review again, on what will be pushed"
-    assert_includes skill, "Never `Ready` unless the PR review taken after the fixes says `approve`"
-    %w[approve request_changes needs_human].each { |verdict| assert_match(/^- `#{verdict}`/, skill) }
+    assert_includes skill, "Read its table check by check, not its one-word verdict"
+    assert_match(/^- \*\*A blocking finding\*\*.*an open blocker is `Not ready`\.$/, skill)
+  end
+
+  # The owner asked for an assessment of risks and possible bugs; size must not decide it.
+  def test_skill_closes_with_a_risk_assessment_where_size_is_not_a_verdict
+    skill = File.read(SKILL)
+    assert_includes skill, "## Assessment: Ready | Ready, watch these | Not ready"
+    parts = ["Possible bugs", "Wants a human look", "Size", "Not checked"]
+    parts.each { |part| assert_match(/^- \*\*#{part}\*\*:/, skill) }
+    assert_match(/^- \*\*Size over the limit\*\*: not a blocker and not a verdict here\./, skill)
+    assert_includes skill, "Size and a safety area never decide it alone"
+    refute_match(/`needs_human`[^.\n]*`Not ready`/, skill)
   end
 
   def test_skill_rewrites_history_from_the_merge_base_without_an_editor
@@ -56,7 +67,7 @@ class TestReadinessToMergePluginFiles < Minitest::Test
     evals = read_json(PLUGIN, "skills/readiness-to-merge/evals/evals.json")
     assert_equal "readiness-to-merge", evals["skill_name"]
     assert_equal [false, true], evals["evals"].map { |e| e["should_trigger"] }.uniq.sort_by(&:to_s)
-    assert_includes evals["evals"].map { |e| e["id"] }, "review-after-local-fixes"
+    assert_empty %w[review-after-local-fixes size-is-a-risk-not-a-verdict] - evals["evals"].map { |e| e["id"] }
   end
 
   def test_skill_names_no_project_of_its_own

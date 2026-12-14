@@ -33,8 +33,9 @@ Missing pieces fall back as each step says. Name in the report which settings ca
 ## Step 0 — Baseline
 
 1. `gh pr view <n> --json number,title,headRefName,baseRefName,body,files,commits,statusCheckRollup`, and read the body: what the PR claims to change and why.
-2. `git fetch origin`, then `git log --oneline origin/<base>..HEAD` and `git diff --stat origin/<base>...HEAD`.
-3. **Complexity baseline** of the changed source files (not tests):
+2. `git fetch origin`, then make sure you stand on the PR: `git branch --show-current` must print the PR's `headRefName`, and `git rev-list --count HEAD..origin/<headRefName>` must print `0` (nothing pushed that you do not have). On another branch: go to the PR's worktree, or with a clean tree run `gh pr checkout <n>`. Behind the pushed head: `git merge --ff-only origin/<headRefName>`, and stop if it refuses. Every later step reads HEAD, so on the wrong branch the whole run judges the wrong change.
+3. `git log --oneline origin/<base>..HEAD` and `git diff --stat origin/<base>...HEAD`.
+4. **Complexity baseline** of the changed source files (not tests):
    - Ruby: `gem exec skunk <paths>` from the app's root (Skunk reads `coverage/.resultset.json`; without it, scores rank churn x cost only, so say so). If Skunk cannot run, `gem exec flog <paths>`.
    - Other languages: the complexity tool the project names; otherwise the length and branch count of each changed function.
 
@@ -56,7 +57,7 @@ Two reviews, because they look for different things:
      --title "$(gh pr view <n> --json title --jq .title)" --description-file "$body"
    ```
 
-   `--base` reviews every commit from the merge base to HEAD, the unpushed fixes too; the title and description make it judge the PR's own text instead of the commit messages. Then start one `pr_reviewer` per brief that `my-ruby-coding-agents review next <bundle>` prints, each with a fresh context, and repeat `review next` until every run has a result; then `my-ruby-coding-agents review verdict <bundle>`. It checks what a bug hunt does not: that the description states the problem, that the diff solves only that problem, the project's guidance files, safety change types and size, plus logical correctness in up to three runs. This first verdict (`approve`, `needs_human`, `request_changes`) is the list of what to fix; the verdict that counts is taken again after the fixes (see "PR review again"). A size or safety blocker is not fixed here: report it, and let the user decide whether to split the PR or have a person review it. A missing problem statement is fixed by proposing a PR description for the user to apply (`gh pr edit` posts, so it waits for them).
+   `--base` reviews every commit from the merge base to HEAD, the unpushed fixes too; the title and description make it judge the PR's own text instead of the commit messages. Then start one `pr_reviewer` per brief that `my-ruby-coding-agents review next <bundle>` prints, each with a fresh context, and repeat `review next` until every run has a result; then `my-ruby-coding-agents review verdict <bundle>`. It checks what a bug hunt does not: that the description states the problem, that the diff solves only that problem, the project's guidance files, safety change types and size, plus logical correctness in up to three runs. This first verdict (`approve`, `needs_human`, `request_changes`) is the list of what to fix; the verdict that counts is taken again after the fixes (see "PR review again"). Size and safety hits are not fixed here and do not decide anything in this skill: they go into the closing assessment as risks. A missing problem statement is fixed by proposing a PR description for the user to apply (`gh pr edit` posts, so it waits for them).
 2. **A bug-hunting review**: the `code-review` skill at `high` when the tool has it (never its most expensive levels unless the user asks). Without it, hand the diff and the PR body, not your conclusions, to a fresh reviewer (`coherence_reviewer`, plus `security_reviewer` when the change touches a trust boundary).
 
 When findings from the two overlap, fix once. For each finding:
@@ -105,11 +106,12 @@ After any rewrite, `git diff "$old" HEAD` must print nothing. If it prints somet
 
 ## PR review again, on what will be pushed
 
-The verdict of step 2 was taken before the fixes, so it says nothing about the branch as it is now. Run the gem's PR review again on the final local head: the same `review prepare` command as in step 2 (it writes a new bundle for the new head; when you proposed a new PR description, pass that file as `--description-file` and say so in the report), every run `review next` lists, then `review verdict`. This verdict goes into the report next to the first one:
+The verdict of step 2 was taken before the fixes, so it says nothing about the branch as it is now. Run the gem's PR review again on the final local head: the same `review prepare` command as in step 2 (it writes a new bundle for the new head; when you proposed a new PR description, pass that file as `--description-file` and say so in the report), every run `review next` lists, then `review verdict`. Read its table check by check, not its one-word verdict; that word is for a reviewer who gates on size, and here the user wants an assessment:
 
-- `approve`: the reviews do not block `Ready`; steps 5 and 6 still can.
-- `request_changes`: fix the blocker as in step 2, then run this section again. After two rounds that still end here, stop fixing: the verdict is `Not ready`, with the blocker.
-- `needs_human` for size, a safety path or a safety change type: nothing here can fix it. The verdict is `Not ready` until a person has reviewed the PR or the user has split it; say which check asks for it. `needs_human` for a missing or invalid result: run that check again.
+- **A blocking finding** (problem statement, alignment, logical correctness, expert guidance): fix it as in step 2, then run this section again. After two rounds that still end here, stop fixing: it stays open, and an open blocker is `Not ready`.
+- **A safety path or change type**: not a blocker here. It goes into the assessment as "wants a human look", with the reason.
+- **Size over the limit**: not a blocker and not a verdict here. It goes into the assessment as one risk factor, with the number.
+- **A missing or invalid result**: run that check again. If it still has none, it goes under "not checked".
 
 ## Push
 
@@ -145,16 +147,27 @@ Ask the source, per risk:
 
 Put each number next to its risk with its source (query, dashboard, time range). A risk the source cannot speak to says "no data" and why. Re-grade with the numbers: a path with no traffic drops; a path with users and no signal rises. A risk too big for this PR to carry is a valid verdict.
 
-## Report and verdict
+## Report and assessment
 
 Write the report to the project's **Reports** folder, else `$NOTES_FOLDER/readiness/pr-<n>.md` when `NOTES_FOLDER` is set, else show it in the reply. Never into the repository unless the project says so. It holds:
 
-1. **Verdict**: `Ready`, `Ready, watch these` (the signals and for how long), or `Not ready` (what blocks it). Never `Ready` unless the PR review taken after the fixes says `approve`.
-2. What each review found, what was fixed (commit sha), what was declined and why; the gem's PR review verdict before and after the fixes.
-3. Complexity before and after, per file; every rise named.
-4. Commit history: the findings and what was rewritten.
-5. The risk table with its production numbers and sources, blind spots and rollback.
-6. A watch list for after the merge: what to look at, where, and the threshold that means "act".
-7. A draft PR comment, in a code block, covering 1, 5 and 6.
+1. What each review found, what was fixed (commit sha), what was declined and why; the gem's PR review table before and after the fixes.
+2. Complexity before and after, per file; every rise named.
+3. Commit history: the findings and what was rewritten.
+4. The risk table with its production numbers and sources, blind spots and rollback.
+5. A watch list for after the merge: what to look at, where, and the threshold that means "act".
+6. A draft PR comment, in a code block, covering the assessment, 4 and 5.
+
+Close the report, and the reply, with a short assessment based on risks and possible bugs:
+
+```markdown
+## Assessment: Ready | Ready, watch these | Not ready
+- **Possible bugs**: each finding still open, as `path:line` and what breaks. A blocker still open is what makes this `Not ready`. None open: say so.
+- **Wants a human look**: each safety path or change type the change touches, and why (a migration a revert does not roll back, an access rule, a dependency).
+- **Size**: <n> changed lines (the review's limit is <limit>). One risk factor, not a verdict: the larger the change, the less any review catches.
+- **Not checked**: what did not run or had no data (no second model, a check with no result, no production source, paths no test covers).
+```
+
+`Not ready` only for something that can break: an open blocker, a failing check on CI, or a risk from steps 5 and 6 too big for this PR. Size and a safety area never decide it alone; they raise how carefully the user should read the rest. `Ready, watch these` names the signals and for how long.
 
 End by telling the user what only they can do: review and merge, approve a force-push, or decide something the risk analysis raised.
