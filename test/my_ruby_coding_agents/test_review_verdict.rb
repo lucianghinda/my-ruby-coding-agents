@@ -110,7 +110,47 @@ class TestReviewVerdict < Minitest::Test # rubocop:disable Metrics/ClassLength
     pass_all(bundle)
     File.delete(bundle.result_path(LOGIC, 2))
 
-    assert_equal "invalid", row(bundle, LOGIC).status
+    logic = row(bundle, LOGIC)
+
+    assert_equal ["invalid", "result missing or invalid: run 2 missing", 1],
+                 [logic.status, logic.note, logic.findings.size]
+    assert_equal "needs_human", Verdict.new(bundle).verdict
+  end
+
+  def test_a_known_logic_blocker_requests_changes_while_the_next_run_is_missing
+    bundle = fake_bundle(@tmp)
+    write_result(bundle, LOGIC, findings: [finding_hash])
+    pass_all(bundle)
+    File.delete(bundle.result_path(LOGIC, 2))
+
+    markdown = Verdict.new(bundle).write
+
+    assert_includes markdown, "Verdict: **request_changes**"
+    assert_includes markdown,
+                    "| logical_correctness | fail | 1 | 2 run(s): known blocker, review incomplete: run 2 missing |"
+  end
+
+  def test_a_known_logic_blocker_requests_changes_when_a_later_run_is_malformed
+    bundle = fake_bundle(@tmp)
+    write_result(bundle, LOGIC, findings: [finding_hash])
+    File.write(bundle.result_path(LOGIC, 2), "not json")
+    pass_all(bundle)
+
+    logic = row(bundle, LOGIC)
+
+    assert_equal ["fail", 1], [logic.status, logic.findings.size]
+    assert_match(/\A2 run\(s\): known blocker, review incomplete: run 2 not JSON/, logic.note)
+    assert_equal "request_changes", Verdict.new(bundle).verdict
+  end
+
+  def test_no_logic_result_at_all_fails_closed
+    bundle = fake_bundle(@tmp)
+    pass_all(bundle)
+    File.delete(bundle.result_path(LOGIC, 1))
+
+    assert_equal ["invalid", "result missing or invalid: run 1 missing"],
+                 row(bundle, LOGIC).to_h.values_at(:status, :note)
+    assert_equal "needs_human", Verdict.new(bundle).verdict
   end
 
   def test_skipped_checks_pass_with_a_note

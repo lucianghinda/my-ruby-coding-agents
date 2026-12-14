@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+- `review verdict` no longer hides a known blocker: when a logical
+  correctness run holds a blocker and a later run is missing or invalid, the
+  verdict is `request_changes` (it was `needs_human`) and the table names the
+  run. With no known blocker a missing run still gives `needs_human`.
 - New agent `debugger` (`implement` tier): takes a bug, a failing or flaky
   test, or a regression from report to fix. It reproduces first, uses
   `git bisect run` and test seeds, keeps a hypothesis log, writes a test and
