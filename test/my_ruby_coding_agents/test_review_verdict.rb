@@ -34,6 +34,36 @@ class TestReviewVerdict < Minitest::Test # rubocop:disable Metrics/ClassLength
     assert_equal "151 changed lines, limit 150", row(bundle, "size").note
   end
 
+  def test_in_report_mode_a_size_over_the_limit_is_shown_and_still_approves
+    bundle = fake_bundle(@tmp, total: 212, size_mode: "report")
+    pass_all(bundle)
+
+    markdown = Verdict.new(bundle).write
+
+    assert_includes markdown, "Verdict: **approve**"
+    assert_includes markdown, "| size | pass | 0 | 212 changed lines, limit 150, reported only |"
+  end
+
+  def test_in_report_mode_a_blocker_still_requests_changes_and_a_safety_path_still_needs_a_human
+    blocked = fake_bundle(File.join(@tmp, "blocked"), total: 212, size_mode: "report")
+    pass_all(blocked)
+    write_result(blocked, "alignment", findings: [finding_hash])
+    hit = fake_bundle(File.join(@tmp, "hit"), total: 212, size_mode: "report",
+                                              hits: [{ "path" => "Gemfile", "pattern" => "Gemfile" }])
+    pass_all(hit)
+
+    assert_equal "request_changes", Verdict.new(blocked).verdict
+    assert_equal "needs_human", Verdict.new(hit).verdict
+  end
+
+  def test_a_bundle_written_before_size_mode_gates_on_size
+    bundle = fake_bundle(@tmp, total: 151)
+    data = bundle.data.merge("config" => bundle.data["config"].except("size_mode"))
+    pass_all(bundle)
+
+    assert_equal "needs_human", Verdict.new(MyRubyCodingAgents::Review::Bundle.new(bundle.dir, data)).verdict
+  end
+
   def test_a_safety_path_needs_a_human
     bundle = fake_bundle(@tmp, hits: [{ "path" => "db/migrate/1_x.rb", "pattern" => "db/migrate/**" }])
     pass_all(bundle)

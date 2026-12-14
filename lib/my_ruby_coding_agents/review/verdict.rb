@@ -12,7 +12,7 @@ module MyRubyCodingAgents
     #                    blocker is never hidden
     #   needs_human      otherwise, when a result is missing or invalid (fail
     #                    closed), a safety path or change type was hit, or the
-    #                    size is over the limit
+    #                    size is over the limit (not with size_mode: report)
     #   approve          otherwise: every check passed within the size limit
     #
     # The verdict is local only; nothing is posted anywhere.
@@ -120,11 +120,14 @@ module MyRubyCodingAgents
         model.with(status: "needs_human", note: [*hits, model.note].join("; "))
       end
 
+      # With size_mode: report the size is shown and never changes the verdict.
       def size_row
         total = @bundle.size.fetch("total")
         limit = @bundle.size.fetch("limit")
-        status = total > limit ? "needs_human" : "pass"
-        Row.new(check: "size", status:, findings: [], note: "#{total} changed lines, limit #{limit}")
+        report = @bundle.config.size_mode == "report"
+        status = total > limit && !report ? "needs_human" : "pass"
+        note = "#{total} changed lines, limit #{limit}#{", reported only" if report}"
+        Row.new(check: "size", status:, findings: [], note:)
       end
 
       def invalid(check, reason)

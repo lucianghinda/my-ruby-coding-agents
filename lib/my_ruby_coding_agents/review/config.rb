@@ -34,12 +34,15 @@ module MyRubyCodingAgents
 
       GUIDANCE = ["docs/design-checklist.md", "docs/rails-risk-checklists.md"].freeze
 
-      DEFAULTS = { "size_limit" => 150, "logic_runs" => 3, "safety_paths" => SAFETY_PATHS,
+      DEFAULTS = { "size_limit" => 150, "size_mode" => "gate", "logic_runs" => 3, "safety_paths" => SAFETY_PATHS,
                    "safety_change_types" => SAFETY_CHANGE_TYPES, "guidance" => [] }.freeze
+
+      # gate: a diff over size_limit needs a person. report: the size is only shown.
+      SIZE_MODES = %w[gate report].freeze
 
       GLOB_FLAGS = File::FNM_PATHNAME | File::FNM_DOTMATCH | File::FNM_EXTGLOB
 
-      attr_reader :size_limit, :logic_runs, :safety_paths, :safety_change_types, :guidance
+      attr_reader :size_limit, :size_mode, :logic_runs, :safety_paths, :safety_change_types, :guidance
 
       # text is the YAML file content, or nil when the file does not exist.
       # Raises ArgumentError on unknown keys or values of the wrong type.
@@ -57,8 +60,11 @@ module MyRubyCodingAgents
       end
 
       # guidance is the list of extra guidance files, on top of GUIDANCE.
-      def initialize(size_limit:, logic_runs:, safety_paths:, safety_change_types:, guidance:)
+      # size_mode defaults to gate, so a bundle written before the key reads.
+      def initialize(size_limit:, logic_runs:, safety_paths:, # rubocop:disable Metrics/ParameterLists
+                     safety_change_types:, guidance:, size_mode: "gate")
         @size_limit = whole(size_limit, "size_limit", min: 1)
+        @size_mode = mode(size_mode)
         @logic_runs = whole(logic_runs, "logic_runs", min: 1)
         @safety_paths = strings(safety_paths, "safety_paths")
         @safety_change_types = strings(safety_change_types, "safety_change_types")
@@ -72,8 +78,8 @@ module MyRubyCodingAgents
       end
 
       def to_h
-        { "size_limit" => size_limit, "logic_runs" => logic_runs, "safety_paths" => safety_paths,
-          "safety_change_types" => safety_change_types, "guidance" => guidance }
+        { "size_limit" => size_limit, "size_mode" => size_mode, "logic_runs" => logic_runs,
+          "safety_paths" => safety_paths, "safety_change_types" => safety_change_types, "guidance" => guidance }
       end
 
       private
@@ -87,6 +93,12 @@ module MyRubyCodingAgents
         return value if value.is_a?(Integer) && value >= min
 
         raise ArgumentError, "#{FILE}: #{key} must be a whole number of at least #{min}"
+      end
+
+      def mode(value)
+        return value if SIZE_MODES.include?(value)
+
+        raise ArgumentError, "#{FILE}: size_mode must be gate or report"
       end
 
       def strings(value, key)

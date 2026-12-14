@@ -57,9 +57,9 @@ module ReviewHelpers
   # A bundle written straight from data, without git.
   def fake_bundle(dir, total: 10, # rubocop:disable Metrics/ParameterLists
                   limit: 150, guidance: ["guidance/docs/design-checklist.md"], hits: [],
-                  change_types: ["payments"], logic_runs: 3)
+                  change_types: ["payments"], logic_runs: 3, size_mode: "gate")
     config = MyRubyCodingAgents::Review::Config::DEFAULTS.merge(
-      "size_limit" => limit, "logic_runs" => logic_runs, "safety_change_types" => change_types
+      "size_limit" => limit, "size_mode" => size_mode, "logic_runs" => logic_runs, "safety_change_types" => change_types
     )
     data = { "root" => dir, "title" => "Fix totals", "base" => "b" * 40, "head" => "a" * 40,
              "size" => { "additions" => total, "deletions" => 0, "total" => total, "limit" => limit },

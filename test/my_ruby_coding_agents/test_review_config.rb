@@ -10,6 +10,7 @@ class TestReviewConfig < Minitest::Test
       config = Config.parse(text)
 
       assert_equal 150, config.size_limit
+      assert_equal "gate", config.size_mode
       assert_equal 3, config.logic_runs
       assert_equal Config::SAFETY_PATHS, config.safety_paths
       assert_equal Config::SAFETY_CHANGE_TYPES, config.safety_change_types
@@ -25,6 +26,16 @@ class TestReviewConfig < Minitest::Test
                  [config.size_limit, config.logic_runs, config.safety_paths, config.safety_change_types,
                   config.guidance]
     assert_equal 300, config.to_h["size_limit"]
+  end
+
+  def test_size_mode_is_gate_or_report_and_anything_else_is_rejected
+    report = Config.parse("size_mode: report\n")
+
+    assert_equal %w[report report], [report.size_mode, report.to_h["size_mode"]]
+    assert_equal "gate", Config.parse("size_mode: gate\n").size_mode
+    ["warn", "Report", "[report]", "", "1"].each do |value|
+      assert_raises_with("size_mode must be gate or report") { Config.parse("size_mode: #{value}\n") }
+    end
   end
 
   def test_rejects_unknown_keys_and_a_file_that_is_not_a_mapping

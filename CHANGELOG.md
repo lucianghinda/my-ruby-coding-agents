@@ -33,6 +33,10 @@
 - New skill `/chief-of-staff:setup`: checks Ruby, the review script, where
   each checklist comes from and `change-workflow`, one `ok` or `missing`
   line each with the fix command. Installs nothing.
+- `.pr-review.yml` takes `size_mode: gate | report`. `gate` is the default
+  and behaves as before. With `report` the size row of `review verdict`
+  shows the number and the limit ("212 changed lines, limit 150, reported
+  only") and never changes the verdict. Any other value is an error.
 - Agent templates use `{{review}}`, `{{review_prepare}}`,
   `{{design_checklist}}` and `{{rails_risk_checklist}}`, so the gem and the
   plugin render the same template with their own words. `install` output
