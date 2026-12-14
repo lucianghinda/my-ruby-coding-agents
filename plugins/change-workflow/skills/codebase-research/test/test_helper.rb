@@ -32,6 +32,9 @@ module CodebaseResearchTestHelpers
       git!(repo, 'init', '-q', '-b', 'main')
       git!(repo, 'config', 'user.email', 'test@anthropic.com')
       git!(repo, 'config', 'user.name', 'Test')
+      # `git commit` starts `git maintenance run --auto --detach`; that process still
+      # holds .git/objects/maintenance.lock when mktmpdir deletes the repo.
+      git!(repo, 'config', 'maintenance.auto', 'false')
       git!(repo, 'add', '-A')
       git!(repo, 'commit', '-qm', 'initial')
       # realpath because the class resolves it too: on macOS /var is a symlink to
