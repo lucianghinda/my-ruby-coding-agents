@@ -13,7 +13,7 @@ Decides the verdict from the bundle and the check results, in code.
                      blocker is never hidden
     needs_human      otherwise, when a result is missing or invalid (fail
                      closed), a safety path or change type was hit, or the
-                     size is over the limit
+                     size is over the limit (not with size_mode: report)
     approve          otherwise: every check passed within the size limit
 
 The verdict is local only; nothing is posted anywhere.

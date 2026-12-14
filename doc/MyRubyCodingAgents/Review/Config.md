@@ -29,6 +29,9 @@ Not documented.
 Paths a reviewer never approves alone. Each group is a kind of change that is
 hard to undo or reaches outside the code:
 
+### `SIZE_MODES` <a id="constant-SIZE_MODES"></a> <a id="SIZE_MODES-constant"></a>
+gate: a diff over size_limit needs a person. report: the size is only shown.
+
 ## Attributes
 ### `guidance` [R] <a id="attribute-i-guidance"></a> <a id="guidance-instance_method"></a>
 Returns the value of attribute guidance.
@@ -45,14 +48,18 @@ Returns the value of attribute safety_paths.
 ### `size_limit` [R] <a id="attribute-i-size_limit"></a> <a id="size_limit-instance_method"></a>
 Returns the value of attribute size_limit.
 
+### `size_mode` [R] <a id="attribute-i-size_mode"></a> <a id="size_mode-instance_method"></a>
+Returns the value of attribute size_mode.
+
 ## Public Class Methods
 ### `parse(text)` <a id="method-c-parse"></a> <a id="parse-class_method"></a>
 text is the YAML file content, or nil when the file does not exist. Raises
 ArgumentError on unknown keys or values of the wrong type.
 
 ## Public Instance Methods
-### `initialize(size_limit:, logic_runs:, safety_paths:, safety_change_types:, guidance:)` <a id="method-i-initialize"></a> <a id="initialize-instance_method"></a>
-guidance is the list of extra guidance files, on top of GUIDANCE.
+### `initialize(size_limit:, logic_runs:, safety_paths:, safety_change_types:, guidance:, size_mode: "gate")` <a id="method-i-initialize"></a> <a id="initialize-instance_method"></a>
+guidance is the list of extra guidance files, on top of GUIDANCE. size_mode
+defaults to gate, so a bundle written before the key reads.
 - **@return** [Config] a new instance of Config
 
 ### `safety_pattern(path)` <a id="method-i-safety_pattern"></a> <a id="safety_pattern-instance_method"></a>

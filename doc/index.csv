@@ -226,6 +226,7 @@ MyRubyCodingAgents::Review::Config.SAFETY_PATHS,Constant,MyRubyCodingAgents/Revi
 MyRubyCodingAgents::Review::Config.SAFETY_CHANGE_TYPES,Constant,MyRubyCodingAgents/Review/Config.md#constant-SAFETY_CHANGE_TYPES
 MyRubyCodingAgents::Review::Config.GUIDANCE,Constant,MyRubyCodingAgents/Review/Config.md#constant-GUIDANCE
 MyRubyCodingAgents::Review::Config.DEFAULTS,Constant,MyRubyCodingAgents/Review/Config.md#constant-DEFAULTS
+MyRubyCodingAgents::Review::Config.SIZE_MODES,Constant,MyRubyCodingAgents/Review/Config.md#constant-SIZE_MODES
 MyRubyCodingAgents::Review::Config.GLOB_FLAGS,Constant,MyRubyCodingAgents/Review/Config.md#constant-GLOB_FLAGS
 MyRubyCodingAgents::Review::Config.initialize,Method,MyRubyCodingAgents/Review/Config.md#method-i-initialize
 MyRubyCodingAgents::Review::Config.safety_pattern,Method,MyRubyCodingAgents/Review/Config.md#method-i-safety_pattern
@@ -236,6 +237,7 @@ MyRubyCodingAgents::Review::Config.logic_runs,Attribute,MyRubyCodingAgents/Revie
 MyRubyCodingAgents::Review::Config.safety_change_types,Attribute,MyRubyCodingAgents/Review/Config.md#attribute-i-safety_change_types
 MyRubyCodingAgents::Review::Config.safety_paths,Attribute,MyRubyCodingAgents/Review/Config.md#attribute-i-safety_paths
 MyRubyCodingAgents::Review::Config.size_limit,Attribute,MyRubyCodingAgents/Review/Config.md#attribute-i-size_limit
+MyRubyCodingAgents::Review::Config.size_mode,Attribute,MyRubyCodingAgents/Review/Config.md#attribute-i-size_mode
 MyRubyCodingAgents::Review::Finding,Class,MyRubyCodingAgents/Review/Finding.md
 MyRubyCodingAgents::Review::Finding.blocker?,Method,MyRubyCodingAgents/Review/Finding.md#method-i-blocker-3F
 MyRubyCodingAgents::Review::Finding.location,Method,MyRubyCodingAgents/Review/Finding.md#method-i-location

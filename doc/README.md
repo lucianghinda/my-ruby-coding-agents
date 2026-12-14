@@ -233,6 +233,7 @@ change cannot loosen its own review. Every key is optional:
 
 ```yaml
 size_limit: 150        # added plus deleted lines
+size_mode: gate        # report: show the size, never change the verdict
 logic_runs: 3          # 1 for a single logical correctness run
 safety_paths:          # globs never approved without a person; replaces the defaults
   - db/migrate/**
@@ -241,6 +242,10 @@ safety_change_types:   # kinds of change never approved without a person
 guidance:              # more guidance files, on top of docs/design-checklist.md
   - docs/style.md      # and docs/rails-risk-checklists.md
 ```
+
+With `size_mode: report` the size row still shows the number and the limit
+("212 changed lines, limit 150, reported only"), and a size over the limit no
+longer gives `needs_human`. Any other value is an error.
 
 The default safety paths are migrations and the schema, credentials, keys
 and `.env` files, `Gemfile`, `Gemfile.lock` and gemspecs, `.github/workflows/`,
