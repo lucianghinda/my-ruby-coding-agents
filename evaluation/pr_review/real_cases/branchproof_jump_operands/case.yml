@@ -2,7 +2,8 @@ kind: true_positive
 why: "jump_operand? uses unwrap_predicate, which only strips parentheses that hold one statement and never looks inside begin/end. So `flag || (log; return) || \"z\"` still counts as a fallback chain and its rewrite raises the same SyntaxError this commit fixes for bare jumps. Fixed by the next commit."
 source:
   repo: lucianghinda/branchproof
-  license: Apache-2.0
+  license: MIT
+  license_note: "the copyright holder copied these files from his own Apache-2.0 repository and licenses the copies here under MIT"
   base: 400774434978119ad917686efa7c8ee93b5cdf2d
   head: 256888a8e0130a957f7cc4e532772da2aba2b11f
   fixed_by: [697d4ec75e6a9ad1c1cf81648c513b59a933e96c]

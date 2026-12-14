@@ -2,7 +2,8 @@ kind: near_miss
 why: "The fix for branchproof_jump_operands: a loop that follows the last statement of nested parentheses and begin blocks. A `loop do` with a `case` that returns from inside looks unusual but is right: no later commit in the public history changed these methods."
 source:
   repo: lucianghinda/branchproof
-  license: Apache-2.0
+  license: MIT
+  license_note: "the copyright holder copied these files from his own Apache-2.0 repository and licenses the copies here under MIT"
   base: 256888a8e0130a957f7cc4e532772da2aba2b11f
   head: 697d4ec75e6a9ad1c1cf81648c513b59a933e96c
   fixed_by: []

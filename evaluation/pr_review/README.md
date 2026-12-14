@@ -74,8 +74,10 @@ message states its problem well.
 | `branchproof_jump_tail_statement` | near miss | `branchproof` `697d4ec` | the fix for `branchproof_jump_operands` |
 
 The source repositories are public repositories of the gem's author
-(`agent_sessions` MIT, `branchproof` Apache-2.0). The prompt never shows
-`why`, `source` or the case id.
+(`agent_sessions` MIT, `branchproof` Apache-2.0). The `branchproof` files in
+this repository are MIT: the copyright holder copied them from his own
+Apache-2.0 repository and licenses these copies under MIT. The prompt never
+shows `why`, `source` or the case id.
 
 ## Arms
 
