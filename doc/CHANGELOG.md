@@ -42,11 +42,16 @@
 - `review` takes the program name it prints and a fallback folder for the
   checklists; the gem's command behaves as before.
 - The advisor skill accepts `chief-of-staff:advisor` as well as `advisor`.
+- `pr_readiness_checker`'s description names the `readiness-to-merge` plugin
+  for getting your own pull request ready, so the two point at each other.
 - New plugin `readiness-to-merge`: gets your own open pull request ready to
-  merge. A simplify pass, this gem's own PR review, always run (`pr_reviewer`: problem
-  statement, alignment, guidance, safety, size) plus a bug-hunting code
-  review, and a second-model review, each with
-  fixes that must not raise the changed files' complexity; a commit-history
+  merge. A simplify pass, this gem's own PR review, always run (`pr_reviewer`:
+  problem statement, alignment, logical correctness, guidance, safety, size)
+  and taken again after the fixes, plus a bug-hunting code review, and a
+  second-model review, each with fixes that must not raise the changed files'
+  complexity. The PR review runs on the local branch (`review prepare
+  --base`, with the PR's title and description), so the fix commits that are
+  not pushed yet are reviewed too. A commit-history
   check against the project's rules; a risk analysis of what could break and
   how you would notice, backed by the production evidence source the project
   names in a "Merge readiness" section (none: "no production data", never a
