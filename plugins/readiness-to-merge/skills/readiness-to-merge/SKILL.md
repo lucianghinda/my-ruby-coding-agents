@@ -33,8 +33,9 @@ Missing pieces fall back as each step says. Name in the report which settings ca
 ## Step 0 — Baseline
 
 1. `gh pr view <n> --json number,title,headRefName,baseRefName,body,files,commits,statusCheckRollup`, and read the body: what the PR claims to change and why.
-2. `git fetch origin`, then `git log --oneline origin/<base>..HEAD` and `git diff --stat origin/<base>...HEAD`.
-3. **Complexity baseline** of the changed source files (not tests):
+2. `git fetch origin`, then make sure you stand on the PR: `git branch --show-current` must print the PR's `headRefName`, and `git rev-list --count HEAD..origin/<headRefName>` must print `0` (nothing pushed that you do not have). On another branch: go to the PR's worktree, or with a clean tree run `gh pr checkout <n>`. Behind the pushed head: `git merge --ff-only origin/<headRefName>`, and stop if it refuses. Every later step reads HEAD, so on the wrong branch the whole run judges the wrong change.
+3. `git log --oneline origin/<base>..HEAD` and `git diff --stat origin/<base>...HEAD`.
+4. **Complexity baseline** of the changed source files (not tests):
    - Ruby: `gem exec skunk <paths>` from the app's root (Skunk reads `coverage/.resultset.json`; without it, scores rank churn x cost only, so say so). If Skunk cannot run, `gem exec flog <paths>`.
    - Other languages: the complexity tool the project names; otherwise the length and branch count of each changed function.
 
