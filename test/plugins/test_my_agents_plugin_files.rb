@@ -34,11 +34,14 @@ class TestMyAgentsPluginFiles < Minitest::Test
     assert_equal installed.sort, Dir.children(AGENTS).map { |file| File.basename(file, ".md") }.sort
   end
 
-  def test_plugin_agents_carry_no_memory_line_and_no_hooks
+  # A plugin agent names its memory file by $NOTES_FOLDER, never by the
+  # absolute path the gem's memory line holds, and carries no hooks: the
+  # plugin's hooks/hooks.json gives it the memory.
+  def test_plugin_agents_carry_a_memory_line_without_an_absolute_path_and_no_hooks
     Dir.glob(File.join(AGENTS, "*.md")).each do |path|
       text = File.read(path)
       refute_match(/^hooks:/, text, path)
-      refute_includes text, "read your memory with the Read tool", path
+      assert_includes text, "Your memory file is `$NOTES_FOLDER/context/agents/#{File.basename(path)}`.", path
       refute_includes text, MyRubyCodingAgents::Templates::ROUTING_PLACEHOLDER, path
     end
   end

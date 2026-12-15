@@ -396,9 +396,9 @@ The plugin was named `chief-of-staff` before; the marketplace's `renames` map mo
 
 `my-agents` declares `change-workflow` in its `dependencies`, so that one install brings both (in Codex, install `change-workflow` yourself). Then run `/my-agents:setup`: one `ok` or `missing` line per item (Ruby and its version, the review script, where each checklist comes from, `change-workflow`), with the command that fixes each missing one. `rails-implementer` does not need `change-workflow` to work; it uses the two checklists when it finds them.
 
-The plugin does not need the gem. Its `pr-review` skill carries the `review` command (`prepare`, `next`, `verdict`) as a plain Ruby script (Ruby 3.4 or newer, standard library only), and it ships copies of `docs/design-checklist.md` and `docs/rails-risk-checklists.md`, which its agents read when neither `$NOTES_FOLDER/context/` nor the project's `docs/` has them. The agents, the script and the checklists are generated with `bundle exec rake plugin_agents` from `templates/agents/`, `lib/my_ruby_coding_agents/review/` and `docs/`; the agents use the `models.yml` defaults, with no memory line and no hooks.
+The plugin does not need the gem. Its `pr-review` skill carries the `review` command (`prepare`, `next`, `verdict`) as a plain Ruby script (Ruby 3.4 or newer, standard library only), and it ships copies of `docs/design-checklist.md` and `docs/rails-risk-checklists.md`, which its agents read when neither `$NOTES_FOLDER/context/` nor the project's `docs/` has them. The agents, the script and the checklists are generated with `bundle exec rake plugin_agents` from `templates/agents/`, `lib/my_ruby_coding_agents/review/` and `docs/`; the agents use the `models.yml` defaults. A `SubagentStart` hook of the plugin gives each agent its memory from `$NOTES_FOLDER/context/agents/<name>.md` at run time (see Agent memory).
 
-Pick one way to install: with both the gem's agents and the plugin, Claude Code lists two copies of each agent (`rails-implementer` and `my-agents:rails-implementer`); neither hides the other, and they can drift apart. Use the gem for agent memory, your own models and the delegation guide. Codex plugins cannot ship agents, so in Codex the plugin carries the skills only; run `my-ruby-coding-agents install` for the agents. See [plugins/my-agents/README.md](plugins/my-agents/README.md).
+Pick one way to install: with both the gem's agents and the plugin, Claude Code lists two copies of each agent (`rails-implementer` and `my-agents:rails-implementer`); neither hides the other, and they can drift apart. Use the gem for hooks that check each agent read its memory, your own models and the delegation guide. Codex plugins cannot ship agents, so in Codex the plugin carries the skills only; run `my-ruby-coding-agents install` for the agents. See [plugins/my-agents/README.md](plugins/my-agents/README.md).
 
 ## Notes folder
 
@@ -498,6 +498,13 @@ The script needs only the standard library and runs on Ruby 2.6 and later.
 Claude Code runs frontmatter hooks of project agents (`.claude/agents/`) only
 in a folder you trusted. In a folder you never opened in Claude Code, the
 memory line still works but the hooks are skipped.
+
+The `my-agents` plugin reads the same memory files without `install`. Its
+`SubagentStart` hook gives each `my-agents:<name>` agent the text of
+`$NOTES_FOLDER/context/agents/<name>.md` when it starts, or the path when the
+file is longer than about 9,000 bytes. It does not check that the agent read
+an imported file, and it does not load `context/index.md`. See
+[plugins/my-agents/README.md](plugins/my-agents/README.md).
 
 Codex has the memory line only. Codex hooks can tell which agent is running,
 but Codex reads files with shell commands, not a read tool, so a hook cannot

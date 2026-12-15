@@ -1,5 +1,13 @@
 ## [Unreleased]
 
+- The `my-agents` plugin gives its agents their memory at run time. A
+  `SubagentStart` hook (`hooks/hooks.json`, `scripts/memory.rb`, matcher
+  `^my-agents:`) reads `$NOTES_FOLDER/context/agents/<name>.md`, the file the
+  gem's memory line names, and passes its text to the agent; a file over 9,000
+  bytes is passed as its path with "read this file first". Each plugin agent
+  also starts with one line that names its memory file. The hook needs `ruby`
+  on the `PATH`, tells an agent with no memory file that it has none, and never
+  stops an agent. The files `install` writes do not change.
 - `review next` names both forms of the reviewer agent: `pr-reviewer`, and
   `my-agents:pr-reviewer` for the Claude Code plugin.
 - README: Codex loads a project's `.codex/agents` only in a trusted project.

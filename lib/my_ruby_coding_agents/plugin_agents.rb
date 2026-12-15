@@ -5,8 +5,10 @@ require "fileutils"
 module MyRubyCodingAgents
   # The Claude Code agent files a plugin ships, rendered from the bundled
   # templates the same way `install --claude` renders them without
-  # NOTES_FOLDER: models from models.yml, no memory line and no hooks. An
-  # agent name in backticks gets the plugin prefix.
+  # NOTES_FOLDER: models from models.yml and no hooks. Each body starts with
+  # a line that names the agent's memory file, for when the plugin's
+  # SubagentStart hook gave the agent no memory. An agent name in backticks
+  # gets the plugin prefix.
   # `rake plugin_agents` writes them; a test checks the committed copies.
   module PluginAgents
     ROOT = "${CLAUDE_PLUGIN_ROOT}"
@@ -32,7 +34,23 @@ module MyRubyCodingAgents
     def files(models = Templates.models)
       agents = Templates.agents(models, TEXT)
       names = agents.map(&:name)
-      agents.to_h { |agent| ["#{agent.name}.md", full_names(Renderers.claude(agent), names)] }
+      agents.to_h { |agent| ["#{agent.name}.md", full_names(Renderers.claude(with_memory_line(agent)), names)] }
+    end
+
+    # The first line of a plugin agent's body. The path is not absolute as in
+    # the gem's memory line: a plugin is the same on every machine, so the
+    # agent resolves NOTES_FOLDER itself.
+    def memory_line(name)
+      "Your memory file is `$NOTES_FOLDER/context/agents/#{name}.md`. When you start as a sub-agent, a hook of " \
+        "this plugin gives you its text, or its path when the text is long, or tells you that you have none. If " \
+        "you received none of these, read that file yourself, fully, and each file it imports with an `@path` " \
+        "line, before anything else. If `NOTES_FOLDER` is not set or you cannot find the file, continue without it."
+    end
+
+    # agent with the memory line before its body.
+    def with_memory_line(agent)
+      Agent.new(name: agent.name, description: agent.description, tier: agent.tier, tools: agent.tools,
+                body: "#{memory_line(agent.name)}\n\n#{agent.body}")
     end
 
     # text with the plugin prefix before each agent name in backticks:

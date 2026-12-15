@@ -4,15 +4,24 @@ require "test_helper"
 require "tmpdir"
 
 class TestPluginAgents < Minitest::Test
-  def test_files_render_every_bundled_agent_without_memory
+  def test_files_render_every_bundled_agent_with_the_memory_line_first
     files = MyRubyCodingAgents::PluginAgents.files
     agents = MyRubyCodingAgents::Templates.agents(MyRubyCodingAgents::Templates.models,
                                                   MyRubyCodingAgents::PluginAgents::TEXT)
     assert_equal agents.map { |agent| "#{agent.name}.md" }, files.keys
     agents.each do |agent|
-      rendered = MyRubyCodingAgents::Renderers.claude(agent)
+      rendered = MyRubyCodingAgents::Renderers.claude(MyRubyCodingAgents::PluginAgents.with_memory_line(agent))
       assert_equal rendered.gsub("`my-agents:", "`"), files.fetch("#{agent.name}.md").gsub("`my-agents:", "`")
     end
+  end
+
+  def test_memory_line_names_the_agents_own_file_and_lets_it_go_on_without_one
+    plugin = MyRubyCodingAgents::PluginAgents.files
+    debugger = plugin.fetch("debugger.md")
+    assert_includes debugger, " -->\n\nYour memory file is `$NOTES_FOLDER/context/agents/debugger.md`. When"
+    assert_includes debugger, "continue without it.\n\n#{gem_body("debugger")[0, 40]}"
+    assert_includes plugin.fetch("pr-reviewer.md"), "Your memory file is `$NOTES_FOLDER/context/agents/pr-reviewer.md`."
+    refute_includes gem_body("debugger"), "Your memory file is"
   end
 
   def test_plugin_agents_name_another_agent_in_full_and_the_gem_keeps_the_short_name

@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SubagentStart": [
+      {
+        "matcher": "^my-agents:",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "ruby \"${CLAUDE_PLUGIN_ROOT}/scripts/memory.rb\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
