@@ -1,7 +1,7 @@
 ---
 name: change-spec
 description: >-
-  Use when a change has been decided and needs writing down before any code exists — "write the spec for this", "write me a plan I can hand to an implementer", "a summary I can explain to my manager", "what objects will this create and change", "what is the public API of the new class", "does this break the existing contract", "give me the decision table", "draw the calling tree", "what calls what and when", "show me the flow for each case", "draft the test cases", "show me the pseudocode", "how do we verify each piece". Produces one document: a plain-words summary, numbered requirements, objects created and changed, the public interface of each new object, contract changes to existing ones, the decisions and their decision tables, a call tree of which object calls which, a sequence diagram per case, pseudocode, the main test cases, and a verify step per piece. Ruby/Rails first, works on any git repo. It is the planning step after the codebase-research document; the owner of the change approves the spec before any code, and the spec is the brief for `rails_implementer`. NOT research into how the code works today (codebase-research), NOT a choice still open between options (open-decision), NOT a review of code already written.
+  Use when a change has been decided and needs writing down before any code exists — "write the spec for this", "write me a plan I can hand to an implementer", "a summary I can explain to my manager", "what objects will this create and change", "what is the public API of the new class", "does this break the existing contract", "give me the decision table", "draw the calling tree", "what calls what and when", "show me the flow for each case", "draft the test cases", "show me the pseudocode", "how do we verify each piece". Produces one document: a plain-words summary, numbered requirements, objects created and changed, the public interface of each new object, contract changes to existing ones, the decisions and their decision tables, a call tree of which object calls which, a sequence diagram per case, pseudocode, the main test cases, and a verify step per piece. Ruby/Rails first, works on any git repo. It is the planning step after the codebase-research document; the owner of the change approves the spec before any code, and the spec is the brief for `rails-implementer`. NOT research into how the code works today (codebase-research), NOT a choice still open between options (open-decision), NOT a review of code already written.
 argument-hint: "[plain description of the change | --label slug]"
 allowed-tools:
   - Read
@@ -268,7 +268,7 @@ report what is missing, what is unverified and what would break. Record the outc
 as `Reviewed by: self-check` or `Reviewed by: self-check + <tool>`.
 
 **Local files only.** Do not commit, push, or post the document anywhere. Give the owner
-the path; `chief_of_staff` logs it.
+the path; `chief-of-staff` logs it.
 
 ---
 

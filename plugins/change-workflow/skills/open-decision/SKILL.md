@@ -26,7 +26,7 @@ straight to `change-spec`.
 
 The **main session**, the one that holds the conversation. What was learned is in that
 conversation; a subagent starts with a fresh context and cannot see it. A role that ends with
-options and no decision (`rails_explorer`, `rails_implementer`, `advisor`) says `HANDOFF: open-decision — <issue>` and the main session runs this.
+options and no decision (`rails-explorer`, `rails-implementer`, `advisor`) says `HANDOFF: open-decision — <issue>` and the main session runs this.
 
 If the session that did the work is already closed, take its content from the argument: a pasted
 summary, a transcript file, or notes. Say which source you used in the file's `Sources` line.
@@ -103,7 +103,7 @@ summary, a transcript file, or notes. Say which source you used in the file's `S
 - Research documents are in `$NOTES_FOLDER/research/`, specs in `$NOTES_FOLDER/specs/`: link them.
 - The owner is whoever decides the change: the user, or the person they name (a tech lead, the
   product owner). Questions for other people are drafts for the user to send.
-- `chief_of_staff` lists the files with `status: open` or `deciding` in "what now", and logs a
+- `chief-of-staff` lists the files with `status: open` or `deciding` in "what now", and logs a
   closed one in the week's `log.md` with its why.
 - When decided: the change goes to `change-spec`. A decision others should know about also
   gets a line in `$NOTES_FOLDER/team/decisions.md` pointing here.

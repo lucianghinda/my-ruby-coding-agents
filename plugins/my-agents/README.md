@@ -17,16 +17,16 @@ Then run `/my-agents:setup` in Claude Code. It checks Ruby, the review script, t
 
 ## What is in it
 
-- `agents/`: every agent that `my-ruby-coding-agents install` writes for Claude Code: `chief_of_staff`, the explorers and mappers, the implementers, `debugger`, the reviewers and `advisor`.
-- `skills/route/`: the front door (named `chief-of-staff` before 0.3.0; the agent keeps that name). It only routes: it picks one agent for a request, and it sends the `chief_of_staff` jobs to that agent: main focus, week plan, log, update drafts, showcase and "what now". Drafts only; it never sends, posts, pushes or merges.
-- `skills/pr-review/`: a local pull request review with `pr_reviewer`. Its `scripts/review.rb` is the gem's `review` command (`prepare`, `next`, `verdict`) as a plain Ruby script: Ruby 3.4 or newer and the standard library, no gem.
+- `agents/`: every agent that `my-ruby-coding-agents install` writes for Claude Code: `chief-of-staff`, the explorers and mappers, the implementers, `debugger`, the reviewers and `advisor`.
+- `skills/route/`: the front door (named `chief-of-staff` before 0.3.0; the agent keeps that name). It only routes: it picks one agent for a request, and it sends the `chief-of-staff` jobs to that agent: main focus, week plan, log, update drafts, showcase and "what now". Drafts only; it never sends, posts, pushes or merges.
+- `skills/pr-review/`: a local pull request review with `pr-reviewer`. Its `scripts/review.rb` is the gem's `review` command (`prepare`, `next`, `verdict`) as a plain Ruby script: Ruby 3.4 or newer and the standard library, no gem.
 - `skills/setup/`: the check above.
 - `change-workflow`: not in this folder; a separate plugin in the same marketplace that this one depends on.
 - `checklists/`: `design-checklist.md` and `rails-risk-checklists.md`. The agents look for each one in `$NOTES_FOLDER/context/`, then in the project's `docs/`, then here. `review.rb prepare` reads the notes folder and the project's `docs/` (as of the base commit) and uses the plugin's copy only for a checklist neither has.
 
-In Claude Code the agents are named `my-agents:<name>`, for example `my-agents:rails_implementer` (`@agent-my-agents:rails_implementer` to call one yourself), and the skills are `/my-agents:route`, `/my-agents:pr-review` and `/my-agents:setup`.
+In Claude Code the agents are named `my-agents:<name>`, for example `my-agents:rails-implementer` (`@agent-my-agents:rails-implementer` to call one yourself), and the skills are `/my-agents:route`, `/my-agents:pr-review` and `/my-agents:setup`.
 
-`rails_implementer` does not need `change-workflow` to work. It uses the two checklists when it finds them, and a `change-spec` brief when you give it one.
+`rails-implementer` does not need `change-workflow` to work. It uses the two checklists when it finds them, and a `change-spec` brief when you give it one.
 
 ## How the generated files are made
 
@@ -40,7 +40,7 @@ A test fails when a committed file differs from what the generator produces.
 
 - **Agents** come from `templates/agents/*.md`, rendered the way `install --claude` renders them when `NOTES_FOLDER` is not set:
   - **Models**: the defaults from `templates/models.yml`, per tier. To use other models, install with the gem and edit `models.yml`.
-  - **No memory line and no hooks.** The gem's memory line holds an absolute path to `$NOTES_FOLDER/context/agents/<name>.md` taken at install time, and its hooks run a script the gem writes into your hooks folder. A shared plugin has neither. Claude Code also ignores `hooks` in plugin agents. Agents still read `$NOTES_FOLDER` at run time where their instructions say so (`chief_of_staff`, `code_archaeologist`, the checklists).
+  - **No memory line and no hooks.** The gem's memory line holds an absolute path to `$NOTES_FOLDER/context/agents/<name>.md` taken at install time, and its hooks run a script the gem writes into your hooks folder. A shared plugin has neither. Claude Code also ignores `hooks` in plugin agents. Agents still read `$NOTES_FOLDER` at run time where their instructions say so (`chief-of-staff`, `code-archaeologist`, the checklists).
   - **No model routing sentence.** `{{model_routing}}` is only in the delegation guide (`templates/instructions.md`), which the gem writes into `AGENTS.md` and `CLAUDE.md`. The plugin writes no guide file; the skill holds the routing.
   - **The plugin's own words for three placeholders.** `{{review}}` becomes the plugin's review script instead of `my-ruby-coding-agents review`, and `{{design_checklist}}` and `{{rails_risk_checklist}}` add the plugin's copy as the last place to look. Claude Code replaces `${CLAUDE_PLUGIN_ROOT}` in a plugin agent's text with the plugin folder.
 - **The review script** is a copy of `lib/my_ruby_coding_agents/review/*.rb` plus a small `review.rb` that checks the Ruby version and loads them.
@@ -48,7 +48,7 @@ A test fails when a committed file differs from what the generator produces.
 
 ## Plugin or gem: pick one
 
-If you also ran `my-ruby-coding-agents install`, you have two copies of each agent. The plugin name is namespaced, so neither hides the other: in a test with Claude Code, a project with `.claude/agents/rails_implementer.md` and this plugin listed both `rails_implementer` and `my-agents:rails_implementer`. The two copies can drift apart after an upgrade of one of them, and the lead may pick either. Use one way:
+If you also ran `my-ruby-coding-agents install`, you have two copies of each agent. The plugin name is namespaced, so neither hides the other: in a test with Claude Code, a project with `.claude/agents/rails-implementer.md` and this plugin listed both `rails-implementer` and `my-agents:rails-implementer`. The two copies can drift apart after an upgrade of one of them, and the lead may pick either. Use one way:
 
 - the plugin, when you want the agents and the skills without installing the gem;
 - the gem, when you want agent memory, your own models, Codex agents or the delegation guide in `AGENTS.md` and `CLAUDE.md`.

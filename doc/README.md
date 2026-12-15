@@ -100,10 +100,10 @@ my-ruby-coding-agents status ./my-app --codex
 ```
 
 ```text
-up to date    .codex/agents/rails_explorer.toml
-outdated      .codex/agents/test_designer.toml
-edited        .claude/agents/rails_explorer.md
-missing       .claude/agents/ui_implementer.md
+up to date    .codex/agents/rails-explorer.toml
+outdated      .codex/agents/test-designer.toml
+edited        .claude/agents/rails-explorer.md
+missing       .claude/agents/ui-implementer.md
 missing block CLAUDE.md
 ```
 
@@ -146,20 +146,20 @@ Each line shows the agent name, tier, Codex model and effort, Claude model and
 effort, and description:
 
 ```text
-rails_explorer | fast | Codex: gpt-6-luna (low) | Claude: sonnet (low) | Trace a Ruby workflow ...
+rails-explorer | fast | Codex: gpt-6-luna (low) | Claude: sonnet (low) | Trace a Ruby workflow ...
 ```
 
-The seventeen agents are `rails_explorer`, `contract_mapper`, `test_designer`,
-`rails_implementer`, `api_cli_implementer`, `evidence_reviewer`,
-`quality_investigator`, `debugger`, `ui_implementer`, `security_mapper`,
-`security_reviewer`, `code_archaeologist`, `pr_readiness_checker`,
-`chief_of_staff`, `coherence_reviewer`, `pr_reviewer`, and `advisor`.
+The seventeen agents are `rails-explorer`, `contract-mapper`, `test-designer`,
+`rails-implementer`, `api-cli-implementer`, `evidence-reviewer`,
+`quality-investigator`, `debugger`, `ui-implementer`, `security-mapper`,
+`security-reviewer`, `code-archaeologist`, `pr-readiness-checker`,
+`chief-of-staff`, `coherence-reviewer`, `pr-reviewer`, and `advisor`.
 
-`coherence_reviewer` reads a diff or plan for coherence with the rest of the
+`coherence-reviewer` reads a diff or plan for coherence with the rest of the
 codebase: a second way of doing something that already exists, naming drift,
 rules that live only in prose, and traps for the next change. For each finding
 it names the cheapest guardrail that would have caught it (a name, a doc line,
-a test, a lint rule, a CI check). It and `rails_implementer` use the
+a test, a lint rule, a CI check). It and `rails-implementer` use the
 [design checklist](docs/design-checklist.md) when a project has a copy in
 `docs/`. The checklist gives a fix for each red flag and says when not to
 flag one; [evaluation/design_review](evaluation/design_review/README.md)
@@ -170,32 +170,32 @@ The read-only agents label every claim by its source (a `path:line` they
 opened, `CLAIMED by`, `UNVERIFIED`, or `ASSUMPTION`) and say when the briefing
 was wrong about the code.
 
-`chief_of_staff` keeps the week plan, the work log, update drafts for your
+`chief-of-staff` keeps the week plan, the work log, update drafts for your
 team and an end-of-week showcase in `NOTES_FOLDER/weeks/`, and answers "what
 should I do now" from the plan and the open decisions. It reads who you are,
 the team's mission and the weekly rhythm from `NOTES_FOLDER/context/`, so the
 gem holds nothing personal. It drafts and never sends. As a subagent it cannot
 see the conversation, so the lead briefs it with what was done and why.
 
-`code_archaeologist` researches how and why part of the code works and writes
+`code-archaeologist` researches how and why part of the code works and writes
 what it finds into `docs/archaeology/`, one note per topic plus an index. On
 later runs it re-checks existing notes against the code and updates or marks
 them stale instead of adding duplicates. Its tool list includes `Write` and
 `Edit`, so the folder limit is an instruction, not a fence. Add a permission
 rule in your tool's settings if you want to enforce it.
 
-`chief_of_staff` and `code_archaeologist` can also run as the main session
-(`claude --agent chief_of_staff`). In Claude Code they can then list the other
+`chief-of-staff` and `code-archaeologist` can also run as the main session
+(`claude --agent chief-of-staff`). In Claude Code they can then list the other
 sessions working with them and message them, for example to hand work to the
 session that writes the code. The other agents cannot, so a read-only reviewer
 cannot ask a session with write access to make changes for it.
 
-`pr_readiness_checker` uses the `gh` CLI to read open pull requests on a public
+`pr-readiness-checker` uses the `gh` CLI to read open pull requests on a public
 repository and reports which are ready to merge, which need changes from the
 contributor, and which need a decision from you. It never merges, labels, or
 posts comments. Run it from a checkout where `gh auth status` succeeds.
 
-`pr_reviewer` runs one check of a local pull request review. Six checks
+`pr-reviewer` runs one check of a local pull request review. Six checks
 block approval: a problem statement (the description says which problem it
 solves and why, not what the diff does), alignment (no unrelated scope),
 logical correctness, expert guidance (the design and Rails risk checklists),
@@ -213,8 +213,8 @@ my-ruby-coding-agents review verdict tmp/pr-review/<id>
 it is never committed): the title and description, the diff, the changed
 files, the size (added plus deleted lines), the safety paths it touches, the
 guidance files and the config used. `next` prints one brief per check run
-still due; the lead session starts one `pr_reviewer` per brief. The lead
-drives the runs because `pr_reviewer` has no tool to start other agents, and
+still due; the lead session starts one `pr-reviewer` per brief. The lead
+drives the runs because `pr-reviewer` has no tool to start other agents, and
 each run needs a fresh context (see Sub-agents and context above). Each run reads the bundle and the code with
 read-only tools and writes one JSON result. The logical correctness check
 runs up to three times in sequence, each fresh run told what the earlier ones
@@ -267,7 +267,7 @@ three rejected hypotheses or three fixes that did not work, it stops and
 reports instead of trying a fourth. It stops at a diagnosis when told to, or
 when the fix would change a deliberate behavior, and it never commits unless
 asked, and never pushes, deploys or posts. It differs from
-`quality_investigator`, which reads the project's quality tools and reports
+`quality-investigator`, which reads the project's quality tools and reports
 read-only, and from `advisor`, which answers one question and edits nothing.
 [evaluation/debugger](evaluation/debugger/README.md) compares it with a plain
 "please fix it" prompt on fixture bugs with known root causes. Its method
@@ -291,7 +291,7 @@ Use the generated delegation guide to choose a focused agent for independent
 work. Handle small, coupled tasks yourself; parallelize independent bounded
 tasks when the benefit outweighs coordination and token costs. Implementers
 may add tests for their changes, with independent review for consequential
-work. The names `rails_explorer` and `rails_implementer` also cover standalone
+work. The names `rails-explorer` and `rails-implementer` also cover standalone
 Ruby projects; the fleet keeps the same names across projects.
 
 Models come from a tier table in `templates/models.yml`. Each tier (`fast`,
@@ -371,7 +371,7 @@ In Claude Code, `/loop 10m /pr-watch` checks every ten minutes. To watch without
 
 ## Getting your pull request ready to merge
 
-The `readiness-to-merge` plugin takes one of your own open pull requests and gets it ready: a simplify pass, this gem's own pull request review (`pr_reviewer`, always run; it needs the gem and its agents installed) and a bug-hunting code review, and a review by a second model, each followed by fixes that must not raise the complexity of the changed files (Skunk for Ruby); a check of the commit history against the project's rules; and a risk analysis of what could break on merge and how you would notice, with each risk backed by production data. It commits and pushes the fixes, asks before a force-push, and never merges, approves or posts. `pr_readiness_checker` is its read-only cousin for other people's pull requests.
+The `readiness-to-merge` plugin takes one of your own open pull requests and gets it ready: a simplify pass, this gem's own pull request review (`pr-reviewer`, always run; it needs the gem and its agents installed) and a bug-hunting code review, and a review by a second model, each followed by fixes that must not raise the complexity of the changed files (Skunk for Ruby); a check of the commit history against the project's rules; and a risk analysis of what could break on merge and how you would notice, with each risk backed by production data. It commits and pushes the fixes, asks before a force-push, and never merges, approves or posts. `pr-readiness-checker` is its read-only cousin for other people's pull requests.
 
 ```sh
 claude plugin marketplace add lucianghinda/my-ruby-coding-agents
@@ -382,7 +382,7 @@ Then `/readiness-to-merge 1234`. The project-specific parts come from the projec
 
 ## The agents as a plugin
 
-The `my-agents` plugin ships every agent `install` writes for Claude Code, plus three skills: `route`, the front door that routes a request to the right agent and covers the `chief_of_staff` jobs (main focus, week plan, log, update drafts, showcase, "what now"); `pr-review`, a local pull request review with `pr_reviewer`; and `setup`, a check that installs nothing. Drafts only; it never sends, posts, pushes or merges. Install everything:
+The `my-agents` plugin ships every agent `install` writes for Claude Code, plus three skills: `route`, the front door that routes a request to the right agent and covers the `chief-of-staff` jobs (main focus, week plan, log, update drafts, showcase, "what now"); `pr-review`, a local pull request review with `pr-reviewer`; and `setup`, a check that installs nothing. Drafts only; it never sends, posts, pushes or merges. Install everything:
 
 ```sh
 claude plugin marketplace add lucianghinda/my-ruby-coding-agents
@@ -391,15 +391,15 @@ claude plugin install my-agents@my-ruby-coding-agents
 
 The plugin was named `chief-of-staff` before; the marketplace's `renames` map moves an installed `chief-of-staff` to `my-agents`.
 
-`my-agents` declares `change-workflow` in its `dependencies`, so that one install brings both (in Codex, install `change-workflow` yourself). Then run `/my-agents:setup`: one `ok` or `missing` line per item (Ruby and its version, the review script, where each checklist comes from, `change-workflow`), with the command that fixes each missing one. `rails_implementer` does not need `change-workflow` to work; it uses the two checklists when it finds them.
+`my-agents` declares `change-workflow` in its `dependencies`, so that one install brings both (in Codex, install `change-workflow` yourself). Then run `/my-agents:setup`: one `ok` or `missing` line per item (Ruby and its version, the review script, where each checklist comes from, `change-workflow`), with the command that fixes each missing one. `rails-implementer` does not need `change-workflow` to work; it uses the two checklists when it finds them.
 
 The plugin does not need the gem. Its `pr-review` skill carries the `review` command (`prepare`, `next`, `verdict`) as a plain Ruby script (Ruby 3.4 or newer, standard library only), and it ships copies of `docs/design-checklist.md` and `docs/rails-risk-checklists.md`, which its agents read when neither `$NOTES_FOLDER/context/` nor the project's `docs/` has them. The agents, the script and the checklists are generated with `bundle exec rake plugin_agents` from `templates/agents/`, `lib/my_ruby_coding_agents/review/` and `docs/`; the agents use the `models.yml` defaults, with no memory line and no hooks.
 
-Pick one way to install: with both the gem's agents and the plugin, Claude Code lists two copies of each agent (`rails_implementer` and `my-agents:rails_implementer`); neither hides the other, and they can drift apart. Use the gem for agent memory, your own models and the delegation guide. Codex plugins cannot ship agents, so in Codex the plugin carries the skills only; run `my-ruby-coding-agents install` for the agents. See [plugins/my-agents/README.md](plugins/my-agents/README.md).
+Pick one way to install: with both the gem's agents and the plugin, Claude Code lists two copies of each agent (`rails-implementer` and `my-agents:rails-implementer`); neither hides the other, and they can drift apart. Use the gem for agent memory, your own models and the delegation guide. Codex plugins cannot ship agents, so in Codex the plugin carries the skills only; run `my-ruby-coding-agents install` for the agents. See [plugins/my-agents/README.md](plugins/my-agents/README.md).
 
 ## Notes folder
 
-The skills and `chief_of_staff` write documents and the work log to `NOTES_FOLDER`, a folder you pick outside every repository, so nothing they write turns up in a commit. One folder per project or job works well:
+The skills and `chief-of-staff` write documents and the work log to `NOTES_FOLDER`, a folder you pick outside every repository, so nothing they write turns up in a commit. One folder per project or job works well:
 
 ```text
 $NOTES_FOLDER/
@@ -408,7 +408,7 @@ $NOTES_FOLDER/
   handoffs/        handoff files for unfinished sessions, _archive/ once resumed
   retros/          retro-session and retro-week drafts
   specs/           change-spec documents
-  codebase/        map, conventions and guardrails notes (code_archaeologist)
+  codebase/        map, conventions and guardrails notes (code-archaeologist)
   weeks/           plan, log, updates and showcase per week
   context/         your role, the team's mission and rhythm, the rules every
                    agent follows, and checklists (design-checklist.md,
@@ -428,20 +428,20 @@ my-ruby-coding-agents notes --init
 
 `notes` exits 1 and says what to fix when the folder is missing or inside a git repository, when Codex's sandbox would block writes to it (`writable_roots`), when Claude Code would ask before every write (`permissions.additionalDirectories`), or when a `skillOverrides` setting hides one of the skills. Whatever is specific to you (name, mission, weekly rhythm, house rules) lives in `context/`, not in this gem; the delegation guide tells every agent to read it first.
 
-Each week `chief_of_staff` helps you pick one **main focus**: the item worth most to the company, its products and your colleagues, broken into one small step per day. It sits at the top of `weeks/<week>/plan.md`, and every agent keeps it in view: they tie their work to it, say when a request pulls away from it, and suggest the next small step when a task ends.
+Each week `chief-of-staff` helps you pick one **main focus**: the item worth most to the company, its products and your colleagues, broken into one small step per day. It sits at the top of `weeks/<week>/plan.md`, and every agent keeps it in view: they tie their work to it, say when a request pulls away from it, and suggest the next small step when a task ends.
 
 ## Agent memory
 
 Each agent can have its own memory in the notes folder. It extends the agent's
 built-in instructions with what is specific to you, such as "always run the
-system tests" for `rails_implementer`.
+system tests" for `rails-implementer`.
 
 ```text
 $NOTES_FOLDER/context/
   index.md                    shared context for every session
   agents/
-    rails_implementer.md      memory of one agent, optional
-    security_reviewer.md
+    rails-implementer.md      memory of one agent, optional
+    security-reviewer.md
 ```
 
 A memory file is Markdown. It can import other files with `@path` on a line,
@@ -505,7 +505,7 @@ and `context/index.md` that does not resolve or sits more than four levels deep.
 
 ## Change workflow skills
 
-Skills for one code change: `codebase-research` (how the code works today, with a `path:line` for every claim), `open-decision` (an issue you looked into but cannot decide yet: options, unknowns and the steps to decide, in one file updated until you decide) and `change-spec` (the spec for a decided change, the brief for `rails_implementer`), plus `handoff`, `handoff-resume` and `handoff-list` to save an unfinished session and continue it later, in Claude Code, Codex or by hand. Two retros look back at finished work and draft changes to the agent's environment (skills, memory and steering files, checks and hooks): `retro-session` for one session and `retro-week` for every Claude Code and Codex session of a week, with repeated friction across sessions first. You start them yourself; they apply nothing without your OK. They read sessions through the [`agent_sessions`](https://github.com/lucianghinda/agent_sessions) gem, which this gem now depends on. Install them with:
+Skills for one code change: `codebase-research` (how the code works today, with a `path:line` for every claim), `open-decision` (an issue you looked into but cannot decide yet: options, unknowns and the steps to decide, in one file updated until you decide) and `change-spec` (the spec for a decided change, the brief for `rails-implementer`), plus `handoff`, `handoff-resume` and `handoff-list` to save an unfinished session and continue it later, in Claude Code, Codex or by hand. Two retros look back at finished work and draft changes to the agent's environment (skills, memory and steering files, checks and hooks): `retro-session` for one session and `retro-week` for every Claude Code and Codex session of a week, with repeated friction across sessions first. You start them yourself; they apply nothing without your OK. They read sessions through the [`agent_sessions`](https://github.com/lucianghinda/agent_sessions) gem, which this gem now depends on. Install them with:
 
 ```sh
 my-ruby-coding-agents install ./my-app --skills

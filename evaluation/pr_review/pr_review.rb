@@ -6,7 +6,7 @@ require "open3"
 require "yaml"
 require_relative "../../lib/my_ruby_coding_agents"
 
-# A golden-set eval for the pr_reviewer checks. Each case is a small pull
+# A golden-set eval for the pr-reviewer checks. Each case is a small pull
 # request: files at the base commit, files changed at the head commit, a title
 # and description, and the ground truth per check. The eval builds a git
 # repository per case and runs the gem's own `review prepare`, plan and

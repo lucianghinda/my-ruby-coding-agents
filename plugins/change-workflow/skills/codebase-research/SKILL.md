@@ -390,7 +390,7 @@ $WORK (<notes root>/<date>/<label>-research/, or the repo folder the user asked 
 
 - The change is already decided and you need the build plan → `change-spec`.
 - The feature or product shape is still open → that is product work, not research.
-- The code is already written → `coherence_reviewer`, `security_reviewer` and the repo's own reviewers.
+- The code is already written → `coherence-reviewer`, `security-reviewer` and the repo's own reviewers.
 - Something is broken in production right now → research is for a change you are choosing to
   make, not for an incident.
 - You want opinions about how the code could be better — this skill will not give them, by design.

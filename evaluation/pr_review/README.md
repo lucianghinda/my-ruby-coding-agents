@@ -1,6 +1,6 @@
 # PR review eval
 
-A golden set for the `pr_reviewer` checks and the `review` command. Each case
+A golden set for the `pr-reviewer` checks and the `review` command. Each case
 is a pull request with ground truth per check. The runner builds a git
 repository per case and runs the gem's own `review prepare`, plan and verdict
 code on it, so only the model calls differ from real use.
@@ -124,7 +124,7 @@ upper range. The 2026-12-13 run of the real set with the logic check only
 took 32 calls and $5.94.
 
 Each model call is one `claude -p` with no tools, in an empty folder, with the
-`pr_reviewer` template as the system prompt and the brief from `review next`
+`pr-reviewer` template as the system prompt and the brief from `review next`
 plus the inlined bundle and code as the prompt. It answers with the JSON
 result, which the runner writes where the agent would. Raw responses, with
 cost and token counts, go to `raw/r<round>/<case>/`; a saved response is

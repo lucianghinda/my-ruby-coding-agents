@@ -42,6 +42,9 @@
   another. Claude Code rejects the short name (`rails-implementer`) of a
   plugin agent as `subagent_type`. The files `install` writes and the
   delegation guide keep the short names.
+- The README, the `change-workflow`, `pr-watch` and `readiness-to-merge`
+  skills, the eval READMEs and runners, and `docs/design-checklist.md` use
+  the hyphen agent names. Saved eval results keep the names they ran with.
 
 ## [0.9.0] - 2026-12-15
 

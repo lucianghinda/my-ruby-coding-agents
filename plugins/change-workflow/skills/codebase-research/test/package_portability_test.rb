@@ -123,7 +123,7 @@ class PackagePortabilityTest < Minitest::Test
   end
 
   def test_skill_md_names_the_skills_it_is_not
-    %w[change-spec coherence_reviewer].each do |other|
+    %w[change-spec coherence-reviewer].each do |other|
       assert_includes skill_md, other, "SKILL.md should say how this differs from #{other}"
     end
   end
