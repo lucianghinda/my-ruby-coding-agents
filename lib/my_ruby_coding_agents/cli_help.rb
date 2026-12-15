@@ -11,8 +11,8 @@ module MyRubyCodingAgents
         status [DIR]   Show which files are missing, outdated, edited, or up to date
         list           List bundled agents
         notes          Check the NOTES_FOLDER setup for the skills and
-                       chief_of_staff (--init creates its subfolders)
-        review         Local pull request review for pr_reviewer: prepare,
+                       chief-of-staff (--init creates its subfolders)
+        review         Local pull request review for pr-reviewer: prepare,
                        next, verdict (see `review --help`)
 
       Options:

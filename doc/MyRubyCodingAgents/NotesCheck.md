@@ -6,7 +6,7 @@
 | **Defined in** | lib/my_ruby_coding_agents/notes_check.rb |
 
 Checks that the notes folder works for the selected tools. The skills and
-chief_of_staff write research, specs, open decisions and the work log to
+chief-of-staff write research, specs, open decisions and the work log to
 NOTES_FOLDER, a folder outside every repository. Each check returns the
 problems it found as plain sentences with the fix.
 

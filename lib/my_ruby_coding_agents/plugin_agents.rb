@@ -5,10 +5,14 @@ require "fileutils"
 module MyRubyCodingAgents
   # The Claude Code agent files a plugin ships, rendered from the bundled
   # templates the same way `install --claude` renders them without
-  # NOTES_FOLDER: models from models.yml, no memory line and no hooks.
+  # NOTES_FOLDER: models from models.yml, no memory line and no hooks. An
+  # agent name in backticks gets the plugin prefix.
   # `rake plugin_agents` writes them; a test checks the committed copies.
   module PluginAgents
     ROOT = "${CLAUDE_PLUGIN_ROOT}"
+    # Claude Code names a plugin's agent `<plugin>:<agent>` and rejects the
+    # short name, so a plugin agent names another agent in full.
+    PREFIX = "my-agents:"
 
     # The plugin's words for the template placeholders: the review command is
     # the plugin's script, and each checklist falls back to the plugin's copy.
@@ -26,7 +30,15 @@ module MyRubyCodingAgents
 
     # File name => content for every bundled agent, sorted by name.
     def files(models = Templates.models)
-      Templates.agents(models, TEXT).to_h { |agent| ["#{agent.name}.md", Renderers.claude(agent)] }
+      agents = Templates.agents(models, TEXT)
+      names = agents.map(&:name)
+      agents.to_h { |agent| ["#{agent.name}.md", full_names(Renderers.claude(agent), names)] }
+    end
+
+    # text with the plugin prefix before each agent name in backticks:
+    # `rails-implementer` becomes `my-agents:rails-implementer`.
+    def full_names(text, names)
+      text.gsub(/`(#{Regexp.union(names)})`/) { "`#{PREFIX}#{Regexp.last_match(1)}`" }
     end
 
     # Writes every agent file into dir and removes the .md files no template

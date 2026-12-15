@@ -8,30 +8,49 @@ class TestPluginAgents < Minitest::Test
     files = MyRubyCodingAgents::PluginAgents.files
     agents = MyRubyCodingAgents::Templates.agents(MyRubyCodingAgents::Templates.models,
                                                   MyRubyCodingAgents::PluginAgents::TEXT)
-    agents.each { |agent| assert_equal MyRubyCodingAgents::Renderers.claude(agent), files.fetch("#{agent.name}.md") }
+    assert_equal agents.map { |agent| "#{agent.name}.md" }, files.keys
+    agents.each do |agent|
+      rendered = MyRubyCodingAgents::Renderers.claude(agent)
+      assert_equal rendered.gsub("`my-agents:", "`"), files.fetch("#{agent.name}.md").gsub("`my-agents:", "`")
+    end
+  end
+
+  def test_plugin_agents_name_another_agent_in_full_and_the_gem_keeps_the_short_name
+    plugin = MyRubyCodingAgents::PluginAgents.files
+    assert_includes plugin.fetch("debugger.md"), "hand that to `my-agents:rails-implementer` or the user"
+    assert_includes plugin.fetch("pr-reviewer.md"), "start one `my-agents:pr-reviewer` per brief"
+    assert_match(/^name: pr-reviewer$/, plugin.fetch("pr-reviewer.md"))
+    assert_includes gem_body("debugger"), "hand that to `rails-implementer` or the user"
+    refute_includes gem_body("pr-reviewer"), "my-agents:"
+  end
+
+  def test_full_names_prefixes_only_listed_names_in_backticks
+    text = "`debugger` hands to `rails-implementer`; rails-implementer and `rails` stay."
+    assert_equal "`my-agents:debugger` hands to `my-agents:rails-implementer`; rails-implementer and `rails` stay.",
+                 MyRubyCodingAgents::PluginAgents.full_names(text, %w[debugger rails-implementer])
   end
 
   def test_pr_reviewer_points_at_the_plugin_script_and_the_gem_keeps_its_command
-    plugin = MyRubyCodingAgents::PluginAgents.files.fetch("pr_reviewer.md")
+    plugin = MyRubyCodingAgents::PluginAgents.files.fetch("pr-reviewer.md")
     assert_includes plugin, '`ruby "${CLAUDE_PLUGIN_ROOT}/skills/pr-review/scripts/review.rb" prepare`'
     assert_includes plugin, "on a bundle from `review.rb prepare` (the pr-review skill)"
     refute_includes plugin, "my-ruby-coding-agents review"
-    assert_includes gem_body("pr_reviewer"), "`my-ruby-coding-agents review prepare`"
+    assert_includes gem_body("pr-reviewer"), "`my-ruby-coding-agents review prepare`"
   end
 
   def test_template_source_fills_the_gem_words_for_the_evaluations
-    path = File.join(MyRubyCodingAgents::Templates::AGENTS_DIR, "pr_reviewer.md")
+    path = File.join(MyRubyCodingAgents::Templates::AGENTS_DIR, "pr-reviewer.md")
     source = MyRubyCodingAgents::Templates.source(path)
     assert_includes source, "on a bundle from `my-ruby-coding-agents review prepare`"
     refute_match(/\{\{\w+\}\}/, source)
   end
 
   def test_plugin_checklists_fall_back_to_the_plugin_copy_after_notes_and_docs
-    plugin = MyRubyCodingAgents::PluginAgents.files.fetch("rails_implementer.md")
+    plugin = MyRubyCodingAgents::PluginAgents.files.fetch("rails-implementer.md")
     assert_includes plugin, "`$NOTES_FOLDER/context/design-checklist.md`, else the project's " \
                             "`docs/design-checklist.md`, else the plugin's copy " \
                             "`${CLAUDE_PLUGIN_ROOT}/checklists/design-checklist.md`"
-    refute_includes gem_body("rails_implementer"), "CLAUDE_PLUGIN_ROOT"
+    refute_includes gem_body("rails-implementer"), "CLAUDE_PLUGIN_ROOT"
   end
 
   def test_no_placeholder_is_left_in_any_rendering

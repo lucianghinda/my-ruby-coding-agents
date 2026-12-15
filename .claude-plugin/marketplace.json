@@ -27,7 +27,7 @@
     {
       "name": "my-agents",
       "source": "./plugins/my-agents",
-      "description": "The Ruby and Rails agent team without the gem: chief_of_staff, explorers, implementers, reviewers and advisor, plus a skill that routes a request to the right agent. Installs change-workflow with it.",
+      "description": "The Ruby and Rails agent team without the gem: chief-of-staff, explorers, implementers, reviewers and advisor, plus a skill that routes a request to the right agent. Installs change-workflow with it.",
       "dependencies": ["change-workflow"]
     }
   ],

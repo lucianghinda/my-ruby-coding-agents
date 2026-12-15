@@ -8,8 +8,10 @@ class TestMyAgentsPluginFiles < Minitest::Test
   PLUGIN = File.expand_path("../../plugins/my-agents", __dir__)
   REPO = File.expand_path("../..", __dir__)
   AGENTS = File.join(PLUGIN, "agents")
-  SKILL_DIR = File.join(PLUGIN, "skills/chief-of-staff")
+  SKILL_DIR = File.join(PLUGIN, "skills/route")
   SKILL = File.join(SKILL_DIR, "SKILL.md")
+  # Words the skill puts in backticks that are not agents: a skill and a command.
+  NOT_AGENTS = %w[pr-review ruby].freeze
 
   def test_committed_agents_match_the_renderer
     expected = MyRubyCodingAgents::PluginAgents.files
@@ -43,19 +45,28 @@ class TestMyAgentsPluginFiles < Minitest::Test
 
   def test_manifests_name_the_plugin_with_the_first_version
     manifests = [read_json(PLUGIN, "plugin.json"), read_json(PLUGIN, ".claude-plugin/plugin.json")]
-    assert_equal([%w[my-agents 0.2.0]] * 2, manifests.map { |m| [m["name"], m["version"]] })
+    assert_equal([%w[my-agents 0.3.0]] * 2, manifests.map { |m| [m["name"], m["version"]] })
   end
 
   def test_skill_has_its_name_and_a_codex_interface
-    assert_match(/^name: chief-of-staff$/, File.read(SKILL))
+    assert_match(/^name: route$/, File.read(SKILL))
     assert File.file?(File.join(SKILL_DIR, "agents/openai.yaml"))
   end
 
+  # Every lowercase word in backticks in the skill is an agent the plugin
+  # ships, named in full (`my-agents:<name>`), except the words listed in
+  # NOT_AGENTS. Claude Code rejects the short name of a plugin agent.
   def test_skill_names_only_agents_the_plugin_ships
-    shipped = Dir.children(AGENTS).map { |file| File.basename(file, ".md") }
-    named = File.read(SKILL).scan(/`(?:my-agents:)?([a-z]+_[a-z_]+|advisor|debugger)`/).flatten.uniq
-    assert_empty named - shipped
-    assert_empty shipped - named, "the skill should route to every shipped agent"
+    words = File.read(SKILL).scan(/`((?:my-agents:)?[a-z]+(?:-[a-z]+)*)`/).flatten.uniq
+    full, short = words.partition { |word| word.start_with?("my-agents:") }
+    assert_empty short - NOT_AGENTS, "name a plugin agent in full: `my-agents:<name>`"
+    assert_equal shipped_agents.sort, full.map { |word| word.delete_prefix("my-agents:") }.sort
+  end
+
+  def test_pr_review_skill_starts_the_agent_by_its_full_name
+    skill = File.read(File.join(PLUGIN, "skills/pr-review/SKILL.md"))
+    assert_includes skill, "Start one `my-agents:pr-reviewer` per brief"
+    assert_equal 1, skill.scan("`pr-reviewer`").length, "the short name appears once, where the skill explains it"
   end
 
   def test_skill_is_draft_only

@@ -34,8 +34,8 @@ class TestCLI < Minitest::Test
   def test_list_shows_agent_tier_models_and_description
     code, out, = run_cli("list")
     assert_equal 0, code
-    assert_includes out, "rails_explorer | fast | Codex: gpt-6-luna (low) | Claude: sonnet (low) | Trace "
-    assert_includes out, "security_reviewer | strong | Codex: gpt-6.1-sol (high) | Claude: opus (high) | "
+    assert_includes out, "rails-explorer | fast | Codex: gpt-6-luna (low) | Claude: sonnet (low) | Trace "
+    assert_includes out, "security-reviewer | strong | Codex: gpt-6.1-sol (high) | Claude: opus (high) | "
     assert_equal 17, out.lines.length
   end
 

@@ -33,7 +33,7 @@ require "tmpdir"
 require_relative "pr_review"
 
 module PrReview
-  TEMPLATE = File.join(REPO, "templates/agents/pr_reviewer.md")
+  TEMPLATE = File.join(REPO, "templates/agents/pr-reviewer.md")
   ARMS = { "single" => 1, "multi" => 3 }.freeze
 
   # The reviewer's instructions: the template body with the gem's words filled in.

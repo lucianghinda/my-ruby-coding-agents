@@ -24,9 +24,9 @@ class TestUserInstall < Minitest::Test
   def test_user_install_writes_to_the_tool_homes_and_not_the_project
     code, out, = Dir.chdir(@project) { run_cli("install", "--user") }
     assert_equal 0, code
-    assert File.file?(File.join(@home, ".codex/agents/rails_explorer.toml"))
-    assert File.file?(File.join(@home, ".claude/agents/rails_explorer.md"))
-    assert_includes out, "write ~/.codex/agents/rails_explorer.toml"
+    assert File.file?(File.join(@home, ".codex/agents/rails-explorer.toml"))
+    assert File.file?(File.join(@home, ".claude/agents/rails-explorer.md"))
+    assert_includes out, "write ~/.codex/agents/rails-explorer.toml"
     assert_empty Dir.children(@project)
   end
 
@@ -42,8 +42,8 @@ class TestUserInstall < Minitest::Test
     ENV["CLAUDE_CONFIG_DIR"] = ""
     code, out, = run_cli("install", "--user", "--dry-run")
     assert_equal 0, code
-    assert_includes out, "would write #{codex_home}/agents/rails_explorer.toml"
-    assert_includes out, "would write ~/.claude/agents/rails_explorer.md", "an empty variable keeps the default"
+    assert_includes out, "would write #{codex_home}/agents/rails-explorer.toml"
+    assert_includes out, "would write ~/.claude/agents/rails-explorer.md", "an empty variable keeps the default"
   end
 
   def test_status_user_is_clean_after_a_user_install

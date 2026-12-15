@@ -18,13 +18,13 @@ Then run `/my-agents:setup` in Claude Code. It checks Ruby, the review script, t
 ## What is in it
 
 - `agents/`: every agent that `my-ruby-coding-agents install` writes for Claude Code: `chief_of_staff`, the explorers and mappers, the implementers, `debugger`, the reviewers and `advisor`.
-- `skills/chief-of-staff/`: the front door. It routes a request to one agent and covers the `chief_of_staff` jobs: main focus, week plan, log, update drafts, showcase and "what now". Drafts only; it never sends, posts, pushes or merges.
+- `skills/route/`: the front door (named `chief-of-staff` before 0.3.0; the agent keeps that name). It only routes: it picks one agent for a request, and it sends the `chief_of_staff` jobs to that agent: main focus, week plan, log, update drafts, showcase and "what now". Drafts only; it never sends, posts, pushes or merges.
 - `skills/pr-review/`: a local pull request review with `pr_reviewer`. Its `scripts/review.rb` is the gem's `review` command (`prepare`, `next`, `verdict`) as a plain Ruby script: Ruby 3.4 or newer and the standard library, no gem.
 - `skills/setup/`: the check above.
 - `change-workflow`: not in this folder; a separate plugin in the same marketplace that this one depends on.
 - `checklists/`: `design-checklist.md` and `rails-risk-checklists.md`. The agents look for each one in `$NOTES_FOLDER/context/`, then in the project's `docs/`, then here. `review.rb prepare` reads the notes folder and the project's `docs/` (as of the base commit) and uses the plugin's copy only for a checklist neither has.
 
-In Claude Code the agents are named `my-agents:<name>`, for example `my-agents:rails_implementer` (`@agent-my-agents:rails_implementer` to call one yourself), and the skills are `/my-agents:chief-of-staff`, `/my-agents:pr-review` and `/my-agents:setup`.
+In Claude Code the agents are named `my-agents:<name>`, for example `my-agents:rails_implementer` (`@agent-my-agents:rails_implementer` to call one yourself), and the skills are `/my-agents:route`, `/my-agents:pr-review` and `/my-agents:setup`.
 
 `rails_implementer` does not need `change-workflow` to work. It uses the two checklists when it finds them, and a `change-spec` brief when you give it one.
 
