@@ -7,7 +7,7 @@ module MyRubyCodingAgents
     # The `review` command: prepare a bundle, list the check runs still due,
     # and decide the verdict.
     class Command
-      # How the gem runs this command. The chief-of-staff plugin's script
+      # How the gem runs this command. The my-agents plugin's script
       # passes its own `ruby <path>` instead.
       PROGRAM = "my-ruby-coding-agents review"
 

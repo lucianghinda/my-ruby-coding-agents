@@ -9,7 +9,7 @@ require "tmpdir"
 
 # End-to-end check of the bundled review script with plain `ruby`: no gem,
 # no bundler. CI runs it on the oldest Ruby the script supports.
-#   ruby plugins/chief-of-staff/skills/pr-review/test/review_script_test.rb
+#   ruby plugins/my-agents/skills/pr-review/test/review_script_test.rb
 class ReviewScriptTest < Minitest::Test
   SCRIPT = File.expand_path("../scripts/review.rb", __dir__)
   CHECKS = %w[problem_statement alignment expert_guidance safety logical_correctness].freeze

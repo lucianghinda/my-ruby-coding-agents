@@ -382,18 +382,20 @@ Then `/readiness-to-merge 1234`. The project-specific parts come from the projec
 
 ## The agents as a plugin
 
-The `chief-of-staff` plugin ships every agent `install` writes for Claude Code, plus three skills: `chief-of-staff`, the front door that routes a request to the right agent and covers the `chief_of_staff` jobs (main focus, week plan, log, update drafts, showcase, "what now"); `pr-review`, a local pull request review with `pr_reviewer`; and `setup`, a check that installs nothing. Drafts only; it never sends, posts, pushes or merges. Install everything:
+The `my-agents` plugin ships every agent `install` writes for Claude Code, plus three skills: `chief-of-staff`, the front door that routes a request to the right agent and covers the `chief_of_staff` jobs (main focus, week plan, log, update drafts, showcase, "what now"); `pr-review`, a local pull request review with `pr_reviewer`; and `setup`, a check that installs nothing. Drafts only; it never sends, posts, pushes or merges. Install everything:
 
 ```sh
 claude plugin marketplace add lucianghinda/my-ruby-coding-agents
-claude plugin install chief-of-staff@my-ruby-coding-agents
+claude plugin install my-agents@my-ruby-coding-agents
 ```
 
-`chief-of-staff` declares `change-workflow` in its `dependencies`, so that one install brings both (in Codex, install `change-workflow` yourself). Then run `/chief-of-staff:setup`: one `ok` or `missing` line per item (Ruby and its version, the review script, where each checklist comes from, `change-workflow`), with the command that fixes each missing one. `rails_implementer` does not need `change-workflow` to work; it uses the two checklists when it finds them.
+The plugin was named `chief-of-staff` before; the marketplace's `renames` map moves an installed `chief-of-staff` to `my-agents`.
+
+`my-agents` declares `change-workflow` in its `dependencies`, so that one install brings both (in Codex, install `change-workflow` yourself). Then run `/my-agents:setup`: one `ok` or `missing` line per item (Ruby and its version, the review script, where each checklist comes from, `change-workflow`), with the command that fixes each missing one. `rails_implementer` does not need `change-workflow` to work; it uses the two checklists when it finds them.
 
 The plugin does not need the gem. Its `pr-review` skill carries the `review` command (`prepare`, `next`, `verdict`) as a plain Ruby script (Ruby 3.4 or newer, standard library only), and it ships copies of `docs/design-checklist.md` and `docs/rails-risk-checklists.md`, which its agents read when neither `$NOTES_FOLDER/context/` nor the project's `docs/` has them. The agents, the script and the checklists are generated with `bundle exec rake plugin_agents` from `templates/agents/`, `lib/my_ruby_coding_agents/review/` and `docs/`; the agents use the `models.yml` defaults, with no memory line and no hooks.
 
-Pick one way to install: with both the gem's agents and the plugin, Claude Code lists two copies of each agent (`rails_implementer` and `chief-of-staff:rails_implementer`); neither hides the other, and they can drift apart. Use the gem for agent memory, your own models and the delegation guide. Codex plugins cannot ship agents, so in Codex the plugin carries the skills only; run `my-ruby-coding-agents install` for the agents. See [plugins/chief-of-staff/README.md](plugins/chief-of-staff/README.md).
+Pick one way to install: with both the gem's agents and the plugin, Claude Code lists two copies of each agent (`rails_implementer` and `my-agents:rails_implementer`); neither hides the other, and they can drift apart. Use the gem for agent memory, your own models and the delegation guide. Codex plugins cannot ship agents, so in Codex the plugin carries the skills only; run `my-ruby-coding-agents install` for the agents. See [plugins/my-agents/README.md](plugins/my-agents/README.md).
 
 ## Notes folder
 

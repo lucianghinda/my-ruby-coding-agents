@@ -13,7 +13,7 @@
       "should_trigger": true,
       "prompt": "Which agent should add a CSV export to the reports controller? I don't know that part of the code yet.",
       "expected_agent": "rails_explorer",
-      "expected_output": "Starts with rails_explorer (read-only) to learn how the reports controller works, then names rails_implementer for the change and coherence_reviewer after it. Uses the chief-of-staff:<name> form in Claude Code."
+      "expected_output": "Starts with rails_explorer (read-only) to learn how the reports controller works, then names rails_implementer for the change and coherence_reviewer after it. Uses the my-agents:<name> form in Claude Code."
     },
     {
       "id": "security-review",

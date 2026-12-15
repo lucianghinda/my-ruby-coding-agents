@@ -25,7 +25,7 @@ Not documented.
 
 ### `TEXT` <a id="constant-TEXT"></a> <a id="TEXT-constant"></a>
 The words for the placeholders in the agent templates, as `install` writes
-them. The chief-of-staff plugin renders the same templates with its own words
+them. The my-agents plugin renders the same templates with its own words
 (PluginAgents::TEXT).
 
 ## Public Class Methods

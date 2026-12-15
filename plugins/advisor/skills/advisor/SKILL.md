@@ -58,7 +58,7 @@ Write the briefing from `references/briefing-template.md` next to this file. Inc
 The subagent itself is not in this plugin. It has one of two names; use the one that exists:
 
 - `advisor`: written by `my-ruby-coding-agents install` to `.claude/agents/advisor.md` and `.codex/agents/advisor.toml`;
-- `chief-of-staff:advisor`: shipped by the `chief-of-staff` plugin (Claude Code only).
+- `my-agents:advisor`: shipped by the `my-agents` plugin (Claude Code only).
 
 When both exist, use `advisor`. If neither is available, tell the user once and continue without it.
 

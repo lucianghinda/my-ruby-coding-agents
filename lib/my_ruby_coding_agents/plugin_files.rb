@@ -3,7 +3,7 @@
 require "fileutils"
 
 module MyRubyCodingAgents
-  # The files the chief-of-staff plugin copies from the gem, so it works
+  # The files the my-agents plugin copies from the gem, so it works
   # without the gem: the `review` command as a plain Ruby script in the
   # pr-review skill, and the two checklists. `rake plugin_agents` writes them;
   # a test checks the committed copies.

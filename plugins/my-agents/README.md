@@ -1,17 +1,19 @@
-# Chief of staff plugin
+# my-agents plugin
 
 The gem's agent team as a plugin, for people who do not want to install the gem.
+
+This plugin was named `chief-of-staff` before. The marketplace's `renames` map moves an installed `chief-of-staff` to `my-agents`; the agents and skills then carry the `my-agents:` prefix.
 
 ## Install everything
 
 ```sh
 claude plugin marketplace add lucianghinda/my-ruby-coding-agents
-claude plugin install chief-of-staff@my-ruby-coding-agents
+claude plugin install my-agents@my-ruby-coding-agents
 ```
 
 The plugin declares `change-workflow` (codebase-research, open-decision, change-spec, handoff, retros) in `dependencies`, so this one install brings both, and Claude Code installs it again if it goes missing. Codex does not read that field: there, install `change-workflow` yourself.
 
-Then run `/chief-of-staff:setup` in Claude Code. It checks Ruby, the review script, the checklists and `change-workflow`, prints `ok` or `missing` per item with the command that fixes it, and installs nothing.
+Then run `/my-agents:setup` in Claude Code. It checks Ruby, the review script, the checklists and `change-workflow`, prints `ok` or `missing` per item with the command that fixes it, and installs nothing.
 
 ## What is in it
 
@@ -22,7 +24,7 @@ Then run `/chief-of-staff:setup` in Claude Code. It checks Ruby, the review scri
 - `change-workflow`: not in this folder; a separate plugin in the same marketplace that this one depends on.
 - `checklists/`: `design-checklist.md` and `rails-risk-checklists.md`. The agents look for each one in `$NOTES_FOLDER/context/`, then in the project's `docs/`, then here. `review.rb prepare` reads the notes folder and the project's `docs/` (as of the base commit) and uses the plugin's copy only for a checklist neither has.
 
-In Claude Code the agents are named `chief-of-staff:<name>`, for example `chief-of-staff:rails_implementer` (`@agent-chief-of-staff:rails_implementer` to call one yourself), and the skills are `/chief-of-staff:chief-of-staff`, `/chief-of-staff:pr-review` and `/chief-of-staff:setup`.
+In Claude Code the agents are named `my-agents:<name>`, for example `my-agents:rails_implementer` (`@agent-my-agents:rails_implementer` to call one yourself), and the skills are `/my-agents:chief-of-staff`, `/my-agents:pr-review` and `/my-agents:setup`.
 
 `rails_implementer` does not need `change-workflow` to work. It uses the two checklists when it finds them, and a `change-spec` brief when you give it one.
 
@@ -46,7 +48,7 @@ A test fails when a committed file differs from what the generator produces.
 
 ## Plugin or gem: pick one
 
-If you also ran `my-ruby-coding-agents install`, you have two copies of each agent. The plugin name is namespaced, so neither hides the other: in a test with Claude Code, a project with `.claude/agents/rails_implementer.md` and this plugin listed both `rails_implementer` and `chief-of-staff:rails_implementer`. The two copies can drift apart after an upgrade of one of them, and the lead may pick either. Use one way:
+If you also ran `my-ruby-coding-agents install`, you have two copies of each agent. The plugin name is namespaced, so neither hides the other: in a test with Claude Code, a project with `.claude/agents/rails_implementer.md` and this plugin listed both `rails_implementer` and `my-agents:rails_implementer`. The two copies can drift apart after an upgrade of one of them, and the lead may pick either. Use one way:
 
 - the plugin, when you want the agents and the skills without installing the gem;
 - the gem, when you want agent memory, your own models, Codex agents or the delegation guide in `AGENTS.md` and `CLAUDE.md`.
