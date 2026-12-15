@@ -12,8 +12,8 @@
   need the new prefix.
 - The `advisor` skill accepts `my-agents:advisor` in place of
   `chief-of-staff:advisor`.
-- Plugin versions: `my-agents` 0.2.0 (was `chief-of-staff` 0.1.2) and
-  `advisor` 0.1.2.
+- Plugin versions: `my-agents` 0.3.0 (0.2.0 had the new plugin name only;
+  it was `chief-of-staff` 0.1.2) and `advisor` 0.1.2.
 - **Breaking:** every agent name uses hyphens, not underscores:
   `rails-implementer`, `chief-of-staff`, `pr-reviewer` and so on (15 of the
   17 agents; `advisor` and `debugger` keep their names). This changes the
