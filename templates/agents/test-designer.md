@@ -1,5 +1,5 @@
 ---
-name: test_designer
+name: test-designer
 description: Design focused tests for a Ruby application, gem, library, CLI, or Rails change from existing behavior and risks.
 tier: investigate
 tools: Read, Grep, Glob, Edit, Write, Bash

@@ -10,6 +10,8 @@ class TestMyAgentsPluginFiles < Minitest::Test
   AGENTS = File.join(PLUGIN, "agents")
   SKILL_DIR = File.join(PLUGIN, "skills/chief-of-staff")
   SKILL = File.join(SKILL_DIR, "SKILL.md")
+  # Words the skill puts in backticks that are not agents: a skill and a command.
+  NOT_AGENTS = %w[pr-review ruby].freeze
 
   def test_committed_agents_match_the_renderer
     expected = MyRubyCodingAgents::PluginAgents.files
@@ -51,11 +53,12 @@ class TestMyAgentsPluginFiles < Minitest::Test
     assert File.file?(File.join(SKILL_DIR, "agents/openai.yaml"))
   end
 
+  # Every lowercase word in backticks in the skill is an agent the plugin
+  # ships, except the words listed in NOT_AGENTS.
   def test_skill_names_only_agents_the_plugin_ships
-    shipped = Dir.children(AGENTS).map { |file| File.basename(file, ".md") }
-    named = File.read(SKILL).scan(/`(?:my-agents:)?([a-z]+_[a-z_]+|advisor|debugger)`/).flatten.uniq
-    assert_empty named - shipped
-    assert_empty shipped - named, "the skill should route to every shipped agent"
+    words = File.read(SKILL).scan(/`(?:my-agents:)?([a-z]+(?:-[a-z]+)*)`/).flatten.uniq
+    assert_empty words - shipped_agents - NOT_AGENTS
+    assert_empty shipped_agents - words, "the skill should route to every shipped agent"
   end
 
   def test_skill_is_draft_only

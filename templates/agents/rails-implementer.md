@@ -1,5 +1,5 @@
 ---
-name: rails_implementer
+name: rails-implementer
 description: Implement focused changes to Ruby applications, gems, libraries, and command-line tools, including Rails applications.
 tier: implement
 ---

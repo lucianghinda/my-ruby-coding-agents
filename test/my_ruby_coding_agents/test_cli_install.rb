@@ -16,8 +16,8 @@ class TestCLIInstall < Minitest::Test
   def test_install_defaults_to_current_directory_and_both_targets
     code, out, = Dir.chdir(@dir) { run_cli("install", "--dry-run") }
     assert_equal 0, code
-    assert_includes out, "would write .codex/agents/rails_explorer.toml"
-    assert_includes out, "would write .claude/agents/rails_explorer.md"
+    assert_includes out, "would write .codex/agents/rails-explorer.toml"
+    assert_includes out, "would write .claude/agents/rails-explorer.md"
     assert_empty Dir.children(@dir)
   end
 
@@ -38,7 +38,7 @@ class TestCLIInstall < Minitest::Test
     content = File.read(File.join(@dir, "AGENTS.md"))
     refute_includes content, "{{model_routing}}"
     assert_includes content, "Model assignments are starting points. Model tiers: `fast` for quick read-only " \
-                             "lookups (Codex gpt-6-luna low, Claude sonnet low): `rails_explorer`. "
+                             "lookups (Codex gpt-6-luna low, Claude sonnet low): `rails-explorer`. "
     assert_equal content, File.read(File.join(@dir, "CLAUDE.md"))
   end
 
@@ -52,7 +52,7 @@ class TestCLIInstall < Minitest::Test
     run_cli("install", @dir, "--codex")
     File.write(codex_explorer_path, "# my notes\n", mode: "a")
     _, out, = run_cli("install", @dir, "--codex", "--force")
-    assert_includes out, "overwrite .codex/agents/rails_explorer.toml\n"
+    assert_includes out, "overwrite .codex/agents/rails-explorer.toml\n"
     refute_includes File.read(codex_explorer_path), "# my notes"
   end
 
@@ -75,11 +75,11 @@ class TestCLIInstall < Minitest::Test
     File.write(codex_explorer_path, "# my notes\n", mode: "a")
     code, out, = run_cli("status", @dir, "--codex")
     assert_equal 1, code
-    assert_includes out, "edited        .codex/agents/rails_explorer.toml\n"
+    assert_includes out, "edited        .codex/agents/rails-explorer.toml\n"
     refute_includes out, ".claude/"
   end
 
   private
 
-  def codex_explorer_path = File.join(@dir, ".codex/agents/rails_explorer.toml")
+  def codex_explorer_path = File.join(@dir, ".codex/agents/rails-explorer.toml")
 end

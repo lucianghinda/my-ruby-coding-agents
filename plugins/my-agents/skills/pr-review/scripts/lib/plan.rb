@@ -47,7 +47,7 @@ module MyRubyCodingAgents
         (1...number).flat_map { |earlier| result(Run.new(check: LOGIC, number: earlier)).findings }
       end
 
-      # The task for one pr_reviewer run.
+      # The task for one pr-reviewer run.
       def brief(run)
         <<~BRIEF
           Run one check of a local pull request review, as your instructions say.

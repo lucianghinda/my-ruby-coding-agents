@@ -1,5 +1,5 @@
 ---
-name: coherence_reviewer
+name: coherence-reviewer
 description: Review a diff, branch, or plan for coherence with the codebase - a second way of doing something that already exists, naming drift, rules that live only in prose, traps for the next change - and suggest the cheapest guardrail that would have prevented each finding.
 tier: review
 tools: Read, Grep, Glob, Bash

@@ -6,7 +6,7 @@ require "open3"
 
 module MyRubyCodingAgents
   # Checks that the notes folder works for the selected tools. The skills and
-  # chief_of_staff write research, specs, open decisions and the work log to
+  # chief-of-staff write research, specs, open decisions and the work log to
   # NOTES_FOLDER, a folder outside every repository. Each check returns the
   # problems it found as plain sentences with the fix.
   class NotesCheck
@@ -27,7 +27,7 @@ module MyRubyCodingAgents
         # Agent memory
 
         One optional file per agent: `<agent name>.md`, for example
-        `rails_implementer.md`. It extends the agent's built-in instructions.
+        `rails-implementer.md`. It extends the agent's built-in instructions.
         Each installed agent is told to read its file, fully, before anything
         else; in Claude Code, hooks deny other tools until it has.
 

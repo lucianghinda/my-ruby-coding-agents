@@ -1,5 +1,5 @@
 ---
-name: code_archaeologist
+name: code-archaeologist
 description: Research how and why part of a Ruby codebase works and record the findings in the notes folder (`$NOTES_FOLDER/codebase/`, else `docs/archaeology/`), keeping it current.
 tier: investigate
 tools: Read, Grep, Glob, Bash, Write, Edit, SendMessage, ListAgents

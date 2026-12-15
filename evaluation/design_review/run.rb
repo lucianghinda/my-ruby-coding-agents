@@ -26,7 +26,7 @@ require_relative "../../lib/my_ruby_coding_agents"
 module DesignReview
   REPO = File.expand_path("../..", ROOT)
   CHECKLIST = "docs/design-checklist.md"
-  REVIEWER = "templates/agents/coherence_reviewer.md"
+  REVIEWER = "templates/agents/coherence-reviewer.md"
 
   # Reads the inputs of one arm.
   class Arm

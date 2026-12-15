@@ -1,3 +1,3 @@
 interface:
   display_name: "PR review"
-  short_description: "Review your branch or a checked-out pull request locally with pr_reviewer; nothing is posted."
+  short_description: "Review your branch or a checked-out pull request locally with pr-reviewer; nothing is posted."

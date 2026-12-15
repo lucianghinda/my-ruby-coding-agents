@@ -33,8 +33,8 @@ class TestNotesCheck < Minitest::Test
 
   def test_a_memory_import_that_does_not_resolve_is_a_problem
     check.init
-    write("notes/context/agents/rails_explorer.md", "@../missing.md\n")
-    assert_includes check(targets: []).problems.first, "rails_explorer.md imports @../missing.md, which does not"
+    write("notes/context/agents/rails-explorer.md", "@../missing.md\n")
+    assert_includes check(targets: []).problems.first, "rails-explorer.md imports @../missing.md, which does not"
   end
 
   def test_a_folder_inside_a_git_repository_is_a_problem

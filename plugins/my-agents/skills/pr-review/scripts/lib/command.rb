@@ -20,7 +20,7 @@ module MyRubyCodingAgents
                          check it out first) or for the commits from the merge
                          base with REF (default: origin's default branch) to HEAD.
                          Default DIR: tmp/pr-review/<pr-N or head>
-          next DIR       Print a brief for each pr_reviewer run still due
+          next DIR       Print a brief for each pr-reviewer run still due
           verdict DIR    Decide the verdict; write verdict.json and verdict.md
 
         Settings come from .pr-review.yml as of the base commit. Nothing is
@@ -99,7 +99,7 @@ module MyRubyCodingAgents
         if pending.empty?
           @out.puts("Every check run has a result. Next: #{@program} verdict #{plan.bundle.shown_dir}")
         else
-          @out.puts("Start one pr_reviewer per brief, each with a fresh context; they can run in parallel. " \
+          @out.puts("Start one pr-reviewer per brief, each with a fresh context; they can run in parallel. " \
                     "Then run `#{@program} next #{plan.bundle.shown_dir}` again.")
           pending.each_with_index { |run, index| @out.puts("", "--- brief #{index + 1} ---", plan.brief(run)) }
         end

@@ -1,5 +1,5 @@
 ---
-name: quality_investigator
+name: quality-investigator
 description: Find a Ruby project's quality checks and investigate a reported quality issue.
 tier: investigate
 tools: Read, Grep, Glob, Bash

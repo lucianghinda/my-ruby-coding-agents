@@ -1,5 +1,5 @@
 ---
-name: security_reviewer
+name: security-reviewer
 description: Review a proposed Ruby change for security defects and missing controls, including Rails changes.
 tier: strong
 tools: Read, Grep, Glob, Bash

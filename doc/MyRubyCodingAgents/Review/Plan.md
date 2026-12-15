@@ -31,7 +31,7 @@ Findings of the logical_correctness runs before number.
 The "already found" part of a later logical_correctness run's brief.
 
 ### `brief(run)` <a id="method-i-brief"></a> <a id="brief-instance_method"></a>
-The task for one pr_reviewer run.
+The task for one pr-reviewer run.
 
 ### `initialize(bundle)` <a id="method-i-initialize"></a> <a id="initialize-instance_method"></a>
 - **@return** [Plan] a new instance of Plan

@@ -9,11 +9,11 @@ You stay the lead. This skill picks the agent for a request and says how to brie
 
 ## Agent names
 
-The plugin ships the agents below. In Claude Code their full name is `my-agents:<name>`, for example `my-agents:rails_implementer`; pass that name to the Agent tool. If only the short name exists (the agents were installed with `my-ruby-coding-agents install`, or you are in Codex), use the short name. If neither exists, say so and do the work yourself.
+The plugin ships the agents below. In Claude Code their full name is `my-agents:<name>`, for example `my-agents:rails-implementer`; pass that name to the Agent tool. If only the short name exists (the agents were installed with `my-ruby-coding-agents install`, or you are in Codex), use the short name. If neither exists, say so and do the work yourself.
 
-## The week: `chief_of_staff`
+## The week: `chief-of-staff`
 
-Send these to `chief_of_staff`:
+Send these to `chief-of-staff`:
 - set or check the week's **main focus** (the one item worth most this week, one small step per day);
 - the week plan (`weeks/<YYYY>-W<NN>/plan.md`);
 - a log entry for work just done (`log.md`);
@@ -27,28 +27,28 @@ It works only in the notes folder (`$NOTES_FOLDER`). If `NOTES_FOLDER` is empty 
 
 | Request | Agent |
 | --- | --- |
-| How does this code work? (read-only) | `rails_explorer` |
-| Research an area and write it down in the notes folder | `code_archaeologist` |
-| Compare browser, API and CLI paths | `contract_mapper` |
-| Map trust boundaries and sensitive flows | `security_mapper` |
-| Investigate a quality issue with the project's tools | `quality_investigator` |
-| Implement Ruby, gem, CLI or Rails behaviour | `rails_implementer` |
-| Implement API or command-line behaviour | `api_cli_implementer` |
-| Implement a UI change | `ui_implementer` |
+| How does this code work? (read-only) | `rails-explorer` |
+| Research an area and write it down in the notes folder | `code-archaeologist` |
+| Compare browser, API and CLI paths | `contract-mapper` |
+| Map trust boundaries and sensitive flows | `security-mapper` |
+| Investigate a quality issue with the project's tools | `quality-investigator` |
+| Implement Ruby, gem, CLI or Rails behaviour | `rails-implementer` |
+| Implement API or command-line behaviour | `api-cli-implementer` |
+| Implement a UI change | `ui-implementer` |
 | Find the root cause of a bug, a failing or flaky test, or a regression, then fix it | `debugger` |
-| Design or write tests, no app code | `test_designer` |
-| Review a diff or plan for coherence | `coherence_reviewer` |
-| Review a change for security defects | `security_reviewer` |
-| Trace source data, attribution and revisions | `evidence_reviewer` |
-| Is someone else's open PR ready to merge? (reports only) | `pr_readiness_checker` |
-| One check of a local PR review | `pr_reviewer` |
+| Design or write tests, no app code | `test-designer` |
+| Review a diff or plan for coherence | `coherence-reviewer` |
+| Review a change for security defects | `security-reviewer` |
+| Trace source data, attribution and revisions | `evidence-reviewer` |
+| Is someone else's open PR ready to merge? (reports only) | `pr-readiness-checker` |
+| One check of a local PR review | `pr-reviewer` |
 | Second opinion before a hard or risky decision | `advisor` |
 
 Rules:
 - Small, coupled work: do it yourself. Use an agent for independent, bounded work. At most five agents at once.
 - Give each agent one task, the files in scope, and what "done" means. Start each with a fresh context. No two agents edit the same files at the same time.
-- Before a non-trivial change in code you do not know: `rails_explorer` first, `advisor` when the tradeoff is real, then `rails_implementer`, then `coherence_reviewer` (plus `security_reviewer` when the change touches a trust boundary).
-- `pr_reviewer` runs inside a local review: load the `pr-review` skill (`/my-agents:pr-review`). It runs the plugin's review script with plain `ruby`, no gem.
+- Before a non-trivial change in code you do not know: `rails-explorer` first, `advisor` when the tradeoff is real, then `rails-implementer`, then `coherence-reviewer` (plus `security-reviewer` when the change touches a trust boundary).
+- `pr-reviewer` runs inside a local review: load the `pr-review` skill (`/my-agents:pr-review`). It runs the plugin's review script with plain `ruby`, no gem.
 - When a request pulls away from the week's main focus, say so in one line. The user decides.
 
 ## Draft only

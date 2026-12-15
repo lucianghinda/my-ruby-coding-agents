@@ -12,26 +12,26 @@ class TestPluginAgents < Minitest::Test
   end
 
   def test_pr_reviewer_points_at_the_plugin_script_and_the_gem_keeps_its_command
-    plugin = MyRubyCodingAgents::PluginAgents.files.fetch("pr_reviewer.md")
+    plugin = MyRubyCodingAgents::PluginAgents.files.fetch("pr-reviewer.md")
     assert_includes plugin, '`ruby "${CLAUDE_PLUGIN_ROOT}/skills/pr-review/scripts/review.rb" prepare`'
     assert_includes plugin, "on a bundle from `review.rb prepare` (the pr-review skill)"
     refute_includes plugin, "my-ruby-coding-agents review"
-    assert_includes gem_body("pr_reviewer"), "`my-ruby-coding-agents review prepare`"
+    assert_includes gem_body("pr-reviewer"), "`my-ruby-coding-agents review prepare`"
   end
 
   def test_template_source_fills_the_gem_words_for_the_evaluations
-    path = File.join(MyRubyCodingAgents::Templates::AGENTS_DIR, "pr_reviewer.md")
+    path = File.join(MyRubyCodingAgents::Templates::AGENTS_DIR, "pr-reviewer.md")
     source = MyRubyCodingAgents::Templates.source(path)
     assert_includes source, "on a bundle from `my-ruby-coding-agents review prepare`"
     refute_match(/\{\{\w+\}\}/, source)
   end
 
   def test_plugin_checklists_fall_back_to_the_plugin_copy_after_notes_and_docs
-    plugin = MyRubyCodingAgents::PluginAgents.files.fetch("rails_implementer.md")
+    plugin = MyRubyCodingAgents::PluginAgents.files.fetch("rails-implementer.md")
     assert_includes plugin, "`$NOTES_FOLDER/context/design-checklist.md`, else the project's " \
                             "`docs/design-checklist.md`, else the plugin's copy " \
                             "`${CLAUDE_PLUGIN_ROOT}/checklists/design-checklist.md`"
-    refute_includes gem_body("rails_implementer"), "CLAUDE_PLUGIN_ROOT"
+    refute_includes gem_body("rails-implementer"), "CLAUDE_PLUGIN_ROOT"
   end
 
   def test_no_placeholder_is_left_in_any_rendering

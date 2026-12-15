@@ -19,7 +19,7 @@ class TestBundledTemplates < Minitest::Test
     end
   end
 
-  SESSION_ROLES = %w[chief_of_staff code_archaeologist].freeze
+  SESSION_ROLES = %w[chief-of-staff code-archaeologist].freeze
   MESSAGING_TOOLS = %w[SendMessage ListAgents].freeze
 
   def test_session_role_agents_can_message_other_claude_sessions
@@ -43,7 +43,7 @@ class TestBundledTemplates < Minitest::Test
   end
 
   def test_read_only_reviewer_keeps_its_read_only_tools
-    rendered = MyRubyCodingAgents::Renderers.claude(bundled("rails_explorer"))
+    rendered = MyRubyCodingAgents::Renderers.claude(bundled("rails-explorer"))
     assert_equal "tools: Read, Grep, Glob", rendered[/^tools: .*$/]
   end
 

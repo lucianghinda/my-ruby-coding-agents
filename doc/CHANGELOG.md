@@ -14,6 +14,24 @@
   `chief-of-staff:advisor`.
 - Plugin versions: `my-agents` 0.2.0 (was `chief-of-staff` 0.1.2) and
   `advisor` 0.1.2.
+- **Breaking:** every agent name uses hyphens, not underscores:
+  `rails-implementer`, `chief-of-staff`, `pr-reviewer` and so on (15 of the
+  17 agents; `advisor` and `debugger` keep their names). This changes the
+  files `install` writes (`.claude/agents/rails-implementer.md`,
+  `.codex/agents/rails-implementer.toml`), the `name` in each file, the
+  names in the delegation guide, and the plugin agents
+  (`my-agents:rails-implementer`).
+- **Breaking:** `install` does not remove the files it wrote under the old
+  names. After an upgrade, run `install` again and delete the old
+  underscore files (`rails_implementer.md`, `rails_implementer.toml`, ...)
+  from each agents folder, or the tool lists both names.
+- **Breaking:** agent memory files follow the agent name. Rename
+  `$NOTES_FOLDER/context/agents/rails_implementer.md` to
+  `rails-implementer.md` (the same for every agent with an underscore), or
+  the agent no longer reads its memory.
+- Prompts, scripts and settings that start an agent by its old name
+  (`claude --agent chief_of_staff`, `subagent_type: "pr_reviewer"`) need
+  the new name.
 
 ## [0.9.0] - 2026-12-15
 

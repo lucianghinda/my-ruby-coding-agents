@@ -1,5 +1,5 @@
 ---
-name: api_cli_implementer
+name: api-cli-implementer
 description: Implement API and command-line behavior for Ruby applications, gems, libraries, and Rails features.
 tier: implement
 ---
