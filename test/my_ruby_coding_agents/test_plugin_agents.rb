@@ -8,7 +8,26 @@ class TestPluginAgents < Minitest::Test
     files = MyRubyCodingAgents::PluginAgents.files
     agents = MyRubyCodingAgents::Templates.agents(MyRubyCodingAgents::Templates.models,
                                                   MyRubyCodingAgents::PluginAgents::TEXT)
-    agents.each { |agent| assert_equal MyRubyCodingAgents::Renderers.claude(agent), files.fetch("#{agent.name}.md") }
+    assert_equal agents.map { |agent| "#{agent.name}.md" }, files.keys
+    agents.each do |agent|
+      rendered = MyRubyCodingAgents::Renderers.claude(agent)
+      assert_equal rendered.gsub("`my-agents:", "`"), files.fetch("#{agent.name}.md").gsub("`my-agents:", "`")
+    end
+  end
+
+  def test_plugin_agents_name_another_agent_in_full_and_the_gem_keeps_the_short_name
+    plugin = MyRubyCodingAgents::PluginAgents.files
+    assert_includes plugin.fetch("debugger.md"), "hand that to `my-agents:rails-implementer` or the user"
+    assert_includes plugin.fetch("pr-reviewer.md"), "start one `my-agents:pr-reviewer` per brief"
+    assert_match(/^name: pr-reviewer$/, plugin.fetch("pr-reviewer.md"))
+    assert_includes gem_body("debugger"), "hand that to `rails-implementer` or the user"
+    refute_includes gem_body("pr-reviewer"), "my-agents:"
+  end
+
+  def test_full_names_prefixes_only_listed_names_in_backticks
+    text = "`debugger` hands to `rails-implementer`; rails-implementer and `rails` stay."
+    assert_equal "`my-agents:debugger` hands to `my-agents:rails-implementer`; rails-implementer and `rails` stay.",
+                 MyRubyCodingAgents::PluginAgents.full_names(text, %w[debugger rails-implementer])
   end
 
   def test_pr_reviewer_points_at_the_plugin_script_and_the_gem_keeps_its_command
