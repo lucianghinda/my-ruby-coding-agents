@@ -2,7 +2,7 @@
 
 - **Breaking:** the `chief-of-staff` plugin is now named `my-agents`, in
   `plugins/my-agents`. Its agents are `my-agents:<name>` (they were
-  `chief-of-staff:<name>`) and its skills are `/my-agents:chief-of-staff`,
+  `chief-of-staff:<name>`) and its skills are `/my-agents:route`,
   `/my-agents:pr-review` and `/my-agents:setup`. The install command is
   `claude plugin install my-agents@my-ruby-coding-agents`. The Claude Code
   marketplace has a `renames` entry, so an installed `chief-of-staff` moves
@@ -32,6 +32,16 @@
 - Prompts, scripts and settings that start an agent by its old name
   (`claude --agent chief_of_staff`, `subagent_type: "pr_reviewer"`) need
   the new name.
+- **Breaking:** the `chief-of-staff` skill of the `my-agents` plugin is now
+  named `route`: `/my-agents:route` (it was `/chief-of-staff:chief-of-staff`).
+  The skill only routes a request to an agent. The agent keeps its name,
+  `my-agents:chief-of-staff`. Prompts and scripts that call the old skill
+  name need the new one.
+- The `my-agents` plugin names its agents in full, `my-agents:<name>`, in
+  its `route` and `pr-review` skills and where one plugin agent names
+  another. Claude Code rejects the short name (`rails-implementer`) of a
+  plugin agent as `subagent_type`. The files `install` writes and the
+  delegation guide keep the short names.
 
 ## [0.9.0] - 2026-12-15
 

@@ -52,8 +52,10 @@ MyRubyCodingAgents::PluginFiles.files,Method,MyRubyCodingAgents/PluginFiles.md#m
 MyRubyCodingAgents::PluginFiles.write,Method,MyRubyCodingAgents/PluginFiles.md#method-c-write
 MyRubyCodingAgents::PluginAgents,Module,MyRubyCodingAgents/PluginAgents.md
 MyRubyCodingAgents::PluginAgents.ROOT,Constant,MyRubyCodingAgents/PluginAgents.md#constant-ROOT
+MyRubyCodingAgents::PluginAgents.PREFIX,Constant,MyRubyCodingAgents/PluginAgents.md#constant-PREFIX
 MyRubyCodingAgents::PluginAgents.TEXT,Constant,MyRubyCodingAgents/PluginAgents.md#constant-TEXT
 MyRubyCodingAgents::PluginAgents.files,Method,MyRubyCodingAgents/PluginAgents.md#method-c-files
+MyRubyCodingAgents::PluginAgents.full_names,Method,MyRubyCodingAgents/PluginAgents.md#method-c-full_names
 MyRubyCodingAgents::PluginAgents.write,Method,MyRubyCodingAgents/PluginAgents.md#method-c-write
 MyRubyCodingAgents::Review::ResultFile,Module,MyRubyCodingAgents/Review/ResultFile.md
 MyRubyCodingAgents::Review::ResultFile.SEVERITIES,Constant,MyRubyCodingAgents/Review/ResultFile.md#constant-SEVERITIES

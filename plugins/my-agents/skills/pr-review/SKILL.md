@@ -19,7 +19,7 @@ In Codex the script is `skills/pr-review/scripts/review.rb` under the plugin roo
    - local commits: `ruby "${CLAUDE_SKILL_DIR}/scripts/review.rb" prepare` (add `--base REF` when origin's default branch is not the base);
    - a pull request: check it out first, then add `--pr N` (reads it with `gh`).
    It prints the bundle folder, the size, the safety paths hit and the guidance files found.
-2. `ruby "${CLAUDE_SKILL_DIR}/scripts/review.rb" next <bundle>` prints one brief per check still due. Start one `pr-reviewer` per brief, each with a fresh context; they can run in parallel. The agent is `my-agents:pr-reviewer`; use `pr-reviewer` when only the gem's copy exists.
+2. `ruby "${CLAUDE_SKILL_DIR}/scripts/review.rb" next <bundle>` prints one brief per check still due. Start one `my-agents:pr-reviewer` per brief, each with a fresh context; they can run in parallel. The script's output says `pr-reviewer`: in Claude Code pass the full name `my-agents:pr-reviewer` to the Agent tool, which rejects the short name of a plugin agent. Use the short name only in Codex, or when the plugin's agent is missing and the gem's copy exists.
 3. Run `next` again until it says every check run has a result. Later `logical_correctness` runs are told what earlier runs found.
 4. `ruby "${CLAUDE_SKILL_DIR}/scripts/review.rb" verdict <bundle>` writes `verdict.json` and `verdict.md` and exits 0 on approve, 1 otherwise. Show the verdict and the blocking findings.
 
@@ -33,4 +33,4 @@ For each checklist (`design-checklist.md`, `rails-risk-checklists.md`) `prepare`
 
 - Never post, comment, approve or merge on GitHub because of this skill.
 - If `ruby` is missing or too old, say so, point to `/my-agents:setup`, and stop.
-- Do not edit the bundle by hand, except the result files the `pr-reviewer` runs write.
+- Do not edit the bundle by hand, except the result files the `my-agents:pr-reviewer` runs write.

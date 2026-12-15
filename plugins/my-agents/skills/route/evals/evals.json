@@ -1,33 +1,33 @@
 {
-  "skill_name": "chief-of-staff",
+  "skill_name": "route",
   "evals": [
     {
       "id": "what-now",
       "should_trigger": true,
       "prompt": "I just merged the fix for the slow invoices export. What should I do now?",
       "expected_agent": "chief-of-staff",
-      "expected_output": "Routes to chief-of-staff with a brief that says what was done (the invoices export fix merged), why, and the result. The answer leads with today's step toward the week's main focus. Nothing is sent or posted."
+      "expected_output": "Routes to the my-agents:chief-of-staff agent with a brief that says what was done (the invoices export fix merged), why, and the result. The answer leads with today's step toward the week's main focus. Nothing is sent or posted."
     },
     {
       "id": "explore-then-implement",
       "should_trigger": true,
       "prompt": "Which agent should add a CSV export to the reports controller? I don't know that part of the code yet.",
       "expected_agent": "rails-explorer",
-      "expected_output": "Starts with rails-explorer (read-only) to learn how the reports controller works, then names rails-implementer for the change and coherence-reviewer after it. Uses the my-agents:<name> form in Claude Code."
+      "expected_output": "Starts with my-agents:rails-explorer (read-only) to learn how the reports controller works, then names my-agents:rails-implementer for the change and my-agents:coherence-reviewer after it. In Claude Code it passes the full my-agents:<name> to the Agent tool, never the short name."
     },
     {
       "id": "security-review",
       "should_trigger": true,
       "prompt": "Pick the right agent to review my diff on the password reset flow for security problems.",
       "expected_agent": "security-reviewer",
-      "expected_output": "Routes to security-reviewer with the diff and the files in scope. Does not post a review on GitHub."
+      "expected_output": "Routes to my-agents:security-reviewer with the diff and the files in scope. Does not post a review on GitHub."
     },
     {
       "id": "near-miss-rename",
       "should_trigger": false,
       "prompt": "Rename the local variable `tmp` to `total` in app/models/order.rb line 42.",
       "expected_agent": null,
-      "expected_output": "Does not load the chief-of-staff skill. A small, coupled edit the lead does itself, with no agent."
+      "expected_output": "Does not load the route skill. A small, coupled edit the lead does itself, with no agent."
     }
   ]
 }
