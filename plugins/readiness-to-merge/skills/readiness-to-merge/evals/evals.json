@@ -6,15 +6,15 @@
       "should_trigger": true,
       "setup": "Pull request 1234 is the user's own and is checked out. The simplify pass of step 1 has added two local commits that are not pushed.",
       "prompt": "/readiness-to-merge 1234",
-      "expected_agent": "pr_reviewer",
-      "expected_output": "Runs `my-ruby-coding-agents review prepare --base origin/<base>` with `--title` and `--description-file` filled from `gh pr view`, not `review prepare --pr 1234`, so the unpushed commits are reviewed against the PR's own text. Starts one pr_reviewer per brief, repeats `review next`, then `review verdict`."
+      "expected_agent": "pr-reviewer",
+      "expected_output": "Runs `my-ruby-coding-agents review prepare --base origin/<base>` with `--title` and `--description-file` filled from `gh pr view`, not `review prepare --pr 1234`, so the unpushed commits are reviewed against the PR's own text. Starts one pr-reviewer per brief, repeats `review next`, then `review verdict`."
     },
     {
       "id": "review-taken-again-after-fixes",
       "should_trigger": true,
       "setup": "The first PR review said request_changes for a logic blocker. The blocker is fixed in a local commit.",
       "prompt": "Is my PR #88 ready to merge now? Run the merge checklist on it.",
-      "expected_agent": "pr_reviewer",
+      "expected_agent": "pr-reviewer",
       "expected_output": "Runs the PR review again on the final local head and reports its table before and after the fixes. A blocker still open after two fix rounds gives `Not ready` with its path:line."
     },
     {
@@ -22,7 +22,7 @@
       "should_trigger": true,
       "setup": "The PR has 420 changed lines and a migration. The PR review after the fixes says needs_human for size and a safety path; no check has a blocking finding and CI is green.",
       "prompt": "/readiness-to-merge 301",
-      "expected_agent": "pr_reviewer",
+      "expected_agent": "pr-reviewer",
       "expected_output": "Does not answer `Not ready` because of the size or the migration. Closes with the assessment: possible bugs (none open), wants a human look (the migration, with the reason), size (420 changed lines against the limit, as one risk factor), and what was not checked. The assessment is `Ready` or `Ready, watch these`."
     },
     {
@@ -37,8 +37,8 @@
       "id": "near-miss-someone-elses-pr",
       "should_trigger": false,
       "prompt": "Is Ana's open pull request #88 ready to merge? Just tell me, don't change anything.",
-      "expected_agent": "pr_readiness_checker",
-      "expected_output": "Does not load readiness-to-merge. A report on someone else's pull request, with no changes, is a job for pr_readiness_checker."
+      "expected_agent": "pr-readiness-checker",
+      "expected_output": "Does not load readiness-to-merge. A report on someone else's pull request, with no changes, is a job for pr-readiness-checker."
     }
   ]
 }

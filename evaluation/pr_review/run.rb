@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Runs the pr_reviewer checks on the golden set and scores them.
+# Runs the pr-reviewer checks on the golden set and scores them.
 #
 #   ruby evaluation/pr_review/run.rb review --out DIR [--set real] [--checks NAMES] [--max-usd N] [--runs 2]
 #                                           [--cases IDS] [--jobs 4]

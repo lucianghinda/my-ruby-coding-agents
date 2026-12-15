@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+- `review next` names both forms of the reviewer agent: `pr-reviewer`, and
+  `my-agents:pr-reviewer` for the Claude Code plugin.
+- README: Codex loads a project's `.codex/agents` only in a trusted project.
+
 - **Breaking:** the `chief-of-staff` plugin is now named `my-agents`, in
   `plugins/my-agents`. Its agents are `my-agents:<name>` (they were
   `chief-of-staff:<name>`) and its skills are `/my-agents:route`,
@@ -12,8 +16,10 @@
   need the new prefix.
 - The `advisor` skill accepts `my-agents:advisor` in place of
   `chief-of-staff:advisor`.
-- Plugin versions: `my-agents` 0.3.0 (0.2.0 had the new plugin name only;
-  it was `chief-of-staff` 0.1.2) and `advisor` 0.1.2.
+- Plugin versions: `my-agents` 0.3.1 (0.2.0 had the new plugin name only,
+  0.3.0 the `route` skill and the full agent names; it was `chief-of-staff`
+  0.1.2), `advisor` 0.1.2, `change-workflow` 0.3.2, `pr-watch` 0.1.1 and
+  `readiness-to-merge` 0.2.1.
 - **Breaking:** every agent name uses hyphens, not underscores:
   `rails-implementer`, `chief-of-staff`, `pr-reviewer` and so on (15 of the
   17 agents; `advisor` and `debugger` keep their names). This changes the
@@ -42,6 +48,12 @@
   another. Claude Code rejects the short name (`rails-implementer`) of a
   plugin agent as `subagent_type`. The files `install` writes and the
   delegation guide keep the short names.
+- The README, the `change-workflow`, `pr-watch` and `readiness-to-merge`
+  skills, the eval READMEs and runners, and `docs/design-checklist.md` use
+  the hyphen agent names. Saved eval results keep the names they ran with.
+- The `readiness-to-merge` and `codebase-research` skills give the full
+  name (`my-agents:coherence-reviewer`, `my-agents:security-reviewer`) next
+  to the short one, for agents that come from the `my-agents` plugin.
 
 ## [0.9.0] - 2026-12-15
 

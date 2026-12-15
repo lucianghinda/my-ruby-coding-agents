@@ -9,7 +9,7 @@
 #
 # The `new` arm uses the working tree's docs/design-checklist.md; the `old`
 # arm reads it from a git ref. Both arms use the working tree's
-# coherence_reviewer template, so only the checklist differs. Raw responses go
+# coherence-reviewer template, so only the checklist differs. Raw responses go
 # to DIR/raw/<case>--<arm>.json; a case with a saved response is skipped, so a
 # stopped run resumes where it stopped.
 

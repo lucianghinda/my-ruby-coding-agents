@@ -41,7 +41,7 @@ once (default 4), `--model` and `--effort` change the model.
 
 Each call is `claude -p` with no tools, no MCP servers, no skills and no user
 settings, run in an empty temp folder. The system prompt is the
-`coherence_reviewer` template plus the checklist; the user prompt is the
+`coherence-reviewer` template plus the checklist; the user prompt is the
 change description and the case files with line numbers, then a request to
 end with a `FINDINGS` block, one line per finding:
 `rule <#> | path:first-last | red flag`. The reviewer never sees the case id,
@@ -50,7 +50,7 @@ the expected findings or the reason. Raw responses are saved to
 so a stopped run resumes. `<out>/inputs.json` keeps the SHA-256 of the
 template, each arm's checklist and each case.
 
-Both arms use the working tree's `coherence_reviewer` template, so only the
+Both arms use the working tree's `coherence-reviewer` template, so only the
 checklist differs.
 
 ## Scoring
