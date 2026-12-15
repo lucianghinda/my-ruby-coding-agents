@@ -43,6 +43,9 @@ delegation section in `AGENTS.md` and `CLAUDE.md`. The directory defaults to
 `.`. `--codex` and `--claude` limit which tool's files are installed; with
 neither flag, both targets are installed.
 
+Codex loads the agents in a project's `.codex/agents` only when it trusts that
+project. In an untrusted project it does not find them.
+
 For a repository that must not get these files, such as an employer's,
 install into your home folders instead. Agents go to `~/.codex/agents/` and
 `~/.claude/agents/`, the delegation section to `~/.codex/AGENTS.md` and

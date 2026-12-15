@@ -263,6 +263,7 @@ MyRubyCodingAgents::Review::ResultFile::Invalid,Class,MyRubyCodingAgents/Review/
 MyRubyCodingAgents::Review::Command,Class,MyRubyCodingAgents/Review/Command.md
 MyRubyCodingAgents::Review::Command.PROGRAM,Constant,MyRubyCodingAgents/Review/Command.md#constant-PROGRAM
 MyRubyCodingAgents::Review::Command.USAGE,Constant,MyRubyCodingAgents/Review/Command.md#constant-USAGE
+MyRubyCodingAgents::Review::Command.START_REVIEWERS,Constant,MyRubyCodingAgents/Review/Command.md#constant-START_REVIEWERS
 MyRubyCodingAgents::Review::Command.initialize,Method,MyRubyCodingAgents/Review/Command.md#method-i-initialize
 MyRubyCodingAgents::Review::Command.run,Method,MyRubyCodingAgents/Review/Command.md#method-i-run
 MyRubyCodingAgents::Review::Prepare,Class,MyRubyCodingAgents/Review/Prepare.md

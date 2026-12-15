@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+- `review next` names both forms of the reviewer agent: `pr-reviewer`, and
+  `my-agents:pr-reviewer` for the Claude Code plugin.
+- README: Codex loads a project's `.codex/agents` only in a trusted project.
+
 - **Breaking:** the `chief-of-staff` plugin is now named `my-agents`, in
   `plugins/my-agents`. Its agents are `my-agents:<name>` (they were
   `chief-of-staff:<name>`) and its skills are `/my-agents:route`,
