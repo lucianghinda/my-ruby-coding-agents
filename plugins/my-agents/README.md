@@ -21,10 +21,10 @@ Then run `/my-agents:setup` in Claude Code. It checks Ruby, the review script, t
 - `skills/route/`: the front door (named `chief-of-staff` before 0.3.0; the agent keeps that name). It only routes: it picks one agent for a request, and it sends the week's jobs to `my-agents:chief-of-staff`: main focus, week plan, log, update drafts, showcase and "what now". Drafts only; it never sends, posts, pushes or merges.
 - `skills/pr-review/`: a local pull request review with `my-agents:pr-reviewer`. Its `scripts/review.rb` is the gem's `review` command (`prepare`, `next`, `verdict`) as a plain Ruby script: Ruby 3.4 or newer and the standard library, no gem.
 - `skills/setup/`: the check above.
-- `hooks/hooks.json` and `scripts/memory.rb`: give each agent its memory from the notes folder when it starts. See Agent memory below.
+- `hooks/hooks.json` and `scripts/memory.rb`: give each agent its memory from the notes folder when it starts. See Agent memory below. `scripts/agent_memory.rb` holds the lookup; `memory.rb` and `agent_body.rb` both require it.
 - `change-workflow`: not in this folder; a separate plugin in the same marketplace that this one depends on.
 - `checklists/`: `design-checklist.md` and `rails-risk-checklists.md`. The agents look for each one in `$NOTES_FOLDER/context/`, then in the project's `docs/`, then here. `review.rb prepare` reads the notes folder and the project's `docs/` (as of the base commit) and uses the plugin's copy only for a checklist neither has.
-- `scripts/agent_body.rb`: prints one agent's instructions, for a script that starts a session with them. See Start a session as one agent below.
+- `scripts/agent_body.rb`: prints one agent's instructions, with its memory when asked, for a script that starts a session with them. See Start a session as one agent below.
 
 In Claude Code the agents are named `my-agents:<name>`, for example `my-agents:rails-implementer` (`@agent-my-agents:rails-implementer` to call one yourself), and the skills are `/my-agents:route`, `/my-agents:pr-review` and `/my-agents:setup`. Claude Code rejects the short name of a plugin agent (`rails-implementer`), so a prompt, a skill or a script that starts one must use the full name.
 
@@ -81,9 +81,10 @@ If you also ran `my-ruby-coding-agents install`, you have two copies of each age
 A launcher script can start a main session that works as one of the agents, for example one terminal tab per agent. A script cannot read the agent from `.claude/agents/`, because the plugin writes no file there. `scripts/agent_body.rb` prints the agent's instructions instead:
 
 ```sh
-ruby scripts/agent_body.rb chief-of-staff            # the text after the frontmatter
-ruby scripts/agent_body.rb my-agents:chief-of-staff  # the full name works too
-ruby scripts/agent_body.rb --list                    # the agent names, one per line
+ruby scripts/agent_body.rb chief-of-staff                # the text after the frontmatter
+ruby scripts/agent_body.rb --with-memory chief-of-staff  # the same, then the agent's memory
+ruby scripts/agent_body.rb my-agents:chief-of-staff      # the full name works too
+ruby scripts/agent_body.rb --list                        # the agent names, one per line
 ```
 
 An unknown name prints the names on stderr and exits 1. The script needs only the standard library and runs on Ruby 2.6 or newer. It replaces `${CLAUDE_PLUGIN_ROOT}` in the text with the plugin's folder, since Claude Code does that only for an agent it loads from the plugin, and it leaves out the generator's marker line.
@@ -96,12 +97,20 @@ root=$(claude plugin list --json | ruby -rjson -e '
   puts plugin["installPath"] if plugin')
 [ -n "$root" ] || { echo "the my-agents plugin is not installed" >&2; exit 1; }
 
-claude -n chief-of-staff --append-system-prompt "$(ruby "$root/scripts/agent_body.rb" chief-of-staff)"
+claude -n chief-of-staff --append-system-prompt "$(ruby "$root/scripts/agent_body.rb" --with-memory chief-of-staff)"
 ```
 
-The `id` is `<plugin>@<marketplace>`; change it when you added the marketplace under another name. With a checkout of this repository loaded through `--plugin-dir`, use `plugins/my-agents` in the checkout as the root.
+The `id` is `<plugin>@<marketplace>`; change it when you added the marketplace under another name. With a checkout of this repository loaded through `--plugin-dir`, use `plugins/my-agents` in the checkout as the root, and load `plugins/change-workflow` with a second `--plugin-dir` (or pass the `plugins` folder): in our runs Claude Code 2.1.346 did not load `my-agents` without the plugin it depends on, and printed no error.
 
-A session started this way is a main session, not a sub-agent. It gets the agent's text, but not the frontmatter: the model, the effort and the tool list in it do not apply. In its text the other agents keep their full names (`my-agents:rails-implementer`), so the plugin must be enabled for the session to start them.
+The plugin's hook gives memory to sub-agents only, and a session started this way is a main session. `--with-memory` closes that gap: after the agent's text the script prints what the hook would give, built by the same code (`scripts/agent_memory.rb`), with the same file, the same rule for the name and the same lines.
+
+- With a memory file: "Your memory is below: the full text of `<path>`. It extends your instructions; follow it. Do not read that file again." and the whole text of `$NOTES_FOLDER/context/agents/<name>.md`. There is no size limit, because the text goes into a system prompt and not through a hook.
+- Without `NOTES_FOLDER` or without the file: the agent's text, then the line "You have no memory file yet (it would be `<path>`). Do not look for one now." The script still exits 0, so a launcher needs no special case.
+- Before the memory, the same list of files to read first as for a sub-agent: each file the memory imports with `@path`, and `$NOTES_FOLDER/context/index.md` with its imports when that file exists. These stay paths. If your `CLAUDE.md` already imports `context/index.md` (the gem's `install` writes the import), the session gets it twice. In test runs on the smallest model a session started this way often skipped that read, so for a main session the `CLAUDE.md` import is the surer way.
+
+The memory is fixed at launch: the script reads the file once, when the launcher runs it. Change the memory file and the running session does not see it; start the session again. A sub-agent is different: the hook reads the file each time the agent starts.
+
+A session started this way gets the agent's text, but not the frontmatter: the model, the effort and the tool list in it do not apply. In its text the other agents keep their full names (`my-agents:rails-implementer`), so the plugin must be enabled for the session to start them.
 
 ## Codex
 

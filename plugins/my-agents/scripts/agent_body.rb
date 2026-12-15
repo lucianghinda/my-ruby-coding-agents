@@ -4,18 +4,30 @@
 # Prints the instructions of one agent of the my-agents plugin, for a script
 # that starts a session with them (`claude --append-system-prompt ...`).
 #
-#   agent_body.rb <name>    the agent's text, without the frontmatter
-#   agent_body.rb --list    the agent names, one per line (also with no argument)
+#   agent_body.rb <name>                the agent's text, without the frontmatter
+#   agent_body.rb --with-memory <name>  the same, then the agent's memory
+#   agent_body.rb --list                the agent names, one per line (also with no argument)
 #
 # <name> is the short name (`chief-of-staff`) or the full one
 # (`my-agents:chief-of-staff`). An unknown name prints the names on stderr
 # and exits 1.
+#
+# The plugin's SubagentStart hook gives a sub-agent its memory. A session
+# started from this text is a main session, so no hook does that. With
+# --with-memory the text ends with what the hook would give, built by the
+# same code (agent_memory.rb): the list of files to read first (the files
+# the memory imports, $NOTES_FOLDER/context/index.md when it exists), then
+# the text of $NOTES_FOLDER/context/agents/<name>.md, with no size limit
+# since it goes into a system prompt, or one line that says there is no
+# memory file yet. The memory is read once, when the script runs.
 #
 # Claude Code replaces ${CLAUDE_PLUGIN_ROOT} only in an agent it loads from
 # the plugin. Text passed on the command line gets no such replacement, so
 # this script puts the plugin's folder in its place.
 #
 # Standard library only; runs on Ruby 2.6 and later.
+
+require_relative "agent_memory"
 
 # The agent files next to this script and the text of each one.
 class AgentBody
@@ -41,25 +53,41 @@ class AgentBody
   # The text of the agent called name, or nil when the plugin has no such
   # agent. The name is looked up in the list; it never becomes part of a path.
   def text(name)
-    name = name.to_s
-    name = name[PREFIX.length..] if name.start_with?(PREFIX)
-    path = files[name]
+    path = files[short(name)]
     return nil unless path
 
     body = File.read(path, encoding: "UTF-8").sub(FRONTMATTER, "").sub(MARKER, "")
     "#{body.gsub(ROOT_VARIABLE) { @root }.strip}\n"
   end
+
+  # text(name), then the agent's memory from the notes folder env names: what
+  # the plugin's hook gives a sub-agent, with no size limit.
+  def text_with_memory(name, env)
+    text = text(name)
+    memory = AgentMemory.new(short(name), env, limit: nil).context if text
+    memory ? "#{text}\n#{memory}\n" : text
+  end
+
+  private
+
+  def short(name)
+    name = name.to_s
+    name.start_with?(PREFIX) ? name[PREFIX.length..] : name
+  end
 end
 
 if $PROGRAM_NAME == __FILE__
   agents = AgentBody.new(File.expand_path("..", __dir__))
-  name = ARGV.first
-  if ARGV.length > 1
-    warn "usage: agent_body.rb <name> | --list"
+  args = ARGV.reject { |arg| arg == "--with-memory" }
+  with_memory = args.length < ARGV.length
+  name = args.first
+  list = name.nil? || name == "--list"
+  if args.length > 1 || (with_memory && list)
+    warn "usage: agent_body.rb [--with-memory] <name> | --list"
     exit 1
-  elsif name.nil? || name == "--list"
+  elsif list
     puts agents.names
-  elsif (text = agents.text(name))
+  elsif (text = with_memory ? agents.text_with_memory(name, ENV) : agents.text(name))
     $stdout.write(text)
   else
     warn "agent_body.rb: no agent named #{name.inspect}. Agents: #{agents.names.join(", ")}"

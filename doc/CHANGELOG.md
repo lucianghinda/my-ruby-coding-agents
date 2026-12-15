@@ -22,6 +22,15 @@
   `--list` or no argument, and exits 1 with the names on stderr for an unknown
   name. The plugin README shows how a script finds the installed plugin with
   `claude plugin list --json`.
+- `agent_body.rb --with-memory <name>` also prints the agent's memory after
+  its text: the list of files to read first (the memory's imports, and
+  `context/index.md` when that file exists), then the whole
+  `$NOTES_FOLDER/context/agents/<name>.md` (no size limit, since it goes
+  into a system prompt). Without `NOTES_FOLDER` or the file it prints the
+  text with the "no memory file yet" line and exits 0. A session started
+  this way is a main session, which the plugin's hook does not reach; its
+  memory is fixed at launch. The hook and this script share the lookup in
+  `scripts/agent_memory.rb`.
 - `review next` names both forms of the reviewer agent: `pr-reviewer`, and
   `my-agents:pr-reviewer` for the Claude Code plugin.
 - README: Codex loads a project's `.codex/agents` only in a trusted project.
