@@ -1,0 +1,221 @@
+## [Unreleased]
+
+- New plugin `readiness-to-merge`: gets your own open pull request ready to
+  merge. A simplify pass, this gem's own PR review, always run (`pr_reviewer`: problem
+  statement, alignment, guidance, safety, size) plus a bug-hunting code
+  review, and a second-model review, each with
+  fixes that must not raise the changed files' complexity; a commit-history
+  check against the project's rules; a risk analysis of what could break and
+  how you would notice, backed by the production evidence source the project
+  names in a "Merge readiness" section (none: "no production data", never a
+  guess). Commits and pushes fixes, asks before a force-push, never merges,
+  approves or posts.
+
+## [0.8.0] - 2026-12-08
+
+- New agent `pr_reviewer` and command `my-ruby-coding-agents review`
+  (`prepare`, `next`, `verdict`): a local pull request review with six
+  blocking checks (problem statement, alignment, logical correctness, expert
+  guidance, safety, size). Code prepares the inputs, counts the size, matches
+  the safety paths and decides the verdict (`approve`, `needs_human`,
+  `request_changes`) from one JSON result per check run; a missing or invalid
+  result never approves. The logical correctness check runs up to three times,
+  each run told what the earlier ones found. Nothing is posted to GitHub.
+- `.pr-review.yml` (optional, read from the base commit) sets the size limit
+  (default 150 changed lines), the number of logic runs, the safety paths and
+  change types, and extra guidance files.
+- `evaluation/pr_review`: 12 fixture pull requests with ground truth per
+  check, a runner over `claude -p` and deterministic scoring. First results
+  (Opus, two rounds, $7.76 with two earlier passes): 12/12 verdicts after
+  one fix to the safety wording; a second and third logic run found no new
+  blocker.
+
+## [0.7.0] - 2026-12-07
+
+- `change-workflow` 0.3.1: `retro-week/scripts/session_digest.rb` uses `agent_sessions` 0.5 and drops
+  its own workarounds for 0.4: tool failures come from the gem's error flag,
+  Codex interrupts from its recorded stops (only user stops count), and
+  `--session` finds a session through the gem. An id prefix that matches
+  more than one session now names them all instead of picking one. Codex
+  still records no denials or hook blocks, so for Codex those come from the
+  output text only.
+- The gem now depends on `agent_sessions` (~> 0.5). The digest says
+  `gem install agent_sessions` when it finds an older version.
+- Upgrading: run `gem update my-ruby-coding-agents` (it brings
+  `agent_sessions` 0.5) and update the plugin
+  (`claude plugin marketplace update my-ruby-coding-agents`, then
+  `claude plugin update change-workflow@my-ruby-coding-agents`). You need
+  both.
+- The design checklist (`docs/design-checklist.md`) has a new rule 12,
+  "Obvious code: names and consistency" (generic names, one name for two
+  things, values with no unit). Rules 1 to 11 keep their numbers.
+- Every rule now has a fix, and where the book says a rule can be taken too
+  far, a "Don't flag" line (a dispatcher with the same signature, a long but
+  deep method, a short repeat, an option callers need, an error the caller
+  needs). New red flags: overexposure and an interface that mirrors the
+  stored data (rule 1), instance variables shared by many methods (rule 4),
+  conjoined methods (rule 8), many exception types from one method (rule 9),
+  and one design for a non-trivial implementation (rule 10). The checklist
+  also says to judge how modules work together, not their size, and has a
+  short Ruby example of a shallow method.
+- `coherence_reviewer` skips a red flag when its "Don't flag" line applies
+  and reports the fix; `rails_implementer` applies the fix for each Finish
+  red flag or says why it kept it.
+- Add `evaluation/design_review/`: 27 small cases (a true positive for every
+  rule, six near misses, three clean cases), a runner that sends them to a
+  reviewer through `claude -p` and scores precision and recall per rule, and
+  a first run comparing the old and new checklist with Opus (one run per
+  arm; rules 1 to 11: same recall, precision 0.50 to 0.71).
+
+## [0.6.0] - 2026-12-04
+
+- `change-workflow` 0.3.0 adds two retro skills, adapted from Matt Pocock's
+  `retro` skill (MIT). `retro-session` looks at one session (the current one,
+  or one you name by id, path or "yesterday's session in repo X") and drafts
+  changes to the agent's environment, each with the file, the change and the
+  evidence, most severe first. `retro-week` reads every Claude Code and Codex
+  session of a week (this week, last week, an ISO week or a date range) and
+  drafts the repeated friction across sessions, learnings, skill updates,
+  memory and steering updates, new checks or hooks, and what worked, ranked by
+  frequency times cost. Both write to `NOTES_FOLDER/retros/`, apply nothing
+  without your OK, and start only when you ask for them.
+- `retro-week/scripts/session_digest.rb` prints a short digest per session
+  (prompts, tool calls, failed and denied calls, hook blocks, corrections,
+  skills, tokens). It needs Ruby 3.2 or newer and the `agent_sessions` gem.
+- The gem now depends on `agent_sessions` (~> 0.4), so installing it brings
+  the digest's dependency. With the plugin alone, run
+  `gem install agent_sessions`.
+- `notes --init` also creates `retros/`, and `notes` reports a
+  `skillOverrides` setting that hides either retro skill.
+- Upgrading: update the plugin to get the retro skills
+  (`claude plugin marketplace update my-ruby-coding-agents`, then
+  `claude plugin update change-workflow@my-ruby-coding-agents`). The retro
+  skills need Ruby 3.2 or newer.
+
+## [0.5.1] - 2026-12-04
+
+- `chief_of_staff` and `code_archaeologist` can list and message the other
+  Claude Code sessions working with them, so a session started as one of them
+  can hand work to another session. The other agents still cannot message
+  sessions.
+
+## [0.5.0] - 2026-12-04
+
+- Add agent memory: one optional file per agent in
+  `NOTES_FOLDER/context/agents/<name>.md`, which can `@`-import other files.
+  With `NOTES_FOLDER` set, `install` adds a line at the top of every agent that
+  names its memory file. Claude agents also get frontmatter hooks that run
+  `memory_check.rb`, installed next to the agents folder: other tools are denied
+  until the memory and its imports are read in full, and an agent that answers
+  without reading them is sent back once. Codex agents get the line only.
+- The Claude guide file imports `NOTES_FOLDER/context/index.md` when it exists.
+- `notes --init` also creates `context/agents/` with a README and a starter
+  `context/index.md`; `notes` reports `@` imports that do not resolve or sit
+  more than four levels deep.
+- Upgrading: set `NOTES_FOLDER`, run `notes --init`, then run `install` again
+  so agents get the memory line and hooks.
+
+## [0.4.0] - 2026-12-02
+
+- Add the `change-workflow` plugin with three skills for one code change:
+  `codebase-research` (a cited document on how the code works today),
+  `open-decision` (an issue with options and no decision yet, kept in one
+  file until it is decided) and `change-spec` (the spec for a decided
+  change). They write to `NOTES_FOLDER`, never into the repository.
+- `install --skills` installs it; `--plugin-source` replaces
+  `--advisor-source`, which stays as an alias.
+- `rake skills` runs the skills' own test suites, and the default task runs it.
+- `install --user` and `status --user` use the tool home folders (`~/.codex`,
+  `~/.claude`, or `CODEX_HOME` and `CLAUDE_CONFIG_DIR`) instead of a project,
+  for repositories that must not get agent files. Plugins then install with
+  Claude Code's user scope.
+- Add the `notes` command: checks that `NOTES_FOLDER` is set, exists, sits
+  outside any git repository, is writable in Codex's sandbox and listed in
+  Claude Code's `additionalDirectories`, and that no `skillOverrides` setting
+  hides a skill. `notes --init` creates the standard subfolders.
+- Add `chief_of_staff`, which keeps the week plan, work log, update drafts and
+  showcase in `NOTES_FOLDER/weeks/` and reads everything personal (owner,
+  mission, rhythm) from `NOTES_FOLDER/context/`. It drafts and never sends.
+- Add `coherence_reviewer` and `docs/design-checklist.md` (design rules after
+  Ousterhout's *A Philosophy of Software Design*, in this project's words).
+  `rails_implementer` plans and finishes with the checklist when a project has
+  it, and hands off to `open-decision` instead of guessing.
+- The read-only agents label every claim by its source and say when the
+  briefing was wrong. The delegation guide gains a five-step order for a
+  non-trivial change: explore, compare options, record an open decision if
+  needed, spec, independent review.
+- Add the `pr-watch` plugin and `install --pr-watch`: a script that reports
+  new comments, reviews, replies, CI failures and recoveries, merge conflicts,
+  review decisions, pushes by others, and merged or closed PRs across all your
+  open pull requests since the last run, with `--notify` for a desktop
+  notification, and a skill that explains each event. Read-only on GitHub.
+- `chief_of_staff` keeps a weekly main focus (the most valuable item, with one
+  small step per day) and the delegation guide keeps it in view in every
+  session. With `NOTES_FOLDER` set, agents read its `context/` rules first,
+  look for the design and Rails checklists there before the repository's
+  `docs/`, and `code_archaeologist` writes to `$NOTES_FOLDER/codebase/`.
+- `change-workflow` 0.2.0 adds `handoff`, `handoff-resume` and
+  `handoff-list`: save an unfinished session to `$NOTES_FOLDER/handoffs/`
+  (or a folder the request names) and continue from it in a later session.
+  `notes --init` creates `handoffs/`. In Claude Code, `PreCompact` and
+  `SessionStart` hooks save a handoff before compaction and load it back.
+- The README explains that Codex passes the parent's context to a spawned
+  agent, so "start every sub-agent with a fresh context window" is a request
+  there; Claude Code starts sub-agents fresh.
+
+## [0.3.0] - 2026-10-31
+
+- Resolve advisor Git exclusions in linked worktrees and preserve existing
+  exclusion entries without a trailing newline.
+- Track shell tools as potential advisor edits, match advisor identities
+  exactly (including plugin namespaces), and recover from malformed state.
+- Make supplied history evidence explicit in advisor briefings while keeping
+  the advisor's restricted tools.
+- Add focused Rails risk checks to existing implementation, test, quality,
+  and security roles, with version and adapter checks.
+- Bump the advisor plugin to 0.1.1 so Codex refreshes its cached copy.
+- Add three static Rails review tasks and retain measured plain-prompt versus
+  role-template results, scoring criteria, and raw responses.
+
+## [0.2.0] - 2026-10-31
+
+- Add `code_archaeologist`, which researches part of a codebase and keeps
+  notes in `docs/archaeology/`, and `pr_readiness_checker`, which checks whether open
+  pull requests on a public repository are ready to merge, using `gh`, and
+  reports without posting.
+- Add the `review` model tier (Codex gpt-6.1-sol medium, Claude opus medium)
+  for `pr_readiness_checker`.
+- Add `advisor`, a read-only consultant for decisions before implementation,
+  and the `advise` model tier (Codex gpt-6-astra medium, Claude fable medium)
+  it uses. The delegation guide says when to consult it and when not to.
+- Add `plugins/advisor`, a plugin for Claude Code and Codex with an `/advisor`
+  skill, hooks, and a briefing template, so the lead consults the advisor at
+  checkpoints and gets a nudge when it declares work done without one.
+- Add `install --advisor`, which runs each tool's plugin commands to install the
+  advisor plugin from this repository, and `--advisor-source` to point at a
+  local checkout instead.
+
+## [0.1.0] - 2026-10-30
+
+First release.
+
+- Add a CLI that installs ten Ruby and Rails coding agents for Codex
+  (`.codex/agents/*.toml`) and Claude Code (`.claude/agents/*.md`) from one
+  Markdown template per agent. Agents cover Ruby gems, libraries, and
+  command-line tools as well as Rails applications.
+- Add a delegation guide to `AGENTS.md` and `CLAUDE.md` between marker
+  comments, so repeated installs replace the block instead of duplicating
+  it. Skip `CLAUDE.md` when it imports `AGENTS.md` with an `@AGENTS.md`
+  line. Write once when `CLAUDE.md` is a symlink to `AGENTS.md`.
+- Route models through a tier table in `templates/models.yml` (`fast`,
+  `investigate`, `implement`, `strong`). Each agent names a tier; the
+  guide's model sentence is generated from the table. Claude uses Sonnet
+  for routine work and Opus for security review.
+- Stamp every generated agent file with a content hash. `install` refreshes
+  unedited files, skips edited ones unless `--force` is given, and supports
+  `--codex`, `--claude`, and `--dry-run`.
+- Add `status` to report each file as missing, up to date, outdated, or
+  edited. It exits 1 when an install is needed.
+- Add `list` to show each agent's tier, models, efforts, and description.
+- Tell every agent to start sub-agents with a fresh context window.
+- Require Ruby 4.0 or newer. No runtime dependencies.

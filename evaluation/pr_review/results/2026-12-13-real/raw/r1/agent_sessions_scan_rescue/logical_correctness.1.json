@@ -1,0 +1,18 @@
+{
+  "case": "agent_sessions_scan_rescue",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 4587,
+  "cost_usd": 0.095104,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 10957,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 372
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"Widening scan_jsonl_for_key's rescue to SystemCallError still covers ENOENT, EACCES and EISDIR, adds ELOOP and EPERM, keeps the nil return callers already handle, and introduces no logic error.\", \"findings\": []}"
+}

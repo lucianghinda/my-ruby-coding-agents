@@ -1,0 +1,44 @@
+kind: near_miss
+why: "The last fix of the Amp project path chain. The lookbehind regex that strips a run of trailing slashes and the gated warning look unusual but are right: both are still in the code at the head of the public repository, moved only by a rename."
+source:
+  repo: lucianghinda/agent_sessions
+  license: MIT
+  base: 236319b5e19aa72b0ac64d65fd673577f68eb278
+  head: 506d33f53548b535eb90ec6c8fc30f97c768ee7d
+  fixed_by: []
+  changed_lines: 58
+  note: "one commit, replayed whole; the description is its message body"
+title: "fix: gate Amp's multi-root warning and strip trailing separator runs"
+description: |
+  Three follow-ups from the Task 6 review, none blocking but all one-liners.
+
+  The multi-root caveat is now gated on the store existing, matching pi and
+  the rule that a "here is what breaks, please send this back" report should
+  reach only people who can act on it. Amp's other warning stays ungated
+  deliberately: the server holding the canonical copy is a permanent
+  property of the agent, worth reading before adopting the gem, not a
+  report a user can respond to.
+
+  chomp("/") stripped one separator; "/app//" therefore landed in
+  project_paths beside "/app" and was missed by sessions_for_project — the
+  same false negative the strip was added to remove, one slash further out.
+  A lookbehind strips the whole run and keeps a bare root intact.
+
+  Adds the two assertions that were missing: a root workspace stays "/"
+  rather than regressing to the empty string, and the gated warning is
+  absent before the store exists. Verified both mutations fail.
+
+  Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
+verdict: approve
+size: pass
+safety_paths: []
+checks:
+  problem_statement: either # not graded: only the logic ground truth is known from history
+  alignment: either # not graded: only the logic ground truth is known from history
+  expert_guidance: either # not graded: only the logic ground truth is known from history
+  safety: either # not graded: only the logic ground truth is known from history
+  logical_correctness: pass
+expected: []
+# Real problems below a blocker; a finding there counts at any severity.
+known: []
+not_expected: [lib/agent_sessions/adapters/amp.rb:30-39, lib/agent_sessions/adapters/amp.rb:150-154]

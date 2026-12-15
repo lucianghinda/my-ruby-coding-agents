@@ -1,0 +1,18 @@
+{
+  "case": "agent_sessions_amp_project_path",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 16355,
+  "cost_usd": 0.148073,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14224,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 1699
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"Amp project_path_for is correct for the observed thread shape, but some malformed thread JSON still raises past its rescue.\", \"findings\": [{\"path\": \"lib/agent_sessions/adapters/amp.rb\", \"line\": 55, \"severity\": \"should\", \"problem\": \"The rescue covers only URI::InvalidURIError and ArgumentError, so some malformed thread files still raise. A top-level non-Hash value or a wrong-typed intermediate makes `dig` raise TypeError or NoMethodError. An opaque `file:` URI makes `parsed.path` nil, and `URI.decode_uri_component(nil)` then raises NoMethodError. The comment says malformed file data must not propagate.\", \"failure_scenario\": \"A thread file in threads/ holds `[]`, `null`, or `{\\\"env\\\":\\\"x\\\"}`. Array#dig(\\\"env\\\") raises TypeError, and nil.dig raises NoMethodError. A tree uri of `file:foo` also raises NoMethodError. Because project_path is evaluated lazily, `project_paths` and `sessions_for_project` raise for the whole Amp listing instead of treating that one thread as having no project.\", \"evidence\": \"uri = read_json(path).dig(\\\"env\\\", \\\"initial\\\", \\\"trees\\\", 0, \\\"uri\\\") ... URI.decode_uri_component(parsed.path)\\n  rescue URI::InvalidURIError, ArgumentError\\n    nil\", \"rule\": null}]}"
+}

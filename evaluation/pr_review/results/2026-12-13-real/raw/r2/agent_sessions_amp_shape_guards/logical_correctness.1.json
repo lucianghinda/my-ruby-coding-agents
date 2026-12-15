@@ -1,0 +1,18 @@
+{
+  "case": "agent_sessions_amp_shape_guards",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 11796,
+  "cost_usd": 0.028959600000000002,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 374,
+    "cache_read_input_tokens": 15498,
+    "output_tokens": 1143
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The per-level type guards in project_path_for are correct: every malformed shape now returns nil, and the new tests would have raised TypeError under the old #dig. One assertion in the blast-radius test does not exercise the fix.\", \"findings\": [{\"path\": \"test/amp_adapter_test.rb\", \"line\": 125, \"severity\": \"nit\", \"problem\": \"The first assertion in the blast-radius test cannot catch the regression it claims to guard against. Base#sessions builds each Session with project_path_for deferred in a block, so `sessions.force` never calls project_path_for. It returned 2 sessions before the fix too. Only the project_paths assertion on line 126 actually triggers the old TypeError. The test comment on lines 114-117 likewise says `sessions` returned nothing before the fix, which overstates the old failure.\", \"failure_scenario\": \"Someone later deletes or weakens the project_paths assertion, keeping only the size check. The test still passes with the old `#dig` code, so it no longer detects the TypeError regression, despite its message 'expected the listing to survive the malformed thread'.\", \"evidence\": \"sessions = adapter.sessions.force\\n      assert_equal 2, sessions.size, \\\"expected the listing to survive the malformed thread\\\"\", \"rule\": null}]}"
+}

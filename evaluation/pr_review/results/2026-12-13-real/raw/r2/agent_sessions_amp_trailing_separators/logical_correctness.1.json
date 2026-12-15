@@ -1,0 +1,18 @@
+{
+  "case": "agent_sessions_amp_trailing_separators",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 8131,
+  "cost_usd": 0.0218648,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 373,
+    "cache_read_input_tokens": 20164,
+    "output_tokens": 742
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No blocking logic problems: the trailing-separator regex handles the root, double-slash and multi-slash cases, and the gated warnings override works for both an existing and a missing store.\", \"findings\": []}"
+}

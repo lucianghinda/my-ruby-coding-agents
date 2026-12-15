@@ -1,0 +1,18 @@
+{
+  "case": "agent_sessions_amp_project_path",
+  "check": "logical_correctness",
+  "run": 2,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 14950,
+  "cost_usd": 0.144977,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14417,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 1467
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 2, \"status\": \"pass\", \"summary\": \"No new blocking logic problems beyond the earlier-reported rescue gap; the URI parse, scheme check, percent-decode and tests behave as the comments and fixtures claim.\", \"findings\": []}"
+}

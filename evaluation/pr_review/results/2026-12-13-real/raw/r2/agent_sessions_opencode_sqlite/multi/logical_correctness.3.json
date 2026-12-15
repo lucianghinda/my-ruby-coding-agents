@@ -1,0 +1,18 @@
+{
+  "case": "agent_sessions_opencode_sqlite",
+  "check": "logical_correctness",
+  "run": 3,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 36128,
+  "cost_usd": 0.318893,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 30174,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 3860
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 3, \"status\": \"pass\", \"summary\": \"One non-blocking issue: a caller that stops an external enumeration early leaves the SQLite connection and its open read statement alive until garbage collection, despite the comment saying this cannot happen.\", \"findings\": [{\"path\": \"lib/agent_sessions/adapters/opencode.rb\", \"line\": 57, \"severity\": \"should\", \"problem\": \"The rows are yielded from inside `db.execute`'s block, inside an Enumerator generator. When a caller iterates externally (`Enumerator#next`, which `Enumerator::Lazy` inherits) and stops before the end, the generator fiber stays suspended. Its `ensure db&.close` in each_session_row never runs, so the connection and its active statement stay open until GC collects the fiber. The comment at lines 47-52 says the ensure fires promptly 'either way a caller can stop early', but it checks only `.first(n)` and `each { break }`, which both iterate internally.\", \"failure_scenario\": \"A caller does `e = adapter.sessions; first = e.next` and then drops `e`. The opencode.db connection stays open and its statement keeps a WAL read snapshot. A live opencode writer then cannot checkpoint past that snapshot, so opencode.db-wal keeps growing for as long as the fiber goes uncollected. A long-running process that peeks at sessions this way repeatedly can also hold several open handles.\", \"evidence\": \"Enumerator.new do |yielder|\\n  each_session_row(db_path, \\\"SELECT #{SESSION_COLUMNS} FROM session\\\") do |row|\\n    yielder << build_db_session(db_path, row)\\n  end\\nend.lazy  /  comment: \\\"fires promptly either way a caller can stop early — `.lazy.first(n)` and an external `each { break }`\\\"\", \"rule\": null}]}"
+}

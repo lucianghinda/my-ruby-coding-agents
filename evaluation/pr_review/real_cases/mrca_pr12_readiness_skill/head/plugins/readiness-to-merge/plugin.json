@@ -1,0 +1,14 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "readiness-to-merge",
+  "version": "0.1.0",
+  "description": "Gets your own open pull request ready to merge: a simplify pass, a code review and a second-model review with fixes that keep complexity down, a commit-history check against the project's rules, and a risk analysis of what could break and how you would notice, backed by the production evidence source the project names. Commits and pushes fixes; never merges, approves or posts.",
+  "license": "MIT",
+  "repository": "https://github.com/lucianghinda/my-ruby-coding-agents",
+  "keywords": ["github", "pull-requests", "code-review", "risk", "merge"],
+  "extensions": {
+    "com.openai": {
+      "interface": { "displayName": "Readiness to merge" }
+    }
+  }
+}

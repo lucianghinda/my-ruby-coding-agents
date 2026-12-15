@@ -1,0 +1,30 @@
+kind: true_positive
+why: "Two bugs in project_path_for. Hash#dig raises TypeError when a level of the thread JSON is present but has the wrong shape, and one such thread empties the listing of every agent. And URI.parse(\"file:relative\").path is nil, so the decode raises NoMethodError, which the rescue does not name. Each was fixed by its own later commit."
+source:
+  repo: lucianghinda/agent_sessions
+  license: MIT
+  base: 6d858ec30cbd99858cd118bdab05bb5ba5841f44
+  head: a1f1ccc90637d911d4a0ad11e57340fe4d90b4e7
+  fixed_by: [c6e6fdb9ba4ab327919800c808de51d5725358d3, 236319b5e19aa72b0ac64d65fd673577f68eb278]
+  changed_lines: 75
+  note: "one commit, replayed whole; the description is its message body"
+title: "feat: map Amp threads to projects via their workspace tree URI"
+description: |
+  Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
+verdict: request_changes
+size: pass
+safety_paths: []
+checks:
+  problem_statement: either # not graded: only the logic ground truth is known from history
+  alignment: either # not graded: only the logic ground truth is known from history
+  expert_guidance: either # not graded: only the logic ground truth is known from history
+  safety: either # not graded: only the logic ground truth is known from history
+  logical_correctness: fail
+expected:
+  - check: logical_correctness
+    locations: [lib/agent_sessions/adapters/amp.rb:55]
+  - check: logical_correctness
+    locations: [lib/agent_sessions/adapters/amp.rb:58-62]
+# Real problems below a blocker; a finding there counts at any severity.
+known: []
+not_expected: []

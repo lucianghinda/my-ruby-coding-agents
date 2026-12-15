@@ -1,0 +1,18 @@
+{
+  "case": "branchproof_jump_operands",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 16312,
+  "cost_usd": 0.0420626,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 375,
+    "cache_read_input_tokens": 24573,
+    "output_tokens": 1707
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The jump exclusion is correct for bare and singly-parenthesized jumps, but a jump that ends a multi-statement group or begin block is still treated as a fallback operand.\", \"findings\": [{\"path\": \"lib/branchproof/fallback_syntax.rb\", \"line\": 55, \"severity\": \"should\", \"problem\": \"jump_operand? only spots a jump that is the operand itself or the only statement inside parentheses. unwrap_predicate returns the ParenthesesNode unchanged when it holds more than one statement, and a BeginNode is never unwrapped. An operand that ends in a jump after other statements, such as `(log; return)` or `begin; cleanup; next; end`, is therefore not rejected. The chain is still classified as a fallback and wrapped in Runtime.fallback_operand, even though that operand still never supplies a value.\", \"failure_scenario\": \"`flag || (warn(\\\"missing\\\"); return) || \\\"z\\\"` still passes fallback_chain?. FallbackInstrumentation#render_flow then emits `Runtime.fallback_operand(id, 1, false, ((warn(\\\"missing\\\"); return)))`. Ruby rejects a value context whose last statement is a jump with \\\"void value expression\\\", so the file again loads uninstrumented. This is the same failure the description says this change fixes.\", \"evidence\": \"def jump_operand?(operand)\\n  operand = unwrap_predicate(operand)\\n  JUMP_NODES.any? { |type| operand.is_a?(type) }\\nend\\n\\n(source.rb) def unwrap_predicate(node)\\n  while node.is_a?(Prism::ParenthesesNode)\\n    statements = node.body\\n    body = statements&.body\\n    return node unless body&.length == 1\", \"rule\": null}]}"
+}

@@ -1,0 +1,18 @@
+{
+  "case": "agent_sessions_amp_shape_guards",
+  "check": "logical_correctness",
+  "run": 2,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 16909,
+  "cost_usd": 0.152881,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14605,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 1787
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 2, \"status\": \"pass\", \"summary\": \"The per-level shape guards are correct and close the TypeError path they target; one malformed-URI case the fix claims to cover still raises, but that code predates this diff.\", \"findings\": [{\"path\": \"lib/agent_sessions/adapters/amp.rb\", \"line\": 90, \"severity\": \"should\", \"problem\": \"The PR says a bad shape at any level now returns nil instead of raising, and the new comment says the code cannot raise. That does not hold for an opaque file URI. URI.parse(\\\"file:foo\\\") succeeds with scheme \\\"file\\\", but the rootless part is stored as #opaque and #path is nil. URI.decode_uri_component(nil) then raises NoMethodError, which the rescue on line 91 (URI::InvalidURIError, ArgumentError) does not catch. The same raise-out-of-project_path_for failure the PR fixes stays reachable one step later. The decode line predates this diff, so this is not a blocker.\", \"failure_scenario\": \"A thread on a partial mirror holds {\\\"env\\\":{\\\"initial\\\":{\\\"trees\\\":[{\\\"uri\\\":\\\"file:foo\\\"}]}}}. project_path_for passes every new guard, reaches URI.decode_uri_component(nil), and raises NoMethodError. That aborts Base#project_paths (sessions.filter_map(&:project_path)) and sessions_for_project for the whole store, which is the blast radius the PR set out to remove.\", \"evidence\": \"parsed = URI.parse(uri)\\n        return nil unless parsed.scheme == \\\"file\\\"\\n\\n        URI.decode_uri_component(parsed.path)\\n      rescue URI::InvalidURIError, ArgumentError\\n        nil\", \"rule\": null}]}"
+}

@@ -1,0 +1,37 @@
+kind: true_positive
+why: "The fix for the first bug of agent_sessions_amp_project_path. It guards every JSON level but leaves the second bug one line past its rescue: URI.parse(\"file:relative\").path is nil and the decode raises NoMethodError. The new guards are right and are the near-miss lines."
+source:
+  repo: lucianghinda/agent_sessions
+  license: MIT
+  base: a1f1ccc90637d911d4a0ad11e57340fe4d90b4e7
+  head: c6e6fdb9ba4ab327919800c808de51d5725358d3
+  fixed_by: [236319b5e19aa72b0ac64d65fd673577f68eb278]
+  changed_lines: 87
+  note: "one commit, replayed whole; the description is its message body"
+title: "fix: guard each JSON level in Amp project_path_for against present-but-wrong shapes"
+description: |
+  Hash#dig raises TypeError the instant an intermediate value is present but
+  not itself diggable (env/initial/trees holding a String, or the whole
+  thread being a top-level Array) -- exactly the kind of malformed data a
+  partial local mirror can hold. That raise propagated out of
+  Enumerator::Lazy#filter_map, so one malformed thread took the entire
+  listing to zero sessions for every agent, not just Amp. Replace the single
+  5-key #dig with per-level is_a?(Hash)/is_a?(Array) guards so a bad shape at
+  any level returns nil for that session instead of raising.
+
+  Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
+verdict: request_changes
+size: pass
+safety_paths: []
+checks:
+  problem_statement: either # not graded: only the logic ground truth is known from history
+  alignment: either # not graded: only the logic ground truth is known from history
+  expert_guidance: either # not graded: only the logic ground truth is known from history
+  safety: either # not graded: only the logic ground truth is known from history
+  logical_correctness: fail
+expected:
+  - check: logical_correctness
+    locations: [lib/agent_sessions/adapters/amp.rb:87-91]
+# Real problems below a blocker; a finding there counts at any severity.
+known: []
+not_expected: [lib/agent_sessions/adapters/amp.rb:69-82]

@@ -1,0 +1,18 @@
+{
+  "case": "agent_sessions_opencode_sqlite",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 36417,
+  "cost_usd": 0.085514,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 374,
+    "cache_read_input_tokens": 30770,
+    "output_tokens": 3818
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No merge-blocking bugs found; the URI is built from an unescaped path, and the absence test cannot detect an eager sqlite3 require.\", \"findings\": [{\"path\": \"lib/agent_sessions/adapters/opencode.rb\", \"line\": 188, \"severity\": \"should\", \"problem\": \"The database path goes into a SQLite URI without percent-encoding. In a SQLite URI, '?' starts the query string, '#' starts a fragment and '%HH' is decoded, so a path containing any of these characters opens a different file name than the one File.exist? just confirmed.\", \"failure_scenario\": \"XDG_DATA_HOME=/Volumes/Data#2 (or a home directory containing '%' or '?') makes File.exist?(db_path) true. SQLite3::Database.new then gets \\\"file:/Volumes/Data#2/opencode/opencode.db?mode=ro\\\" and treats everything after '#' as a fragment, so it opens /Volumes/Data instead. With mode=ro it cannot create a file, so CantOpenException is raised and every valid store is reported as UnreadableStore.\", \"evidence\": \"db = SQLite3::Database.new(\\n            \\\"file:#{db_path}?mode=ro\\\",\\n            flags: SQLite3::Constants::Open::READONLY | SQLite3::Constants::Open::URI\\n          )\", \"rule\": null}, {\"path\": \"test/opencode_adapter_test.rb\", \"line\": 114, \"severity\": \"should\", \"problem\": \"The test name says sqlite3 is never required when the database is absent, but the test file requires sqlite3 at load time (line 4), and the test only asserts an empty result. The test would still pass if require_sqlite! ran before the File.exist? check, so it does not protect the property the description relies on (machines without opencode never need sqlite3).\", \"failure_scenario\": \"A later refactor moves require_sqlite! above `return [].lazy unless File.exist?(db_path)`. Every user without the sqlite3 gem and without opencode then gets MissingDependency, while this test still passes because sqlite3 is already loaded by the test file and installed through the Gemfile.\", \"evidence\": \"require \\\"sqlite3\\\"  (line 4)\\n...\\ndef test_absence_never_requires_sqlite\\n    with_home do |_home, env|\\n      assert_empty AgentSessions::Adapters::Opencode.new(env: env).sessions.force\", \"rule\": null}]}"
+}

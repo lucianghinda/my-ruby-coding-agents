@@ -1,0 +1,18 @@
+{
+  "case": "mrca_pr12_readiness_skill",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 14826,
+  "cost_usd": 0.04335880000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 375,
+    "cache_read_input_tokens": 40354,
+    "output_tokens": 1614
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"fail\", \"summary\": \"The skill runs `review prepare --pr <n>` after step 1 has committed fixes locally but before anything is pushed, so prepare stops because HEAD is not the pull request's head commit.\", \"findings\": [{\"path\": \"plugins/readiness-to-merge/skills/readiness-to-merge/SKILL.md\", \"line\": 51, \"severity\": \"blocker\", \"problem\": \"Step 2 runs `my-ruby-coding-agents review prepare --pr <n>` in the PR's worktree. By then step 1 has already committed fixes locally, and nothing is pushed until the Push section after step 4. `Source#pull_request` reads `headRefOid` from GitHub. `check_checkout` raises an error unless the local HEAD equals that commit. So the local commits make HEAD differ from GitHub's head, and prepare raises.\", \"failure_scenario\": \"The simplify pass in step 1 finds dead code. The agent applies the fix and commits it locally, as step 1 says, without pushing. In step 2 it runs `review prepare --pr 1234`. prepare exits 1 with \\\"HEAD is not pull request #1234's head commit <sha>; check it out first\\\". The skill says do not skip this review and do not stand in another reviewer for it, so the run stalls or the agent improvises: it pushes early or checks out the old head and reviews code without the step 1 fixes. The PR review only works when step 1 changed nothing.\", \"evidence\": \"SKILL.md:45 \\\"Apply the fixes, run the covering tests, commit each kind of fix on its own.\\\"; SKILL.md:51 \\\"In the PR's worktree, run `my-ruby-coding-agents review prepare --pr <n>`\\\"; SKILL.md:87 (push only after step 4) \\\"Then push.\\\"; lib/my_ruby_coding_agents/review/change.rb:72-75 \\\"return if @git.run(\\\"git\\\", \\\"rev-parse\\\", \\\"HEAD\\\").strip == head\\\\n\\\\nraise Error, \\\\\\\"HEAD is not pull request ##{number}'s head commit #{head}; check it out first \\\\\\\"\\\"\", \"rule\": null}]}"
+}

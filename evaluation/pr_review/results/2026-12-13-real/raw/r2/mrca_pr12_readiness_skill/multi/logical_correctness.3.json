@@ -1,0 +1,18 @@
+{
+  "case": "mrca_pr12_readiness_skill",
+  "check": "logical_correctness",
+  "run": 3,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 33130,
+  "cost_usd": 0.388301,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 39715,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 3514
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 3, \"status\": \"fail\", \"summary\": \"The skill never syncs the local branch with the PR head after fetching, so it can review stale code, and a later --force-with-lease, checked against the just-fetched ref, can overwrite commits others pushed.\", \"findings\": [{\"path\": \"plugins/readiness-to-merge/skills/readiness-to-merge/SKILL.md\", \"line\": 36, \"severity\": \"blocker\", \"problem\": \"Step 0 runs `git fetch origin` and then works from the local `HEAD`. No step makes `HEAD` equal the PR's `headRefOid`: no fast-forward or reset to `origin/<head>`, and no check that the local branch is not behind or diverged. Every review, fix and commit then works on whatever the local branch holds. The Push section's `--force-with-lease` has no explicit expected value, so git checks it against the remote-tracking ref. That ref was just refreshed by this same `git fetch`, so the lease no longer protects commits the local branch lacks.\", \"failure_scenario\": \"The user, a co-author or a bot pushed a commit to the PR branch from another machine, so the local worktree branch is one commit behind `origin/<head>`. Step 0 fetches, which updates `origin/<head>` but not the local branch. Steps 1 to 4 review and fix the old code; step 4's autosquash rewrites history. At Push the agent asks to force-push, giving no sign that the remote has commits missing locally. `git push --force-with-lease` passes, because the tracking ref matches what was fetched, and the pushed commit is silently dropped from the PR. If the history was not rewritten, the plain push is rejected as non-fast-forward, and the skill gives no step for that.\", \"evidence\": \"\\\"2. `git fetch origin`, then `git log --oneline origin/<base>..HEAD` and `git diff --stat origin/<base>...HEAD`.\\\" and line 87: \\\"A rewritten history needs `--force-with-lease`: **ask the user before force-pushing**\\\"\", \"rule\": null}, {\"path\": \"plugins/readiness-to-merge/skills/readiness-to-merge/SKILL.md\", \"line\": 52, \"severity\": \"should\", \"problem\": \"The fallback for the bug-hunting review is `coherence_reviewer`. The README describes that agent as checking coherence with the codebase (a second way of doing something, naming drift, rules only in prose), not hunting bugs. Without the `code-review` skill, the step meant to find bugs runs a reviewer that does not look for them, and the report still presents it as a bug hunt.\", \"failure_scenario\": \"In Codex, or wherever the `code-review` skill is missing, a PR with an off-by-one or a nil-handling bug goes to `coherence_reviewer`. It reports naming and duplication only, and the bug reaches the `Ready` verdict untested by any bug-focused review.\", \"evidence\": \"\\\"2. **A bug-hunting review**: ... Without it, hand the diff and the PR body, not your conclusions, to a fresh reviewer (`coherence_reviewer`, plus `security_reviewer` when the change touches a trust boundary).\\\"\", \"rule\": null}]}"
+}

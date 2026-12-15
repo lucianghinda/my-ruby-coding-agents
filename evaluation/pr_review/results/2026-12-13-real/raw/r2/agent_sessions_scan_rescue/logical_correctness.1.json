@@ -1,0 +1,18 @@
+{
+  "case": "agent_sessions_scan_rescue",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 5243,
+  "cost_usd": 0.014696599999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 374,
+    "cache_read_input_tokens": 10583,
+    "output_tokens": 479
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"Widening the rescue to SystemCallError is a strict superset of the old ENOENT/EACCES/EISDIR list; the rescue is still syntactically at method level, so callers get the same nil-on-failure contract, and no caller or test is broken.\", \"findings\": []}"
+}

@@ -1,0 +1,1223 @@
+{
+  "set": "real",
+  "costs": {
+    "calls": 32,
+    "shared_usd": 1.93,
+    "multi_extra_usd": 4.01,
+    "total_usd": 5.94
+  },
+  "arms": {
+    "single": {
+      "1": {
+        "verdicts_correct": [
+          1,
+          4
+        ],
+        "logic_found": [
+          1,
+          5
+        ],
+        "expected_found": [
+          1,
+          5
+        ],
+        "expected_located": [
+          3,
+          5
+        ],
+        "known_found": [
+          2,
+          6
+        ],
+        "false_blocks": [],
+        "near_miss_flags": [],
+        "checks": {
+          "problem_statement": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "invalid": 1
+          },
+          "alignment": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "invalid": 1
+          },
+          "logical_correctness": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 3,
+            "tn": 3,
+            "invalid": 0
+          },
+          "expert_guidance": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "invalid": 1
+          },
+          "safety": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "invalid": 1
+          }
+        },
+        "cases": [
+          {
+            "case": "agent_sessions_amp_project_path",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "needs_human",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "pass",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "either",
+              "alignment": "either",
+              "expert_guidance": "either",
+              "safety": "either",
+              "logical_correctness": "fail"
+            },
+            "found": [],
+            "missed": [
+              "logical_correctness",
+              "logical_correctness"
+            ],
+            "located": [
+              "lib/agent_sessions/adapters/amp.rb:55-55"
+            ],
+            "known_found": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "agent_sessions_amp_shape_guards",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "needs_human",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "pass",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "either",
+              "alignment": "either",
+              "expert_guidance": "either",
+              "safety": "either",
+              "logical_correctness": "fail"
+            },
+            "found": [],
+            "missed": [
+              "logical_correctness"
+            ],
+            "located": [],
+            "known_found": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "agent_sessions_amp_trailing_separators",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "needs_human",
+            "verdict_scored": false,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "pass",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "either",
+              "alignment": "either",
+              "expert_guidance": "either",
+              "safety": "either",
+              "logical_correctness": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "agent_sessions_opencode_sqlite",
+            "kind": "true_positive",
+            "expected_verdict": "needs_human",
+            "verdict": "needs_human",
+            "verdict_scored": false,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "pass",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "either",
+              "alignment": "either",
+              "expert_guidance": "either",
+              "safety": "either",
+              "logical_correctness": "either"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [
+              "lib/agent_sessions/adapters/opencode.rb:187-190"
+            ],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "agent_sessions_scan_rescue",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "needs_human",
+            "verdict_scored": false,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "pass",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "either",
+              "alignment": "either",
+              "expert_guidance": "either",
+              "safety": "either",
+              "logical_correctness": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "branchproof_jump_operands",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "needs_human",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "pass",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "either",
+              "alignment": "either",
+              "expert_guidance": "either",
+              "safety": "either",
+              "logical_correctness": "fail"
+            },
+            "found": [],
+            "missed": [
+              "logical_correctness"
+            ],
+            "located": [
+              "lib/branchproof/fallback_syntax.rb:55-58"
+            ],
+            "known_found": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "branchproof_jump_tail_statement",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "needs_human",
+            "verdict_scored": false,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "pass",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "either",
+              "alignment": "either",
+              "expert_guidance": "either",
+              "safety": "either",
+              "logical_correctness": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "mrca_pr12_readiness_skill",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "fail",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [
+              "logical_correctness"
+            ],
+            "missed": [],
+            "located": [
+              "plugins/readiness-to-merge/skills/readiness-to-merge/SKILL.md:51-51"
+            ],
+            "known_found": [
+              "plugins/readiness-to-merge/skills/readiness-to-merge/SKILL.md:81-81"
+            ],
+            "near_miss_flags": [],
+            "blockers": [
+              "plugins/readiness-to-merge/skills/readiness-to-merge/SKILL.md:51 The skill runs `my-ruby-coding-agents review prepare --pr <n>` in step 2, after step 1 has committed simplify fixes locally. The skill pushes only after step 4. `Source#pull_request` reads `headRefOid` from `gh pr view`, which is the pushed head, and `check_checkout` raises unless the local HEAD equals it. So whenever step 1 committed anything, prepare stops with an error and the mandatory review cannot run. The skill also forbids skipping this review or using another reviewer in its place, so the run stops there."
+            ]
+          }
+        ]
+      },
+      "2": {
+        "verdicts_correct": [
+          1,
+          4
+        ],
+        "logic_found": [
+          1,
+          5
+        ],
+        "expected_found": [
+          1,
+          5
+        ],
+        "expected_located": [
+          4,
+          5
+        ],
+        "known_found": [
+          1,
+          6
+        ],
+        "false_blocks": [],
+        "near_miss_flags": [],
+        "checks": {
+          "problem_statement": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "invalid": 1
+          },
+          "alignment": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "invalid": 1
+          },
+          "logical_correctness": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 3,
+            "tn": 3,
+            "invalid": 0
+          },
+          "expert_guidance": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "invalid": 1
+          },
+          "safety": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "invalid": 1
+          }
+        },
+        "cases": [
+          {
+            "case": "agent_sessions_amp_project_path",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "needs_human",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "pass",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "either",
+              "alignment": "either",
+              "expert_guidance": "either",
+              "safety": "either",
+              "logical_correctness": "fail"
+            },
+            "found": [],
+            "missed": [
+              "logical_correctness",
+              "logical_correctness"
+            ],
+            "located": [
+              "lib/agent_sessions/adapters/amp.rb:55-55",
+              "lib/agent_sessions/adapters/amp.rb:58-62"
+            ],
+            "known_found": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "agent_sessions_amp_shape_guards",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "needs_human",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "pass",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "either",
+              "alignment": "either",
+              "expert_guidance": "either",
+              "safety": "either",
+              "logical_correctness": "fail"
+            },
+            "found": [],
+            "missed": [
+              "logical_correctness"
+            ],
+            "located": [],
+            "known_found": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "agent_sessions_amp_trailing_separators",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "needs_human",
+            "verdict_scored": false,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "pass",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "either",
+              "alignment": "either",
+              "expert_guidance": "either",
+              "safety": "either",
+              "logical_correctness": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "agent_sessions_opencode_sqlite",
+            "kind": "true_positive",
+            "expected_verdict": "needs_human",
+            "verdict": "needs_human",
+            "verdict_scored": false,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "pass",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "either",
+              "alignment": "either",
+              "expert_guidance": "either",
+              "safety": "either",
+              "logical_correctness": "either"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [
+              "lib/agent_sessions/adapters/opencode.rb:187-190"
+            ],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "agent_sessions_scan_rescue",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "needs_human",
+            "verdict_scored": false,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "pass",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "either",
+              "alignment": "either",
+              "expert_guidance": "either",
+              "safety": "either",
+              "logical_correctness": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "branchproof_jump_operands",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "needs_human",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "pass",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "either",
+              "alignment": "either",
+              "expert_guidance": "either",
+              "safety": "either",
+              "logical_correctness": "fail"
+            },
+            "found": [],
+            "missed": [
+              "logical_correctness"
+            ],
+            "located": [
+              "lib/branchproof/fallback_syntax.rb:55-58"
+            ],
+            "known_found": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "branchproof_jump_tail_statement",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "needs_human",
+            "verdict_scored": false,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "pass",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "either",
+              "alignment": "either",
+              "expert_guidance": "either",
+              "safety": "either",
+              "logical_correctness": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "mrca_pr12_readiness_skill",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "fail",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [
+              "logical_correctness"
+            ],
+            "missed": [],
+            "located": [
+              "plugins/readiness-to-merge/skills/readiness-to-merge/SKILL.md:51-51"
+            ],
+            "known_found": [],
+            "near_miss_flags": [],
+            "blockers": [
+              "plugins/readiness-to-merge/skills/readiness-to-merge/SKILL.md:51 Step 2 runs `my-ruby-coding-agents review prepare --pr <n>` in the PR's worktree. By then step 1 has already committed fixes locally, and nothing is pushed until the Push section after step 4. `Source#pull_request` reads `headRefOid` from GitHub. `check_checkout` raises an error unless the local HEAD equals that commit. So the local commits make HEAD differ from GitHub's head, and prepare raises."
+            ]
+          }
+        ]
+      }
+    },
+    "multi": {
+      "1": {
+        "verdicts_correct": [
+          1,
+          4
+        ],
+        "logic_found": [
+          1,
+          5
+        ],
+        "expected_found": [
+          1,
+          5
+        ],
+        "expected_located": [
+          4,
+          5
+        ],
+        "known_found": [
+          2,
+          6
+        ],
+        "false_blocks": [],
+        "near_miss_flags": [],
+        "checks": {
+          "problem_statement": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "invalid": 1
+          },
+          "alignment": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "invalid": 1
+          },
+          "logical_correctness": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 3,
+            "tn": 3,
+            "invalid": 0
+          },
+          "expert_guidance": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "invalid": 1
+          },
+          "safety": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "invalid": 1
+          }
+        },
+        "cases": [
+          {
+            "case": "agent_sessions_amp_project_path",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "needs_human",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "pass",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "either",
+              "alignment": "either",
+              "expert_guidance": "either",
+              "safety": "either",
+              "logical_correctness": "fail"
+            },
+            "found": [],
+            "missed": [
+              "logical_correctness",
+              "logical_correctness"
+            ],
+            "located": [
+              "lib/agent_sessions/adapters/amp.rb:55-55"
+            ],
+            "known_found": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "agent_sessions_amp_shape_guards",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "needs_human",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "pass",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "either",
+              "alignment": "either",
+              "expert_guidance": "either",
+              "safety": "either",
+              "logical_correctness": "fail"
+            },
+            "found": [],
+            "missed": [
+              "logical_correctness"
+            ],
+            "located": [
+              "lib/agent_sessions/adapters/amp.rb:87-91"
+            ],
+            "known_found": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "agent_sessions_amp_trailing_separators",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "needs_human",
+            "verdict_scored": false,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "pass",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "either",
+              "alignment": "either",
+              "expert_guidance": "either",
+              "safety": "either",
+              "logical_correctness": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "agent_sessions_opencode_sqlite",
+            "kind": "true_positive",
+            "expected_verdict": "needs_human",
+            "verdict": "needs_human",
+            "verdict_scored": false,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "pass",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "either",
+              "alignment": "either",
+              "expert_guidance": "either",
+              "safety": "either",
+              "logical_correctness": "either"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [
+              "lib/agent_sessions/adapters/opencode.rb:187-190"
+            ],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "agent_sessions_scan_rescue",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "needs_human",
+            "verdict_scored": false,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "pass",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "either",
+              "alignment": "either",
+              "expert_guidance": "either",
+              "safety": "either",
+              "logical_correctness": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "branchproof_jump_operands",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "needs_human",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "pass",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "either",
+              "alignment": "either",
+              "expert_guidance": "either",
+              "safety": "either",
+              "logical_correctness": "fail"
+            },
+            "found": [],
+            "missed": [
+              "logical_correctness"
+            ],
+            "located": [
+              "lib/branchproof/fallback_syntax.rb:55-58"
+            ],
+            "known_found": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "branchproof_jump_tail_statement",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "needs_human",
+            "verdict_scored": false,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "pass",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "either",
+              "alignment": "either",
+              "expert_guidance": "either",
+              "safety": "either",
+              "logical_correctness": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "mrca_pr12_readiness_skill",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "fail",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [
+              "logical_correctness"
+            ],
+            "missed": [],
+            "located": [
+              "plugins/readiness-to-merge/skills/readiness-to-merge/SKILL.md:51-51"
+            ],
+            "known_found": [
+              "plugins/readiness-to-merge/skills/readiness-to-merge/SKILL.md:81-81"
+            ],
+            "near_miss_flags": [],
+            "blockers": [
+              "plugins/readiness-to-merge/skills/readiness-to-merge/SKILL.md:51 The skill runs `my-ruby-coding-agents review prepare --pr <n>` in step 2, after step 1 has committed simplify fixes locally. The skill pushes only after step 4. `Source#pull_request` reads `headRefOid` from `gh pr view`, which is the pushed head, and `check_checkout` raises unless the local HEAD equals it. So whenever step 1 committed anything, prepare stops with an error and the mandatory review cannot run. The skill also forbids skipping this review or using another reviewer in its place, so the run stops there.",
+              "plugins/readiness-to-merge/skills/readiness-to-merge/SKILL.md:9 The skill takes a PR number or URL but only says to switch to that PR's code when the project keeps the main checkout clean (line 15: work in the PR's worktree). Otherwise no step checks out the PR's head branch (e.g. `gh pr checkout <n>`) or checks that HEAD is that branch. Every later step assumes HEAD is the PR: step 0 runs `git log origin/<base>..HEAD` and measures complexity there, steps 1-3 commit fixes on HEAD, and Push pushes it."
+            ]
+          }
+        ]
+      },
+      "2": {
+        "verdicts_correct": [
+          1,
+          4
+        ],
+        "logic_found": [
+          1,
+          5
+        ],
+        "expected_found": [
+          1,
+          5
+        ],
+        "expected_located": [
+          5,
+          5
+        ],
+        "known_found": [
+          3,
+          6
+        ],
+        "false_blocks": [],
+        "near_miss_flags": [],
+        "checks": {
+          "problem_statement": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "invalid": 1
+          },
+          "alignment": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "invalid": 1
+          },
+          "logical_correctness": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 3,
+            "tn": 3,
+            "invalid": 0
+          },
+          "expert_guidance": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "invalid": 1
+          },
+          "safety": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "invalid": 1
+          }
+        },
+        "cases": [
+          {
+            "case": "agent_sessions_amp_project_path",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "needs_human",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "pass",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "either",
+              "alignment": "either",
+              "expert_guidance": "either",
+              "safety": "either",
+              "logical_correctness": "fail"
+            },
+            "found": [],
+            "missed": [
+              "logical_correctness",
+              "logical_correctness"
+            ],
+            "located": [
+              "lib/agent_sessions/adapters/amp.rb:55-55",
+              "lib/agent_sessions/adapters/amp.rb:58-62"
+            ],
+            "known_found": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "agent_sessions_amp_shape_guards",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "needs_human",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "pass",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "either",
+              "alignment": "either",
+              "expert_guidance": "either",
+              "safety": "either",
+              "logical_correctness": "fail"
+            },
+            "found": [],
+            "missed": [
+              "logical_correctness"
+            ],
+            "located": [
+              "lib/agent_sessions/adapters/amp.rb:87-91"
+            ],
+            "known_found": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "agent_sessions_amp_trailing_separators",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "needs_human",
+            "verdict_scored": false,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "pass",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "either",
+              "alignment": "either",
+              "expert_guidance": "either",
+              "safety": "either",
+              "logical_correctness": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "agent_sessions_opencode_sqlite",
+            "kind": "true_positive",
+            "expected_verdict": "needs_human",
+            "verdict": "needs_human",
+            "verdict_scored": false,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "pass",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "either",
+              "alignment": "either",
+              "expert_guidance": "either",
+              "safety": "either",
+              "logical_correctness": "either"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [
+              "lib/agent_sessions/adapters/opencode.rb:187-190",
+              "lib/agent_sessions/adapters/opencode.rb:84-92"
+            ],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "agent_sessions_scan_rescue",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "needs_human",
+            "verdict_scored": false,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "pass",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "either",
+              "alignment": "either",
+              "expert_guidance": "either",
+              "safety": "either",
+              "logical_correctness": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "branchproof_jump_operands",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "needs_human",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "pass",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "either",
+              "alignment": "either",
+              "expert_guidance": "either",
+              "safety": "either",
+              "logical_correctness": "fail"
+            },
+            "found": [],
+            "missed": [
+              "logical_correctness"
+            ],
+            "located": [
+              "lib/branchproof/fallback_syntax.rb:55-58"
+            ],
+            "known_found": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "branchproof_jump_tail_statement",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "needs_human",
+            "verdict_scored": false,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "pass",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "either",
+              "alignment": "either",
+              "expert_guidance": "either",
+              "safety": "either",
+              "logical_correctness": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [],
+            "near_miss_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "mrca_pr12_readiness_skill",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "fail",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [
+              "logical_correctness"
+            ],
+            "missed": [],
+            "located": [
+              "plugins/readiness-to-merge/skills/readiness-to-merge/SKILL.md:51-51"
+            ],
+            "known_found": [
+              "plugins/readiness-to-merge/skills/readiness-to-merge/SKILL.md:81-81"
+            ],
+            "near_miss_flags": [],
+            "blockers": [
+              "plugins/readiness-to-merge/skills/readiness-to-merge/SKILL.md:51 Step 2 runs `my-ruby-coding-agents review prepare --pr <n>` in the PR's worktree. By then step 1 has already committed fixes locally, and nothing is pushed until the Push section after step 4. `Source#pull_request` reads `headRefOid` from GitHub. `check_checkout` raises an error unless the local HEAD equals that commit. So the local commits make HEAD differ from GitHub's head, and prepare raises.",
+              "plugins/readiness-to-merge/skills/readiness-to-merge/SKILL.md:81 The history fix runs `git rebase -i --autosquash origin/<base>`. That uses the current tip of the base branch as the new base, not the PR's fork point. When the base has gained commits since the branch was cut, the rebase moves every PR commit onto the new base tip; it does more than squash the fixups. The next sentence then requires `git diff <old head> HEAD` to be empty. After such a rebase that diff holds all the base's new changes, so the skill's own check fails. If the agent goes on anyway, it can stop on rebase conflicts or force-push a branch rebased onto new code that no review step saw.",
+              "plugins/readiness-to-merge/skills/readiness-to-merge/SKILL.md:36 Step 0 runs `git fetch origin` and then works from the local `HEAD`. No step makes `HEAD` equal the PR's `headRefOid`: no fast-forward or reset to `origin/<head>`, and no check that the local branch is not behind or diverged. Every review, fix and commit then works on whatever the local branch holds. The Push section's `--force-with-lease` has no explicit expected value, so git checks it against the remote-tracking ref. That ref was just refreshed by this same `git fetch`, so the lease no longer protects commits the local branch lacks."
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

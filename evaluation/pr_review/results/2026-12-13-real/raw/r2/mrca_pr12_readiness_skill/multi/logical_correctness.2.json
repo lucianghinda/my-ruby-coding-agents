@@ -1,0 +1,18 @@
+{
+  "case": "mrca_pr12_readiness_skill",
+  "check": "logical_correctness",
+  "run": 2,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 22409,
+  "cost_usd": 0.365321,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 39475,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 2461
+  },
+  "is_error": false,
+  "response": "```json\n{\"check\": \"logical_correctness\", \"run\": 2, \"status\": \"fail\", \"summary\": \"Step 4 autosquashes onto the moving origin/<base> tip instead of the branch's merge base, so the 'tree unchanged' invariant fails and the branch is silently rebased whenever the base has advanced.\", \"findings\": [{\"path\": \"plugins/readiness-to-merge/skills/readiness-to-merge/SKILL.md\", \"line\": 81, \"severity\": \"blocker\", \"problem\": \"The history fix runs `git rebase -i --autosquash origin/<base>`. That uses the current tip of the base branch as the new base, not the PR's fork point. When the base has gained commits since the branch was cut, the rebase moves every PR commit onto the new base tip; it does more than squash the fixups. The next sentence then requires `git diff <old head> HEAD` to be empty. After such a rebase that diff holds all the base's new changes, so the skill's own check fails. If the agent goes on anyway, it can stop on rebase conflicts or force-push a branch rebased onto new code that no review step saw.\", \"failure_scenario\": \"Step 0 runs `git fetch origin`, and main has advanced 10 commits since the PR branched. Step 4 adds `git commit --fixup=reword:<sha>` and runs `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash origin/main`. The PR's commits are replayed on top of the 10 new main commits, so `git diff <old head> HEAD` shows main's changes and the 'must be empty' check fails. If a main commit touches the same lines, the non-interactive rebase stops with a conflict mid-run. Using `$(git merge-base origin/<base> HEAD)` as the upstream keeps the base fixed and the tree unchanged.\", \"evidence\": \"Fix without changing the final tree: `git commit --fixup=<sha>` (or `--fixup=reword:<sha>`), then `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash origin/<base>`, which runs without an editor. After a history-only rewrite, `git diff <old head> HEAD` must be empty.\", \"rule\": null}]}\n```"
+}

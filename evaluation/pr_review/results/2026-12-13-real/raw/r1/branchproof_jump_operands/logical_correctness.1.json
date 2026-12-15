@@ -1,0 +1,18 @@
+{
+  "case": "branchproof_jump_operands",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 18768,
+  "cost_usd": 0.225957,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 23482,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 1890
+  },
+  "is_error": false,
+  "response": "```json\n{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"Bare and single-statement parenthesized jumps are now excluded from fallback chains; a parenthesized jump that follows other statements still slips through\", \"findings\": [{\"path\": \"lib/branchproof/fallback_syntax.rb\", \"line\": 55, \"severity\": \"should\", \"problem\": \"jump_operand? only recognises an operand that is a jump node itself, or one after unwrap_predicate. unwrap_predicate returns a ParenthesesNode unchanged when it holds more than one statement (source.rb:461). So an operand such as `(log; return)` or `begin ... return end` is not seen as a jump, even though its value is still a jump. Ruby only checks that the first operand of `||` has a value, so `flag || (warn \\\"x\\\"; return) || \\\"z\\\"` is valid Ruby. It is still classed as a fallback chain and wrapped in Runtime.fallback_operand(..., ((warn \\\"x\\\"; return))).\", \"failure_scenario\": \"A method contains `flag || (warn \\\"missing\\\"; return) || \\\"z\\\"`. fallback_chain? returns true, so FallbackInstrumentation#render_flow wraps the operand as a method argument. The rewritten file raises SyntaxError \\\"void value expression\\\", and the whole file loads uninstrumented. That is the failure this PR describes. It is not a regression, but the fix is incomplete for this shape.\", \"evidence\": \"def jump_operand?(operand)\\n  operand = unwrap_predicate(operand)\\n  JUMP_NODES.any? { |type| operand.is_a?(type) }\\nend\\n\\n(source.rb) return node unless body&.length == 1\", \"rule\": null}]}\n```"
+}

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Readiness to merge"
+  short_description: "Review, fix and risk-check your own PR, then say whether it is ready to merge."

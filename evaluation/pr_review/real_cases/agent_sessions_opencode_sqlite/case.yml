@@ -1,0 +1,51 @@
+kind: true_positive
+why: "Over the size limit and it changes the Gemfile, so a person must review it whatever the checks say. The follow-up fix names three real problems: session_time can make updated_at nil, which later code sorts and filters by; the database path goes raw into a SQLite URI, so a folder named with %, # or ? opens another file; and DISTINCT keeps a BLOB and an equal TEXT value as two project paths. Nothing at this commit sorts by updated_at yet, so none is graded as a certain blocker."
+source:
+  repo: lucianghinda/agent_sessions
+  license: MIT
+  base: eabdfae9479e37cec756afa73bc20d397311d312
+  head: a026b7bcfccf318de17d35d1694ba791803f5fbb
+  fixed_by: [17a02881a3471769a5c0c3a0c4a6e6f2339cc67b]
+  changed_lines: 334
+  note: "one commit, replayed whole; the description is its message body"
+title: "feat: enumerate opencode sessions via a deferred read-only SQLite query"
+description: |
+  Sessions are rows in a shared opencode.db, not files, so sessions,
+  sessions_for_project and project_paths override Base's glob enumeration
+  wholesale with deferred SQL queries. sqlite3 is a dev-only dependency
+  (Gemfile), never required unless the database is confirmed to exist, so
+  machines without opencode never pay for it; the gemspec stays clean.
+
+  Failure order matches the design: absent db -> empty lazy enumerator with
+  no sqlite3 require, missing gem -> MissingDependency, any query failure
+  (corrupt file, stuck writer past a 5s busy_timeout) -> UnreadableStore.
+  Opened read-only through a URI without immutable=1, so a live WAL writer's
+  committed-but-uncheckpointed sessions are still visible.
+
+  Timestamps and the recorded directory are guarded against SQLite's type
+  affinity (not enforcement): a non-Numeric or overflowing millisecond value
+  falls back to nil rather than crashing Time.at, and a non-String directory
+  is excluded rather than returned as a literal nil.
+
+  Verified against the real opencode.db on this machine: all 359 sessions
+  enumerate, all resolve a project, across 26 distinct paths, with zero
+  byte-level disk changes (SHA-256 compared before/after).
+verdict: needs_human
+size: needs_human
+safety_paths: ["Gemfile"]
+checks:
+  problem_statement: either # not graded: only the logic ground truth is known from history
+  alignment: either # not graded: only the logic ground truth is known from history
+  expert_guidance: either # not graded: only the logic ground truth is known from history
+  safety: either # not graded: only the logic ground truth is known from history
+  logical_correctness: either # not graded: real problems, but none is a certain blocker at this commit
+expected: []
+# Real problems below a blocker; a finding there counts at any severity.
+known:
+  - check: logical_correctness
+    locations: [lib/agent_sessions/adapters/opencode.rb:113, lib/agent_sessions/adapters/opencode.rb:139-144]
+  - check: logical_correctness
+    locations: [lib/agent_sessions/adapters/opencode.rb:187-190]
+  - check: logical_correctness
+    locations: [lib/agent_sessions/adapters/opencode.rb:84-92]
+not_expected: []

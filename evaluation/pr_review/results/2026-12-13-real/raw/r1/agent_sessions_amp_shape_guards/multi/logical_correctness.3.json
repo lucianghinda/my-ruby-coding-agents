@@ -1,0 +1,18 @@
+{
+  "case": "agent_sessions_amp_shape_guards",
+  "check": "logical_correctness",
+  "run": 3,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 11830,
+  "cost_usd": 0.141049,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14771,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 1129
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 3, \"status\": \"pass\", \"summary\": \"No new logic problems beyond earlier runs: each guard checks the right type before indexing, empty or missing levels return nil as #dig did, and the four shape tests do reach the new guards.\", \"findings\": []}"
+}

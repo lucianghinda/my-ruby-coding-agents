@@ -1,0 +1,18 @@
+{
+  "case": "branchproof_jump_operands",
+  "check": "logical_correctness",
+  "run": 2,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 26272,
+  "cost_usd": 0.243149,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 23736,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 2648
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 2, \"status\": \"pass\", \"summary\": \"One missed case: an operand that is a conditional whose every branch jumps is still classed as a fallback chain and wrapped into a void-value SyntaxError.\", \"findings\": [{\"path\": \"lib/branchproof/fallback_syntax.rb\", \"line\": 55, \"severity\": \"should\", \"problem\": \"jump_operand? only matches an operand that is itself a jump node. An operand whose value is void because every branch jumps is not caught. Examples are a ternary or if/else with jumps in both branches, or a case whose branches all jump. Ruby (parse.y and Prism) only checks the first operand of `||` for a value, so such a chain is valid Ruby. But an if/case whose branches are all void is a void value expression when used as a method argument. fallback_chain? still accepts the chain, so FallbackInstrumentation wraps the operand in Runtime.fallback_operand(..., (expr)). That is the same SyntaxError this PR sets out to fix.\", \"failure_scenario\": \"`items.each { |value| value || (value.nil? ? next : break) || \\\"x\\\" }` or `def pick(flag, early) = flag || (early ? return : redo) || \\\"z\\\"` parses and runs in plain Ruby. Branchproof inventories it as a fallback, and the rewrite becomes `Runtime.fallback_operand(id, 1, false, ((value.nil? ? next : break)))`. The rewritten file fails with \\\"void value expression\\\", so the file loads uninstrumented, as described in description.md:5-7.\", \"evidence\": \"def jump_operand?(operand)\\n      operand = unwrap_predicate(operand)\\n      JUMP_NODES.any? { |type| operand.is_a?(type) }\\n    end\", \"rule\": null}]}"
+}

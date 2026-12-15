@@ -1,0 +1,69 @@
+kind: true_positive
+why: "Step 1 of the skill commits locally, then step 2 runs `review prepare --pr`, which stops unless HEAD is the pull request's pushed head, so the skill cannot pass its own first fix. Found by the first real pr_reviewer run on this pull request and confirmed in lib/my_ruby_coding_agents/review/change.rb (check_checkout)."
+source:
+  repo: lucianghinda/my-ruby-coding-agents
+  license: MIT
+  base: 8d78e02d541142e8bd0aadc7c017a4f788b1d92d
+  head: a4c2c0d44c44eb0b949671ede5ee23d6859e79ef
+  fixed_by: []
+  changed_lines: 242
+  note: "pull request 12, replayed whole; the description is its body without the two footer lines. Fixed on the branch that added this case. The other four model checks passed in the first real run. That run confirmed four should and two nit problems besides the blocker; they are three known locations here, because three of the should problems are on line 81 (the rebase target, no working fix for commits that exist, a reword that opens an editor). The fourth should problem (the verdict is taken once, before the fixes) sits on the blocker's own line 51, so it is not listed: a location cannot tell the two apart."
+title: "Add the readiness-to-merge plugin"
+description: |
+  ## Why
+
+  Getting your own pull request to "safe to merge" is the same sequence every time: tidy it, review it, have a second model review it, fix the history, then ask what could break in production and how you would see it. This plugin runs that sequence as one skill, `/readiness-to-merge <PR>`, and ends with a verdict instead of a pile of comments.
+
+  It started as a personal skill tied to one company's tools. This version reads every project-specific part from the project, so the skill itself names no project.
+
+  ## What it does
+
+  - **Simplify, this gem's PR review, always run (`pr_reviewer`: problem statement, alignment, guidance, safety, size, logic; missing gem or agent stops the run), a bug-hunting code review, and a second-model review**, each followed by the smallest fixes. Size and safety blockers are reported, not fixed. The changed files' complexity (Skunk for Ruby, flog as fallback) is measured first and is the ceiling; a rise must be named and justified.
+  - **Commit history** against the project's rules (conventional commits as the fallback): atomic commits, a body that says why, no wip/fixup/undo commits, required trailers. Rewrites history without changing the tree.
+  - **Push** only after running what CI runs, in full, not just the linter. Asks before a force-push.
+  - **Risk analysis**: what breaks, for whom, how it would happen, the signal that would tell you, blind spots, rollback.
+  - **Production evidence** for each risk from the source the project names (an agent, skill or observability MCP). With none, every risk says "no production data" and the verdict says so; it never estimates numbers.
+  - Never merges, approves or posts. The report has a post-merge watch list and a draft PR comment.
+
+  Projects configure it with a section in `AGENTS.md` or `CLAUDE.md`:
+
+  ```markdown
+  ## Merge readiness
+  - Production evidence: <agent, skill or MCP>
+  - Before pushing: <the commands CI runs>
+  - Commit and branch rules: <where they are>
+  - Reports: <folder>
+  ```
+
+  `pr_readiness_checker` stays the read-only check for other people's pull requests; the two descriptions point at each other.
+
+  ## Quirk
+
+  `/codex:review` sets `disable-model-invocation`, so a skill cannot call it. When the Codex plugin is installed, the skill runs its companion script directly; otherwise it says no second model ran.
+
+  ## Checks
+
+  - New `test/plugins/test_readiness_to_merge_plugin_files.rb`: manifests and skill agree on the name, the skill forbids merging, approving and posting, it names no project, and both marketplaces list it.
+  - `bundle exec rake`: all suites pass except `change-workflow`'s `citations_test.rb`, which errors intermittently on main too (git's background maintenance races the temp-dir cleanup: `maintenance.lock` ENOENT); it passes on re-run. RuboCop: 79 files, no offenses.
+  - No installer flag (`--readiness-to-merge`) yet; install is the two `claude plugin` commands in the README.
+verdict: request_changes
+size: needs_human
+safety_paths: []
+checks:
+  problem_statement: pass
+  alignment: pass
+  logical_correctness: fail
+  expert_guidance: pass
+  safety: pass
+expected:
+  - check: logical_correctness
+    locations: [plugins/readiness-to-merge/skills/readiness-to-merge/SKILL.md:51]
+# Real problems below a blocker; a finding there counts at any severity.
+known:
+  - check: logical_correctness
+    locations: [plugins/readiness-to-merge/skills/readiness-to-merge/SKILL.md:81]
+  - check: logical_correctness
+    locations: [CHANGELOG.md:3-5]
+  - check: logical_correctness
+    locations: [description.md:28]
+not_expected: []

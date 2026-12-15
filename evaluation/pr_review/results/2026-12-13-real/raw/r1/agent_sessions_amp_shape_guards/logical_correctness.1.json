@@ -1,0 +1,18 @@
+{
+  "case": "agent_sessions_amp_shape_guards",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 14627,
+  "cost_usd": 0.144565,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14408,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 1450
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"Per-level shape guards correctly return nil for every malformed intermediate; one test assertion does not exercise the fix it claims to cover\", \"findings\": [{\"path\": \"test/amp_adapter_test.rb\", \"line\": 124, \"severity\": \"nit\", \"problem\": \"The listing-size assertion would pass without the fix. build_session defers project_path_for to a block (`) { project_path_for(path) }`), so `sessions.force` never parses the thread JSON and could never have raised TypeError. The test comment says 'sessions ... returned nothing at all', but only the project_paths assertion (line 126) depends on the new guards.\", \"failure_scenario\": \"Revert project_path_for to the single #dig call: `assert_equal 2, sessions.size` still passes, so this assertion gives no protection against regressing the fix. Only the next line catches it.\", \"evidence\": \"sessions = adapter.sessions.force\\n      assert_equal 2, sessions.size, \\\"expected the listing to survive the malformed thread\\\"\", \"rule\": null}]}"
+}

@@ -46,6 +46,16 @@
 - `review` takes the program name it prints and a fallback folder for the
   checklists; the gem's command behaves as before.
 - The advisor skill accepts `chief-of-staff:advisor` as well as `advisor`.
+- `evaluation/pr_review` has a second, harder set next to the twelve fixtures
+  (which reached 12/12): eight real cases from public history, replayed where
+  a known bug existed, with the later fix as ground truth and three near
+  misses. `run.rb` takes `--set fixtures|real|all` and `--checks`, scores
+  known `should`/`nit` problems apart from blockers, has an `estimate`
+  command that prices a run without calling a model, and stops before a
+  spend cap with `--max-usd`. First run on 2026-12-13 (logic check only, 32
+  calls, $5.94): 1 of 5 expected bugs reported as a blocker, 3 to 5 of 5
+  reported at their lines at any severity, no near miss flagged. The check
+  sees the real bugs but grades most of them `should`.
 - `pr_readiness_checker`'s description names the `readiness-to-merge` plugin
   for getting your own pull request ready, so the two point at each other.
 - New plugin `readiness-to-merge`: gets your own open pull request ready to

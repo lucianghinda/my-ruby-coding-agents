@@ -1,0 +1,18 @@
+{
+  "case": "agent_sessions_opencode_sqlite",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 33149,
+  "cost_usd": 0.309053,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 29679,
+    "cache_read_input_tokens": 1465,
+    "output_tokens": 3566
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No blocking bug found. Three should-level issues: an unescaped SQLite URI path, a test that cannot detect the sqlite3 require it claims to rule out, and a silent empty listing when only the legacy store exists.\", \"findings\": [{\"path\": \"lib/agent_sessions/adapters/opencode.rb\", \"line\": 188, \"severity\": \"should\", \"problem\": \"The database path goes into a SQLite URI filename without percent-encoding. With the URI flag set, SQLite ends the path at '?' or '#' and decodes '%HH' sequences, so some valid paths open a different file or fail to open.\", \"failure_scenario\": \"A user sets XDG_DATA_HOME=/Users/me/data#2 (or a directory whose name contains '?' or '%41'). opencode.db exists, so File.exist? passes. SQLite then parses the URI as the path '/Users/me/data' and fails with CantOpenException. That becomes UnreadableStore, although the store is perfectly readable.\", \"evidence\": \"\\\"file:#{db_path}?mode=ro\\\",\\n            flags: SQLite3::Constants::Open::READONLY | SQLite3::Constants::Open::URI\", \"rule\": null}, {\"path\": \"test/opencode_adapter_test.rb\", \"line\": 114, \"severity\": \"should\", \"problem\": \"test_absence_never_requires_sqlite claims to prove that an absent database never requires sqlite3. The test file already does `require \\\"sqlite3\\\"` at load time, so the library is always loaded and the test only checks for an empty result. A regression that calls require_sqlite! before the File.exist? check would still pass.\", \"failure_scenario\": \"Someone moves `require_sqlite!` above `return [].lazy unless File.exist?(db_path)` in #sessions. Every machine without the sqlite3 gem now gets MissingDependency even though opencode is not installed, and this test still passes because sqlite3 is already loaded by line 4 of the test file.\", \"evidence\": \"require \\\"sqlite3\\\"  (line 4) ... def test_absence_never_requires_sqlite\\n    with_home do |_home, env|\\n      assert_empty AgentSessions::Adapters::Opencode.new(env: env).sessions.force\", \"rule\": null}, {\"path\": \"lib/agent_sessions/adapters/opencode.rb\", \"line\": 55, \"severity\": \"should\", \"problem\": \"When opencode.db is absent, #sessions (and sessions_for_project and project_paths) return an empty result even if the declared legacy storage/ layer exists. Base treats silently returning no sessions as the gem's worst failure mode and raises instead when it cannot enumerate. An install from before v1.2.0 that was never migrated is reported as having zero sessions, with no error.\", \"failure_scenario\": \"A user on opencode older than v1.2.0 has ~/.local/share/opencode/storage/ full of sessions and no opencode.db. `verify` and `where` show the agent as installed (the legacy layer exists), but `sessions` returns [] and `projects` returns nothing, with no signal that sessions exist and were not read.\", \"evidence\": \"return [].lazy unless File.exist?(db_path)\", \"rule\": null}]}"
+}

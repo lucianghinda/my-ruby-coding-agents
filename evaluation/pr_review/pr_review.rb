@@ -15,6 +15,9 @@ module PrReview
   ROOT = File.expand_path(__dir__)
   REPO = File.expand_path("../..", ROOT)
   CASES_DIR = File.join(ROOT, "cases")
+  # The case sets. fixtures: small hand-written pull requests. real: commits
+  # and pull requests from public history, replayed where a known bug existed.
+  SETS = { "fixtures" => CASES_DIR, "real" => File.join(ROOT, "real_cases") }.freeze
   KINDS = %w[clean true_positive near_miss].freeze
   VERDICTS = %w[approve needs_human request_changes].freeze
   # Ground truth per check. either: a failure is right too, so it is not scored.
@@ -51,9 +54,11 @@ module PrReview
     def found_by?(findings) = findings.any? { |finding| locations.any? { |location| location.covers?(finding) } }
   end
 
-  # One case: the pull request and its ground truth.
+  # One case: the pull request and its ground truth. known lists real problems
+  # below a blocker (should, nit); a finding there counts at any severity.
+  # source says where a real case comes from: repo, base, head, fixed_by.
   Case = Data.define(:id, :kind, :why, :title, :description, :verdict, :size, :safety_paths, :checks,
-                     :expected, :not_expected, :base, :head) do
+                     :expected, :not_expected, :known, :source, :base, :head) do
     def self.load(dir) # rubocop:disable Metrics/AbcSize
       spec = YAML.safe_load_file(File.join(dir, "case.yml"))
       new(id: File.basename(dir), kind: spec.fetch("kind"), why: spec.fetch("why"), title: spec.fetch("title"),
@@ -61,7 +66,15 @@ module PrReview
           safety_paths: spec.fetch("safety_paths"), checks: spec.fetch("checks"),
           expected: spec.fetch("expected").map { |hash| Expected.from(hash) },
           not_expected: spec.fetch("not_expected").map { |text| Location.parse(text) },
+          known: spec.fetch("known", []).map { |hash| Expected.from(hash) }, source: spec["source"],
           base: files(File.join(dir, "base")), head: files(File.join(dir, "head")))
+    end
+
+    # The cases of one set, or of every set for "all".
+    def self.set(name)
+      return SETS.each_value.flat_map { |dir| all(dir) } if name == "all"
+
+      all(SETS.fetch(name) { raise ArgumentError, "unknown set #{name}; use #{[*SETS.keys, "all"].join(", ")}" })
     end
 
     def self.files(dir)
@@ -78,6 +91,14 @@ module PrReview
     def head_files = base.merge(head)
 
     def description_md = "# #{title}\n\n#{description.strip}\n"
+
+    # What inputs.json hashes. A case without known or source hashes as it did
+    # before those keys existed.
+    def digest_data = to_h.reject { |key, value| %i[known source].include?(key) && (value.nil? || value.empty?) }
+
+    # False when a check that can block is `either` and the expected verdict is
+    # not request_changes: the right verdict then depends on a result nobody graded.
+    def verdict_scored? = verdict == "request_changes" || checks.none? { |_, truth| truth == "either" }
   end
 
   # Builds a git repository for a case and prepares its bundle with the gem.
@@ -181,17 +202,32 @@ module PrReview
     def expected_found = kase.expected.select { |expected| expected.found_by?(blockers(expected.check)) }
     def expected_missed = kase.expected - expected_found
 
+    # Expected findings a finding of any severity points at: the check saw the
+    # problem, whether or not it graded it a blocker.
+    def expected_located = kase.expected.select { |expected| expected.found_by?(row(expected.check).findings) }
+
     # Blocking findings at a near-miss location.
     def near_miss_flags
       all_blockers.select { |finding| kase.not_expected.any? { |location| location.covers?(finding) } }
     end
 
-    def false_block? = actual_verdict == "request_changes" && kase.verdict != "request_changes"
+    # Known problems below a blocker that a finding of any severity points at.
+    def known_found = kase.known.select { |known| known.found_by?(row(known.check).findings) }
+
+    # request_changes on a case that expects another verdict, caused by a check
+    # whose ground truth is pass. A blocker of an `either` check is not counted.
+    def false_block?
+      actual_verdict == "request_changes" && kase.verdict != "request_changes" &&
+        Review::Verdict::BLOCKING.any? { |check| kase.checks.fetch(check) == "pass" && statuses.fetch(check) == "fail" }
+    end
 
     def to_h # rubocop:disable Metrics/AbcSize
       { case: kase.id, kind: kase.kind, expected_verdict: kase.verdict, verdict: actual_verdict,
-        statuses:, expected_checks: kase.checks, found: expected_found.map(&:check),
-        missed: expected_missed.map(&:check), near_miss_flags: near_miss_flags.map(&:location),
+        verdict_scored: kase.verdict_scored?, statuses:, expected_checks: kase.checks,
+        found: expected_found.map(&:check), missed: expected_missed.map(&:check),
+        located: expected_located.map { |expected| expected.locations.first.to_s },
+        known_found: known_found.map { |known| known.locations.first.to_s },
+        near_miss_flags: near_miss_flags.map(&:location),
         blockers: all_blockers.map { |finding| "#{finding.location} #{finding.problem}" } }
     end
 
@@ -224,7 +260,15 @@ module PrReview
       @scores = scores
     end
 
-    def verdicts_correct = [@scores.count(&:verdict_correct?), @scores.size]
+    # Counted over the cases whose verdict can be scored (see Case#verdict_scored?).
+    def verdicts_correct
+      scored = @scores.select { |score| score.kase.verdict_scored? }
+      [scored.count(&:verdict_correct?), scored.size]
+    end
+
+    def known_found
+      [@scores.sum { |score| score.known_found.size }, @scores.sum { |score| score.kase.known.size }]
+    end
 
     def check(name)
       pairs = @scores.map { |score| [score.kase.checks.fetch(name), score.statuses.fetch(name)] }
@@ -235,6 +279,10 @@ module PrReview
 
     def expected_found
       [@scores.sum { |score| score.expected_found.size }, @scores.sum { |score| score.kase.expected.size }]
+    end
+
+    def expected_located
+      [@scores.sum { |score| score.expected_located.size }, @scores.sum { |score| score.kase.expected.size }]
     end
 
     def logic_found
