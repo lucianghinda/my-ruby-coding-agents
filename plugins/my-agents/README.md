@@ -40,10 +40,11 @@ How it gets there:
 - When the memory fits, the agent gets its text. Claude Code passes at most 10,000 characters of a hook's context to an agent, so the script sends the text only when the whole context is at most 9,000 bytes. A longer file, or one that is not UTF-8, reaches the agent as its absolute path with "read this file first".
 - `@path` imports in a memory file are not expanded. When the text has one, the agent is told to read each imported file with the Read tool. Keep the local rules an agent must follow in the memory file itself, or import them from it.
 - Every agent's text also starts with one line that names its memory file by `$NOTES_FOLDER`, for the case where no hook ran. An agent without the Bash tool cannot resolve `$NOTES_FOLDER`; it then goes on without its memory.
-- Without `NOTES_FOLDER`, without the file or with an empty file, the agent gets one line: "You have no memory file in the notes folder. Do not look for one." That saves the lookup the line above asks for.
+- Without the file, the agent gets one line: "You have no memory file yet (it would be `<path>`). Do not look for one now." That saves the lookup the line above asks for, and "yet" is meant: add the file at that path and the agent gets it the next time it starts. Without `NOTES_FOLDER` the line names the file as `$NOTES_FOLDER/context/agents/<name>.md` and says the variable is not set. An empty or unreadable file gives "Your memory file `<path>` is empty. Continue without it." (or "cannot be read"). The hook never writes a memory file, and the agent is not told to: you write it, or a retro skill does with your OK.
+- When `$NOTES_FOLDER/context/index.md` exists and is not empty, the agent also gets one more line, with or without a memory file of its own: "The rules shared by all agents are in `<path>`. Read this file fully with the Read tool, and each file it imports with an `@path` line, before anything else." It is the path, not the text, so the shared rules do not use the 9,000 bytes; the agent spends one Read on it.
 - The hook never stops an agent: it always exits 0, and on bad input or any error it prints nothing. The name must be a plain agent name (lowercase letters, digits, hyphens), so it cannot point outside `context/agents/`.
 
-What the plugin does not do, and the gem's install does: it does not check that the agent read an imported file or a long memory file (the gem's hooks deny other tools until it has), and it does not load the shared `context/index.md`, which reaches a session only through the import the gem writes into `CLAUDE.md`.
+What the plugin does not do, and the gem's install does: it does not check that the agent read an imported file, a long memory file or `context/index.md` (the gem's hooks deny other tools until it has read its memory), and its hook reaches sub-agents only. A main session gets the shared `context/index.md` through the import the gem writes into `CLAUDE.md`.
 
 The hook is written for Claude Code. In Codex the plugin ships no agents, so no agent type starts with `my-agents:` and the script prints nothing. Whether Codex lists this hook for review was not checked.
 
@@ -71,7 +72,7 @@ A test fails when a committed file differs from what the generator produces.
 If you also ran `my-ruby-coding-agents install`, you have two copies of each agent. The plugin name is namespaced, so neither hides the other: in a test with Claude Code, a project with `.claude/agents/rails-implementer.md` and this plugin listed both `rails-implementer` and `my-agents:rails-implementer`. The two copies can drift apart after an upgrade of one of them, and the lead may pick either. Use one way:
 
 - the plugin, when you want the agents and the skills without installing the gem;
-- the gem, when you want hooks that check each agent read its memory, the shared `context/index.md`, your own models, Codex agents or the delegation guide in `AGENTS.md` and `CLAUDE.md`.
+- the gem, when you want hooks that check each agent read its memory, the shared `context/index.md` in the main session, your own models, Codex agents or the delegation guide in `AGENTS.md` and `CLAUDE.md`.
 
 ## Codex
 

@@ -6,8 +6,12 @@
   gem's memory line names, and passes its text to the agent; a file over 9,000
   bytes is passed as its path with "read this file first". Each plugin agent
   also starts with one line that names its memory file. The hook needs `ruby`
-  on the `PATH`, tells an agent with no memory file that it has none, and never
-  stops an agent. The files `install` writes do not change.
+  on the `PATH` and never stops an agent. An agent with no memory file is told
+  "You have no memory file yet (it would be `<path>`). Do not look for one
+  now.", so it skips the lookup and you see where to add the file. When
+  `$NOTES_FOLDER/context/index.md` exists, the agent also gets its path with
+  "read this file", with or without a memory file of its own. The files
+  `install` writes do not change.
 - `review next` names both forms of the reviewer agent: `pr-reviewer`, and
   `my-agents:pr-reviewer` for the Claude Code plugin.
 - README: Codex loads a project's `.codex/agents` only in a trusted project.

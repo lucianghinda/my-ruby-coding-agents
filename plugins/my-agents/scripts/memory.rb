@@ -12,8 +12,13 @@
 # and tells the agent to read the file first.
 #
 # A plugin agent with no memory to read (no NOTES_FOLDER, no file, an empty
-# file) gets one line that says so. Its instructions tell it to look for the
-# file when it was given nothing, and this line saves that lookup.
+# file) gets one line that says so and names where the file would be, so the
+# user can add it later. The agent's instructions tell it to look for the file
+# when it was given nothing, and this line saves that lookup.
+#
+# When $NOTES_FOLDER/context/index.md exists, the agent also gets its path
+# with "read this file", with or without a memory file of its own. The path
+# costs a few bytes; the text of the file would use up the limit below.
 #
 # A hook must never stop an agent: for another agent type, a name that is not
 # a plain agent name, bad input or any error, the script prints nothing. It
@@ -37,7 +42,6 @@ class AgentMemory
   IMPORT = %r{(?:^|\s)@\S*[/.]\S}.freeze
   IMPORTS = "A line with `@path` in it imports another file (a relative path starts at the memory file's " \
             "folder). Read each imported file fully with the Read tool before anything else."
-  NONE = "You have no memory file in the notes folder. Do not look for one."
 
   def initialize(input, env)
     @input = input.is_a?(Hash) ? input : {}
@@ -53,20 +57,12 @@ class AgentMemory
   end
 
   # The text for a plugin agent: its memory, where to read it, or that it has
-  # none. nil for any other agent.
+  # none yet; then where the shared rules are. nil for any other agent.
   def context
     return nil unless name
 
-    path = file
-    return NONE unless path
-    return pointer(path) if File.size(path) > LIMIT
-
-    memory = File.read(path, mode: "rb").force_encoding(Encoding::UTF_8)
-    return pointer(path) unless memory.valid_encoding?
-    return NONE if memory.strip.empty?
-
-    inline = inline(path, memory)
-    inline.bytesize > LIMIT ? pointer(path) : inline
+    shared = shared_rules
+    [memory(shared ? LIMIT - shared.bytesize - 2 : LIMIT), shared].compact.join("\n\n")
   end
 
   private
@@ -80,23 +76,67 @@ class AgentMemory
     @name = NAME.match?(short) ? short : nil
   end
 
-  # The memory file's absolute path, or nil when there is none to read.
-  def file
-    return nil if @notes.empty?
+  # The memory part: the text when it takes at most limit bytes with its
+  # first line, else the path to read.
+  def memory(limit)
+    return none unless File.file?(file)
+    return unused("cannot be read") unless File.readable?(file)
+    return pointer if File.size(file) > limit
 
-    path = File.join(File.expand_path(@notes), "context", "agents", "#{name}.md")
-    File.file?(path) && File.readable?(path) ? path : nil
+    text = File.read(file, mode: "rb").force_encoding(Encoding::UTF_8)
+    text.valid_encoding? ? fitting(text, limit) : pointer
   end
 
-  def inline(path, memory)
-    lines = ["Your memory, from #{path}. It extends your instructions; follow it.",
-             (IMPORTS if memory.match?(IMPORT)), "", memory.strip]
+  # text with its first line when both fit in limit bytes, else the path.
+  def fitting(text, limit)
+    return unused("is empty") if text.strip.empty?
+
+    inline = inline(text)
+    inline.bytesize > limit ? pointer : inline
+  end
+
+  # The file is there and gives the agent nothing.
+  def unused(why)
+    "Your memory file `#{file}` #{why}. Continue without it."
+  end
+
+  # The notes folder's context folder as an absolute path, or nil without NOTES_FOLDER.
+  def context_folder
+    @notes.empty? ? nil : File.join(File.expand_path(@notes), "context")
+  end
+
+  # Where the agent's memory file is, or would be.
+  def file
+    @file ||= File.join(context_folder || "$NOTES_FOLDER/context", "agents", "#{name}.md")
+  end
+
+  # There is no memory file yet. The line names its place, so the user can add it later.
+  def none
+    return "You have no memory file yet (it would be `#{file}`). Do not look for one now." if context_folder
+
+    "You have no memory file yet (it would be `#{file}`, and `NOTES_FOLDER` is not set). Do not look for one now."
+  end
+
+  def inline(text)
+    lines = ["Your memory, from #{file}. It extends your instructions; follow it.",
+             (IMPORTS if text.match?(IMPORT)), "", text.strip]
     lines.compact.join("\n")
   end
 
-  def pointer(path)
-    "Your memory is in #{path}. It is too long to include here. Read this file first, fully, with the Read " \
+  def pointer
+    "Your memory is in #{file}. It is too long to include here. Read this file first, fully, with the Read " \
       "tool, before anything else. #{IMPORTS}"
+  end
+
+  # Where the rules shared by all agents are, or nil when the notes folder has no such file.
+  def shared_rules
+    return nil unless context_folder
+
+    index = File.join(context_folder, "index.md")
+    return nil unless File.file?(index) && File.readable?(index) && !File.zero?(index)
+
+    "The rules shared by all agents are in `#{index}`. Read this file fully with the Read tool, and each file " \
+      "it imports with an `@path` line, before anything else."
   end
 end
 

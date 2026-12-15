@@ -42,7 +42,7 @@ module MyRubyCodingAgents
     # agent resolves NOTES_FOLDER itself.
     def memory_line(name)
       "Your memory file is `$NOTES_FOLDER/context/agents/#{name}.md`. When you start as a sub-agent, a hook of " \
-        "this plugin gives you its text, or its path when the text is long, or tells you that you have none. If " \
+        "this plugin gives you its text, or its path when the text is long, or tells you that you have none yet. If " \
         "you received none of these, read that file yourself, fully, and each file it imports with an `@path` " \
         "line, before anything else. If `NOTES_FOLDER` is not set or you cannot find the file, continue without it."
     end
