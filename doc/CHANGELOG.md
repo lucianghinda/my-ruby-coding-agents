@@ -53,9 +53,10 @@
   need the new prefix.
 - The `advisor` skill accepts `my-agents:advisor` in place of
   `chief-of-staff:advisor`.
-- Plugin versions: `my-agents` 0.3.1 (0.2.0 had the new plugin name only,
-  0.3.0 the `route` skill and the full agent names; it was `chief-of-staff`
-  0.1.2), `advisor` 0.1.2, `change-workflow` 0.3.2, `pr-watch` 0.1.1 and
+- Plugin versions: `my-agents` 0.4.0 (0.2.0 had the new plugin name only,
+  0.3.0 the `route` skill and the full agent names, 0.3.1 the full names in
+  its README, 0.4.0 the memory hook and `agent_body.rb`; it was
+  `chief-of-staff` 0.1.2), `advisor` 0.1.2, `change-workflow` 0.3.2, `pr-watch` 0.1.1 and
   `readiness-to-merge` 0.2.1.
 - **Breaking:** every agent name uses hyphens, not underscores:
   `rails-implementer`, `chief-of-staff`, `pr-reviewer` and so on (15 of the
