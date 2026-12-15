@@ -12,6 +12,8 @@
   need the new prefix.
 - The `advisor` skill accepts `my-agents:advisor` in place of
   `chief-of-staff:advisor`.
+- Plugin versions: `my-agents` 0.2.0 (was `chief-of-staff` 0.1.2) and
+  `advisor` 0.1.2.
 
 ## [0.9.0] - 2026-12-15
 

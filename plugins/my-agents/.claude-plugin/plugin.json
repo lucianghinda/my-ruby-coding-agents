@@ -1,6 +1,6 @@
 {
   "name": "my-agents",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "The Ruby and Rails agent team as a plugin: chief_of_staff (main focus, week plan, log, update and showcase drafts, \"what now\"), the explorers, implementers, reviewers and advisor, plus a chief-of-staff skill that routes a request to the right agent, a pr-review skill with the review script (plain Ruby, no gem), both checklists and a setup check. Generated from the gem's templates and code. Drafts only; never sends, posts, pushes or merges.",
   "author": { "name": "Lucian Ghinda" },
   "repository": "https://github.com/lucianghinda/my-ruby-coding-agents",

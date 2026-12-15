@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "my-agents",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "The chief-of-staff skill: routes a Ruby or Rails request to the right agent and keeps the week's main focus, week plan, log, update and showcase drafts; plus pr-review and setup. In Codex the plugin carries the skills only; install the agents with `my-ruby-coding-agents install`. Drafts only; never sends, posts, pushes or merges.",
   "license": "MIT",
   "repository": "https://github.com/lucianghinda/my-ruby-coding-agents",
