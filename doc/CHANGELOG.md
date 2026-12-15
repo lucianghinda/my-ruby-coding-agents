@@ -3,14 +3,16 @@
 - The `my-agents` plugin gives its agents their memory at run time. A
   `SubagentStart` hook (`hooks/hooks.json`, `scripts/memory.rb`, matcher
   `^my-agents:`) reads `$NOTES_FOLDER/context/agents/<name>.md`, the file the
-  gem's memory line names, and passes its text to the agent; a file over 9,000
-  bytes is passed as its path with "read this file first". Each plugin agent
-  also starts with one line that names its memory file. The hook needs `ruby`
-  on the `PATH` and never stops an agent. An agent with no memory file is told
+  gem's memory line names, and passes its text to the agent. What it cannot
+  pass as text it passes as a list of absolute paths with "read each of these
+  files fully with the Read tool" before the task: a memory file over 9,000
+  bytes, each file the memory imports with `@path` (nested imports too), and
+  `$NOTES_FOLDER/context/index.md` with its imports when that file exists,
+  with or without a memory file of the agent's own. Each plugin agent also
+  starts with one line that names its memory file. The hook needs `ruby` on
+  the `PATH` and never stops an agent. An agent with no memory file is told
   "You have no memory file yet (it would be `<path>`). Do not look for one
-  now.", so it skips the lookup and you see where to add the file. When
-  `$NOTES_FOLDER/context/index.md` exists, the agent also gets its path with
-  "read this file", with or without a memory file of its own. The files
+  now.", so it skips the lookup and you see where to add the file. The files
   `install` writes do not change.
 - `review next` names both forms of the reviewer agent: `pr-reviewer`, and
   `my-agents:pr-reviewer` for the Claude Code plugin.

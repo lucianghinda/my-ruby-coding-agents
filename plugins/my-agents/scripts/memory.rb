@@ -7,18 +7,27 @@
 #   memory.rb   (hook JSON on stdin; `agent_type` is `my-agents:<name>`)
 #
 # The memory file is $NOTES_FOLDER/context/agents/<name>.md, the same file
-# the gem's memory line names. When the file fits, the hook passes its text
-# to the agent as additional context; when it is too long, it passes the path
-# and tells the agent to read the file first.
+# the gem's memory line names. The text the agent gets has two parts.
 #
-# A plugin agent with no memory to read (no NOTES_FOLDER, no file, an empty
-# file) gets one line that says so and names where the file would be, so the
-# user can add it later. The agent's instructions tell it to look for the file
-# when it was given nothing, and this line saves that lookup.
+# First, when there is any, the list of files the agent must read before its
+# task, each as an absolute path:
 #
-# When $NOTES_FOLDER/context/index.md exists, the agent also gets its path
-# with "read this file", with or without a memory file of its own. The path
-# costs a few bytes; the text of the file would use up the limit below.
+# - the memory file itself, when its text is over the limit or is not UTF-8;
+# - each file the memory imports with an `@path` line;
+# - $NOTES_FOLDER/context/index.md, the rules shared by all agents, when it
+#   exists, with or without a memory file, and each file it imports.
+#
+# These are paths and never text, so they do not use up the limit. The list
+# comes first because in live runs an agent read the files more often with
+# the list before the memory text than after it.
+#
+# Then one of:
+#
+# - the memory text, after one line that names the file;
+# - one line that says there is no memory file yet and names where it would
+#   be, so the user can add it later (no NOTES_FOLDER, no file), or that the
+#   file is empty or cannot be read. The agent's instructions tell it to look
+#   for the file when it was given nothing, and this line saves that lookup.
 #
 # A hook must never stop an agent: for another agent type, a name that is not
 # a plain agent name, bad input or any error, the script prints nothing. It
@@ -27,9 +36,62 @@
 # Standard library only; runs on Ruby 2.6 and later, since it runs with
 # whatever `ruby` is on PATH when the hook fires.
 
-require "json"
+# Finds the files an `@path` import pulls in, the way Claude Code reads them:
+# `@path` at the start of a line or after a space, outside code spans and
+# fenced code blocks, relative to the importing file, absolute or with `~`,
+# at most four imports deep. An import that is not a readable file is left out.
+class AgentMemoryImports
+  FENCE = /\A\s*(```|~~~)/.freeze
+  TOKEN = /(?:\A|(?<=\s))@(\S+)/.freeze
+  CODE_SPAN = /`[^`]*`/.freeze
+  TRAILING = /[.,;:!?)\]]+\z/.freeze
+  MAX_DEPTH = 4
 
-# Finds one agent's memory file and builds the context the hook returns.
+  # The absolute paths of the files root imports, and the files those import.
+  def self.of(root)
+    found = []
+    queue = [[root, 0]]
+    until queue.empty?
+      path, depth = queue.shift
+      new = depth < MAX_DEPTH ? references(path) - found - [root] : []
+      found.concat(new)
+      queue.concat(new.map { |file| [file, depth + 1] })
+    end
+    found
+  end
+
+  # The files the lines of path outside fenced code blocks import.
+  def self.references(path)
+    text = File.read(path, mode: "rb").force_encoding(Encoding::UTF_8)
+    return [] unless text.valid_encoding?
+
+    prose(text).flat_map { |line| line.gsub(CODE_SPAN, "").scan(TOKEN) }.map { |ref,| resolve(ref, path) }.compact.uniq
+  rescue SystemCallError
+    []
+  end
+
+  # The lines outside fenced code blocks.
+  def self.prose(text)
+    fenced = false
+    text.each_line.reject do |line|
+      fence = line.match?(FENCE)
+      fenced = !fenced if fence
+      fence || fenced
+    end
+  end
+
+  def self.resolve(ref, from)
+    ref = ref.sub(TRAILING, "")
+    return nil unless ref.include?("/") || ref.include?(".")
+
+    file = ref.start_with?("~") ? File.expand_path(ref) : File.expand_path(ref, File.dirname(from))
+    File.file?(file) && File.readable?(file) ? file : nil
+  rescue ArgumentError
+    nil
+  end
+end
+
+# Builds the text one agent gets about its memory and the shared rules.
 class AgentMemory
   PREFIX = "my-agents:"
   # A plain agent name: no slash, no dot, so it cannot leave context/agents.
@@ -38,67 +100,36 @@ class AgentMemory
   # additional context. The whole context stays under this many bytes: a byte
   # count is never lower than a character count, and it leaves a margin.
   LIMIT = 9_000
-  # An `@path` import, as Claude Code writes them: at a line start or after a space.
-  IMPORT = %r{(?:^|\s)@\S*[/.]\S}.freeze
-  IMPORTS = "A line with `@path` in it imports another file (a relative path starts at the memory file's " \
-            "folder). Read each imported file fully with the Read tool before anything else."
+  READ = "Before you start the task, read each of these files fully with the Read tool, even when the task is " \
+         "small or says to do nothing else. They are part of your instructions; reading them is part of starting " \
+         "up, not part of the task."
 
-  def initialize(input, env)
-    @input = input.is_a?(Hash) ? input : {}
-    @notes = env["NOTES_FOLDER"].to_s
+  # The agent's name without the plugin prefix (`my-agents:debugger` gives
+  # `debugger`), or nil when type is not an agent of this plugin.
+  def self.short_name(type)
+    type = type.to_s
+    short = type.start_with?(PREFIX) ? type[PREFIX.length..] : ""
+    NAME.match?(short) ? short : nil
   end
 
-  # The hook output, or nil when there is nothing to give.
-  def output
-    text = context
-    return nil unless text
-
-    { "hookSpecificOutput" => { "hookEventName" => "SubagentStart", "additionalContext" => text } }
+  # name is the short agent name.
+  def initialize(name, env)
+    @name = name.to_s
+    # A path is bytes. In a plain C locale Ruby tags it as ASCII, and joining
+    # it with UTF-8 memory text would raise for a folder with a non-ASCII name.
+    @notes = env["NOTES_FOLDER"].to_s.dup.force_encoding(Encoding::UTF_8)
   end
 
-  # The text for a plugin agent: its memory, where to read it, or that it has
-  # none yet; then where the shared rules are. nil for any other agent.
+  # The text for the agent: the files to read first, then its memory or the
+  # line that says why it has none. nil when the name is not a plain agent name.
   def context
-    return nil unless name
+    return nil unless NAME.match?(@name)
 
-    shared = shared_rules
-    [memory(shared ? LIMIT - shared.bytesize - 2 : LIMIT), shared].compact.join("\n\n")
+    first, reads = parts(load, imported + shared)
+    [(["#{READ}\n", *reads].join("\n") unless reads.empty?), first].compact.join("\n\n")
   end
 
   private
-
-  # The agent's name without the plugin prefix, or nil for any other agent.
-  def name
-    return @name if defined?(@name)
-
-    type = @input["agent_type"].to_s
-    short = type.start_with?(PREFIX) ? type[PREFIX.length..] : ""
-    @name = NAME.match?(short) ? short : nil
-  end
-
-  # The memory part: the text when it takes at most limit bytes with its
-  # first line, else the path to read.
-  def memory(limit)
-    return none unless File.file?(file)
-    return unused("cannot be read") unless File.readable?(file)
-    return pointer if File.size(file) > limit
-
-    text = File.read(file, mode: "rb").force_encoding(Encoding::UTF_8)
-    text.valid_encoding? ? fitting(text, limit) : pointer
-  end
-
-  # text with its first line when both fit in limit bytes, else the path.
-  def fitting(text, limit)
-    return unused("is empty") if text.strip.empty?
-
-    inline = inline(text)
-    inline.bytesize > limit ? pointer : inline
-  end
-
-  # The file is there and gives the agent nothing.
-  def unused(why)
-    "Your memory file `#{file}` #{why}. Continue without it."
-  end
 
   # The notes folder's context folder as an absolute path, or nil without NOTES_FOLDER.
   def context_folder
@@ -107,7 +138,34 @@ class AgentMemory
 
   # Where the agent's memory file is, or would be.
   def file
-    @file ||= File.join(context_folder || "$NOTES_FOLDER/context", "agents", "#{name}.md")
+    @file ||= File.join(context_folder || "$NOTES_FOLDER/context", "agents", "#{@name}.md")
+  end
+
+  # What the memory file holds: its text, or the reason there is no text to give.
+  def load
+    return :none unless File.file?(file)
+    return :unreadable unless File.readable?(file)
+
+    text = File.read(file, mode: "rb").force_encoding(Encoding::UTF_8)
+    return :not_utf8 unless text.valid_encoding?
+
+    text.strip.empty? ? :empty : text.strip
+  end
+
+  # The first lines and the list of files to read, for what load returned.
+  # later is the list without the memory file.
+  def parts(memory, later)
+    case memory
+    when :none then [none, later]
+    when :unreadable then ["Your memory file `#{file}` cannot be read. Continue without it.", later]
+    when :empty then ["Your memory file `#{file}` is empty. Continue without it.", later]
+    when :not_utf8 then [nil, ["- `#{file}`: your memory, not included here because it is not UTF-8 text", *later]]
+    else
+      inline = inline(memory)
+      return [inline, later] if fits?(inline, later)
+
+      [nil, ["- `#{file}`: your memory, too long to include here", *later]]
+    end
   end
 
   # There is no memory file yet. The line names its place, so the user can add it later.
@@ -118,34 +176,48 @@ class AgentMemory
   end
 
   def inline(text)
-    lines = ["Your memory, from #{file}. It extends your instructions; follow it.",
-             (IMPORTS if text.match?(IMPORT)), "", text.strip]
-    lines.compact.join("\n")
+    "Your memory is below: the full text of `#{file}`. It extends your instructions; follow it. Do not read " \
+      "that file again.\n\n#{text}"
   end
 
-  def pointer
-    "Your memory is in #{file}. It is too long to include here. Read this file first, fully, with the Read " \
-      "tool, before anything else. #{IMPORTS}"
+  # Whether the memory text and the list after it stay within the limit.
+  def fits?(inline, later)
+    list = later.empty? ? 0 : READ.bytesize + later.sum { |line| line.bytesize + 1 } + 3
+    inline.bytesize + list <= LIMIT
   end
 
-  # Where the rules shared by all agents are, or nil when the notes folder has no such file.
-  def shared_rules
-    return nil unless context_folder
+  def imported
+    return [] unless context_folder
 
-    index = File.join(context_folder, "index.md")
-    return nil unless File.file?(index) && File.readable?(index) && !File.zero?(index)
+    (AgentMemoryImports.of(file) - [index]).map { |path| "- `#{path}`: imported by your memory" }
+  end
 
-    "The rules shared by all agents are in `#{index}`. Read this file fully with the Read tool, and each file " \
-      "it imports with an `@path` line, before anything else."
+  # The file with the rules shared by all agents, or nil when the notes folder has none.
+  def index
+    path = File.join(context_folder.to_s, "index.md")
+    context_folder && File.file?(path) && !File.zero?(path) && File.readable?(path) ? path : nil
+  end
+
+  # The rules shared by all agents and the files they import. A file the
+  # memory imports too is listed once, above.
+  def shared
+    return [] unless index
+
+    more = AgentMemoryImports.of(index) - AgentMemoryImports.of(file) - [file]
+    ["- `#{index}`: the rules shared by all agents", *more.map { |path| "- `#{path}`: imported by the shared rules" }]
   end
 end
 
 if $PROGRAM_NAME == __FILE__
   begin
-    raw = $stdin.read.to_s
-    result = AgentMemory.new(JSON.parse(raw), ENV).output
-    puts JSON.generate(result) if result
-  rescue StandardError
+    require "json"
+    input = JSON.parse($stdin.read.to_s)
+    name = AgentMemory.short_name(input["agent_type"]) if input.is_a?(Hash)
+    text = AgentMemory.new(name, ENV).context if name
+    if text
+      puts JSON.generate("hookSpecificOutput" => { "hookEventName" => "SubagentStart", "additionalContext" => text })
+    end
+  rescue StandardError, ScriptError
     # Stay quiet: the agent starts anyway, and its own instructions name the memory file.
   end
   exit 0

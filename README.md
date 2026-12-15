@@ -501,11 +501,12 @@ memory line still works but the hooks are skipped.
 
 The `my-agents` plugin reads the same memory files without `install`. Its
 `SubagentStart` hook gives each `my-agents:<name>` agent the text of
-`$NOTES_FOLDER/context/agents/<name>.md` when it starts, or the path when the
-file is longer than about 9,000 bytes. When `context/index.md` exists, the
-agent also gets its path with "read this file". The plugin does not check
-that the agent read a file it was pointed to, and its hook reaches sub-agents
-only, not the main session. See
+`$NOTES_FOLDER/context/agents/<name>.md` when it starts. What it cannot give
+as text it gives as a list of paths to read first: a memory file longer than
+about 9,000 bytes, each file the memory imports, and `context/index.md` with
+its imports when that file exists. The plugin does not check that the agent
+read the listed files, and its hook reaches sub-agents only, not the main
+session. See
 [plugins/my-agents/README.md](plugins/my-agents/README.md).
 
 Codex has the memory line only. Codex hooks can tell which agent is running,
