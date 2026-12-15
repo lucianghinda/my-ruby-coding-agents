@@ -14,6 +14,14 @@
   "You have no memory file yet (it would be `<path>`). Do not look for one
   now.", so it skips the lookup and you see where to add the file. The files
   `install` writes do not change.
+- The `my-agents` plugin has `scripts/agent_body.rb <name>`: it prints the
+  instructions of one plugin agent (the text after the frontmatter, with the
+  plugin's folder in place of `${CLAUDE_PLUGIN_ROOT}`), for a script that
+  starts a session with `claude --append-system-prompt`. It accepts
+  `chief-of-staff` and `my-agents:chief-of-staff`, lists the names with
+  `--list` or no argument, and exits 1 with the names on stderr for an unknown
+  name. The plugin README shows how a script finds the installed plugin with
+  `claude plugin list --json`.
 - `review next` names both forms of the reviewer agent: `pr-reviewer`, and
   `my-agents:pr-reviewer` for the Claude Code plugin.
 - README: Codex loads a project's `.codex/agents` only in a trusted project.

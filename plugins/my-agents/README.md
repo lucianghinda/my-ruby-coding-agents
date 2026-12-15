@@ -24,6 +24,7 @@ Then run `/my-agents:setup` in Claude Code. It checks Ruby, the review script, t
 - `hooks/hooks.json` and `scripts/memory.rb`: give each agent its memory from the notes folder when it starts. See Agent memory below.
 - `change-workflow`: not in this folder; a separate plugin in the same marketplace that this one depends on.
 - `checklists/`: `design-checklist.md` and `rails-risk-checklists.md`. The agents look for each one in `$NOTES_FOLDER/context/`, then in the project's `docs/`, then here. `review.rb prepare` reads the notes folder and the project's `docs/` (as of the base commit) and uses the plugin's copy only for a checklist neither has.
+- `scripts/agent_body.rb`: prints one agent's instructions, for a script that starts a session with them. See Start a session as one agent below.
 
 In Claude Code the agents are named `my-agents:<name>`, for example `my-agents:rails-implementer` (`@agent-my-agents:rails-implementer` to call one yourself), and the skills are `/my-agents:route`, `/my-agents:pr-review` and `/my-agents:setup`. Claude Code rejects the short name of a plugin agent (`rails-implementer`), so a prompt, a skill or a script that starts one must use the full name.
 
@@ -74,6 +75,33 @@ If you also ran `my-ruby-coding-agents install`, you have two copies of each age
 
 - the plugin, when you want the agents and the skills without installing the gem;
 - the gem, when you want hooks that check each agent read its memory, the shared `context/index.md` in the main session, your own models, Codex agents or the delegation guide in `AGENTS.md` and `CLAUDE.md`.
+
+## Start a session as one agent
+
+A launcher script can start a main session that works as one of the agents, for example one terminal tab per agent. A script cannot read the agent from `.claude/agents/`, because the plugin writes no file there. `scripts/agent_body.rb` prints the agent's instructions instead:
+
+```sh
+ruby scripts/agent_body.rb chief-of-staff            # the text after the frontmatter
+ruby scripts/agent_body.rb my-agents:chief-of-staff  # the full name works too
+ruby scripts/agent_body.rb --list                    # the agent names, one per line
+```
+
+An unknown name prints the names on stderr and exits 1. The script needs only the standard library and runs on Ruby 2.6 or newer. It replaces `${CLAUDE_PLUGIN_ROOT}` in the text with the plugin's folder, since Claude Code does that only for an agent it loads from the plugin, and it leaves out the generator's marker line.
+
+The installed plugin sits in a folder whose path has the version in it (`~/.claude/plugins/cache/<marketplace>/my-agents/<version>/`), so do not write that path into a script. Ask Claude Code where the plugin is: `claude plugin list --json` gives each installed plugin's `installPath`.
+
+```sh
+root=$(claude plugin list --json | ruby -rjson -e '
+  plugin = JSON.parse($stdin.read).find { |p| p["id"] == "my-agents@my-ruby-coding-agents" && p["enabled"] }
+  puts plugin["installPath"] if plugin')
+[ -n "$root" ] || { echo "the my-agents plugin is not installed" >&2; exit 1; }
+
+claude -n chief-of-staff --append-system-prompt "$(ruby "$root/scripts/agent_body.rb" chief-of-staff)"
+```
+
+The `id` is `<plugin>@<marketplace>`; change it when you added the marketplace under another name. With a checkout of this repository loaded through `--plugin-dir`, use `plugins/my-agents` in the checkout as the root.
+
+A session started this way is a main session, not a sub-agent. It gets the agent's text, but not the frontmatter: the model, the effort and the tool list in it do not apply. In its text the other agents keep their full names (`my-agents:rails-implementer`), so the plugin must be enabled for the session to start them.
 
 ## Codex
 
