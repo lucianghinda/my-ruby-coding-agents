@@ -40,6 +40,9 @@ class TestAdvisorHook < Minitest::Test
       worktree = File.join(dir, "worktree")
       Dir.mkdir(repo)
       git(repo, "init", "-q")
+      # Without this, `git commit` starts a detached maintenance run that can still
+      # hold a lock file when mktmpdir deletes the repo.
+      git(repo, "config", "maintenance.auto", "false")
       git(repo, "-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "--allow-empty", "-qm",
           "initial")
       git(repo, "worktree", "add", "-q", "-b", "advisor-test", worktree)
