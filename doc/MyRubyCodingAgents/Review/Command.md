@@ -10,8 +10,8 @@ decide the verdict.
 
 ## Constants
 ### `PROGRAM` <a id="constant-PROGRAM"></a> <a id="PROGRAM-constant"></a>
-How the gem runs this command. The chief-of-staff plugin's script passes its
-own `ruby <path>` instead.
+How the gem runs this command. The my-agents plugin's script passes its own
+`ruby <path>` instead.
 
 ### `USAGE` <a id="constant-USAGE"></a> <a id="USAGE-constant"></a>
 Not documented.

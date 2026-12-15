@@ -35,21 +35,21 @@ end
 # Plugin skills with scripts keep their own Minitest suites next to them.
 desc "Run the plugin skills' own tests"
 task :skills do
-  Dir[File.join(ROOT, "plugins/{change-workflow,chief-of-staff}/skills/*/test/*_test.rb")].each do |file|
+  Dir[File.join(ROOT, "plugins/{change-workflow,my-agents}/skills/*/test/*_test.rb")].each do |file|
     sh RbConfig.ruby, "-I#{File.dirname(file)}", file
   end
 end
 
-# The chief-of-staff plugin ships the bundled agents, the review script and
+# The my-agents plugin ships the bundled agents, the review script and
 # the two checklists. They are generated from templates/agents/,
 # lib/my_ruby_coding_agents/review/ and docs/, and committed; a test fails
 # when they drift.
-desc "Render the bundled agents, review script and checklists into the chief-of-staff plugin"
+desc "Render the bundled agents, review script and checklists into the my-agents plugin"
 task :plugin_agents do
   $LOAD_PATH.unshift(File.join(ROOT, "lib"))
   require "my_ruby_coding_agents"
 
-  plugin = File.join(ROOT, "plugins/chief-of-staff")
+  plugin = File.join(ROOT, "plugins/my-agents")
   removed = MyRubyCodingAgents::PluginAgents.write(File.join(plugin, "agents")) +
             MyRubyCodingAgents::PluginFiles.write(plugin)
   puts "wrote #{plugin}#{" (removed #{removed.join(", ")})" unless removed.empty?}"

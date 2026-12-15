@@ -11,7 +11,7 @@ module MyRubyCodingAgents
     ROUTING_PLACEHOLDER = "{{model_routing}}"
 
     # The words for the placeholders in the agent templates, as `install` writes
-    # them. The chief-of-staff plugin renders the same templates with its own
+    # them. The my-agents plugin renders the same templates with its own
     # words (PluginAgents::TEXT).
     TEXT = {
       "review" => "my-ruby-coding-agents review",

@@ -1,5 +1,20 @@
 ## [Unreleased]
 
+- **Breaking:** the `chief-of-staff` plugin is now named `my-agents`, in
+  `plugins/my-agents`. Its agents are `my-agents:<name>` (they were
+  `chief-of-staff:<name>`) and its skills are `/my-agents:chief-of-staff`,
+  `/my-agents:pr-review` and `/my-agents:setup`. The install command is
+  `claude plugin install my-agents@my-ruby-coding-agents`. The Claude Code
+  marketplace has a `renames` entry, so an installed `chief-of-staff` moves
+  to `my-agents` when the marketplace updates. Codex has no such entry: in
+  Codex, remove `chief-of-staff` and install `my-agents`. Prompts, settings
+  and scripts that name `chief-of-staff:<agent>` or `/chief-of-staff:<skill>`
+  need the new prefix.
+- The `advisor` skill accepts `my-agents:advisor` in place of
+  `chief-of-staff:advisor`.
+- Plugin versions: `my-agents` 0.2.0 (was `chief-of-staff` 0.1.2) and
+  `advisor` 0.1.2.
+
 ## [0.9.0] - 2026-12-15
 
 - `review verdict` no longer hides a known blocker: when a logical

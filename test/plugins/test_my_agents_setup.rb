@@ -5,10 +5,10 @@ require "open3"
 require "rbconfig"
 require "tmpdir"
 
-# Runs the chief-of-staff setup check the way the skill does, with a fake
+# Runs the my-agents setup check the way the skill does, with a fake
 # `claude` on PATH.
-class TestChiefOfStaffSetup < Minitest::Test
-  PLUGIN = File.expand_path("../../plugins/chief-of-staff", __dir__)
+class TestMyAgentsSetup < Minitest::Test
+  PLUGIN = File.expand_path("../../plugins/my-agents", __dir__)
   SCRIPT = File.join(PLUGIN, "skills/setup/scripts/check.rb")
   CHANGE_WORKFLOW = '[{"id": "change-workflow@my-ruby-coding-agents", "enabled": true}]'
 
@@ -84,7 +84,7 @@ class TestChiefOfStaffSetup < Minitest::Test
 
     blocking = lines.select(&:blocking?).map(&:to_s)
     assert_equal 3, blocking.length
-    blocking.each { |line| assert_includes line, "fix: claude plugin install chief-of-staff@my-ruby-coding-agents" }
+    blocking.each { |line| assert_includes line, "fix: claude plugin install my-agents@my-ruby-coding-agents" }
   end
 
   private

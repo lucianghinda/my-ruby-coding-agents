@@ -31,16 +31,16 @@ class TestAdvisorPluginFiles < Minitest::Test
     refute_match matcher, "Grep"
   end
 
-  def test_skill_accepts_the_gem_and_the_chief_of_staff_advisor
+  def test_skill_accepts_the_gem_and_the_my_agents_advisor
     skill = File.read(File.join(PLUGIN, "skills/advisor/SKILL.md"))
     assert_includes skill, "- `advisor`: written by `my-ruby-coding-agents install`"
-    assert_includes skill, "- `chief-of-staff:advisor`: shipped by the `chief-of-staff` plugin"
+    assert_includes skill, "- `my-agents:advisor`: shipped by the `my-agents` plugin"
   end
 
-  def test_skill_eval_covers_the_chief_of_staff_advisor
+  def test_skill_eval_covers_the_my_agents_advisor
     evals = read_json(PLUGIN, "skills/advisor/evals/evals.json")
     assert_equal "advisor", evals["skill_name"]
-    assert_includes evals["evals"].map { |e| e["expected_agent"] }, "chief-of-staff:advisor"
+    assert_includes evals["evals"].map { |e| e["expected_agent"] }, "my-agents:advisor"
   end
 
   def test_marketplaces_point_at_the_plugin

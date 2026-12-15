@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Checks what the chief-of-staff plugin needs and installs nothing. Prints one
+# Checks what the my-agents plugin needs and installs nothing. Prints one
 # line per item, ok or missing, with the command that fixes a missing item.
 # Exits 0 when every required item is ok, 1 otherwise.
 #
@@ -67,7 +67,7 @@ class SetupCheck
   def review_script
     script = File.join(@plugin, "skills/pr-review/scripts/review.rb")
     item = "review script"
-    reinstall = "claude plugin install chief-of-staff@#{MARKETPLACE}"
+    reinstall = "claude plugin install my-agents@#{MARKETPLACE}"
     return SetupLine.new("missing", item, "#{script} not found", reinstall) unless File.file?(script)
     return SetupLine.new("missing", item, "needs Ruby #{MINIMUM_RUBY}+", INSTALL_RUBY) unless ruby_ok?
 
@@ -87,10 +87,10 @@ class SetupCheck
     return SetupLine.new("ok", name, "from the #{found[0]}: #{found[1]}") if found
 
     SetupLine.new("missing", name, "not in the notes folder, docs/ or the plugin",
-                  "claude plugin install chief-of-staff@#{MARKETPLACE}")
+                  "claude plugin install my-agents@#{MARKETPLACE}")
   end
 
-  # A dependency of chief-of-staff: installing the plugin installs and
+  # A dependency of my-agents: installing the plugin installs and
   # enables it, so missing or disabled means something removed it.
   def change_workflow
     item = "change-workflow"

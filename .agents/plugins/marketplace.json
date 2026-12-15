@@ -50,10 +50,10 @@
       "category": "Productivity"
     },
     {
-      "name": "chief-of-staff",
+      "name": "my-agents",
       "source": {
         "source": "local",
-        "path": "./plugins/chief-of-staff"
+        "path": "./plugins/my-agents"
       },
       "policy": {
         "installation": "AVAILABLE",

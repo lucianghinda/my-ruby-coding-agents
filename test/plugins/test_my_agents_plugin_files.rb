@@ -3,9 +3,9 @@
 require "test_helper"
 require "json"
 
-# Checks the files the chief-of-staff plugin ships and the marketplaces that point at it.
-class TestChiefOfStaffPluginFiles < Minitest::Test
-  PLUGIN = File.expand_path("../../plugins/chief-of-staff", __dir__)
+# Checks the files the my-agents plugin ships and the marketplaces that point at it.
+class TestMyAgentsPluginFiles < Minitest::Test
+  PLUGIN = File.expand_path("../../plugins/my-agents", __dir__)
   REPO = File.expand_path("../..", __dir__)
   AGENTS = File.join(PLUGIN, "agents")
   SKILL_DIR = File.join(PLUGIN, "skills/chief-of-staff")
@@ -43,7 +43,7 @@ class TestChiefOfStaffPluginFiles < Minitest::Test
 
   def test_manifests_name_the_plugin_with_the_first_version
     manifests = [read_json(PLUGIN, "plugin.json"), read_json(PLUGIN, ".claude-plugin/plugin.json")]
-    assert_equal([%w[chief-of-staff 0.1.2]] * 2, manifests.map { |m| [m["name"], m["version"]] })
+    assert_equal([%w[my-agents 0.2.0]] * 2, manifests.map { |m| [m["name"], m["version"]] })
   end
 
   def test_skill_has_its_name_and_a_codex_interface
@@ -53,7 +53,7 @@ class TestChiefOfStaffPluginFiles < Minitest::Test
 
   def test_skill_names_only_agents_the_plugin_ships
     shipped = Dir.children(AGENTS).map { |file| File.basename(file, ".md") }
-    named = File.read(SKILL).scan(/`(?:chief-of-staff:)?([a-z]+_[a-z_]+|advisor|debugger)`/).flatten.uniq
+    named = File.read(SKILL).scan(/`(?:my-agents:)?([a-z]+_[a-z_]+|advisor|debugger)`/).flatten.uniq
     assert_empty named - shipped
     assert_empty shipped - named, "the skill should route to every shipped agent"
   end
@@ -89,7 +89,7 @@ class TestChiefOfStaffPluginFiles < Minitest::Test
   end
 
   def test_claude_manifest_and_marketplace_entry_depend_on_change_workflow
-    entry = read_json(REPO, ".claude-plugin/marketplace.json")["plugins"].find { |p| p["name"] == "chief-of-staff" }
+    entry = read_json(REPO, ".claude-plugin/marketplace.json")["plugins"].find { |p| p["name"] == "my-agents" }
     assert_equal ["change-workflow"], read_json(PLUGIN, ".claude-plugin/plugin.json")["dependencies"]
     assert_equal ["change-workflow"], entry["dependencies"]
   end
@@ -97,8 +97,14 @@ class TestChiefOfStaffPluginFiles < Minitest::Test
   def test_marketplaces_list_the_plugin
     claude = read_json(REPO, ".claude-plugin/marketplace.json")["plugins"].map { |p| p["source"] }
     codex = read_json(REPO, ".agents/plugins/marketplace.json")["plugins"].map { |p| p.dig("source", "path") }
-    assert_includes claude, "./plugins/chief-of-staff"
-    assert_includes codex, "./plugins/chief-of-staff"
+    assert_includes claude, "./plugins/my-agents"
+    assert_includes codex, "./plugins/my-agents"
+  end
+
+  def test_claude_marketplace_renames_the_old_plugin_name
+    marketplace = read_json(REPO, ".claude-plugin/marketplace.json")
+    assert_equal({ "chief-of-staff" => "my-agents" }, marketplace["renames"])
+    assert_includes marketplace["plugins"].map { |p| p["name"] }, "my-agents"
   end
 
   private
