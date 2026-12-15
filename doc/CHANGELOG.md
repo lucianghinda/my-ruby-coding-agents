@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-15
+
 - `review verdict` no longer hides a known blocker: when a logical
   correctness run holds a blocker and a later run is missing or invalid, the
   verdict is `request_changes` (it was `needs_human`) and the table names the
@@ -73,6 +75,8 @@
   names in a "Merge readiness" section (none: "no production data", never a
   guess). Commits and pushes fixes, asks before a force-push, never merges,
   approves or posts.
+- Plugin versions at this release: `chief-of-staff` 0.1.2 and
+  `readiness-to-merge` 0.2.0.
 
 ## [0.8.0] - 2026-12-08
 
