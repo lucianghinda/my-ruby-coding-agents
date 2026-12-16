@@ -59,8 +59,9 @@ claude plugin install my-agents@my-ruby-coding-agents --scope project
 - `--dry-run` prints them with `would run` and runs nothing.
 - When the `claude` program is not on `PATH`, `install` prints
   `skip claude plugin (claude not found on PATH)` and exits 0. The `CLAUDE.md`
-  block is written, but no agents are installed. Run the two commands, or
-  `install` again, once Claude Code is there.
+  block is written, but no agents are installed. `install` then prints the
+  commands it did not run; run them, or `install` again, once Claude Code is
+  there.
 - When a command fails, `install` prints its output and `failed: <command>`,
   and exits 1.
 
@@ -189,6 +190,19 @@ for `install`. The same rule applies to every file:
 | Generated, then edited by hand | `skip ... (edited; left in place)` |
 | No marker (you or another tool wrote it) | `skip ... (not written by this gem; left in place)` |
 | A symlink | `skip ... (symlink; left in place)` |
+
+The hook script has one more rule. The old agent files run it from their
+hooks. While `cleanup` keeps a Claude Code agent file that names the script
+(an edited file or one without the marker), or keeps one that is a symlink,
+the script and its folder stay:
+
+```text
+skip .claude/agents/pr-reviewer.md (edited; left in place)
+skip .claude/hooks/my-ruby-coding-agents/memory_check.rb (still used by a kept agent file; left in place)
+```
+
+Delete the kept agent file, or take the `hooks:` block out of it, and run
+`cleanup` again to remove the script.
 
 `cleanup` never touches the current Codex agent files, settings files,
 `AGENTS.md` or `CLAUDE.md`, or an agent file under a name the gem never used,
