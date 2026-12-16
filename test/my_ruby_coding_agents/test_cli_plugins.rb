@@ -57,12 +57,6 @@ class TestCLIPlugins < Minitest::Test
     assert_empty Dir.children(@dir)
   end
 
-  def test_claude_code_missing_from_path_is_reported_and_the_install_still_exits_zero
-    code, out, = run_cli("install", @dir, "--claude", plugin_runner: ->(_argv, _dir) {})
-    assert_equal 0, code
-    assert_equal "write CLAUDE.md\nrun #{MARKETPLACE.join(" ")}\nskip claude plugin (claude not found on PATH)\n", out
-  end
-
   def test_a_failing_my_agents_command_exits_one
     runner = ->(argv, _dir) { argv[2] == "install" ? ["no network", false] : ["", true] }
     code, out, = run_cli("install", @dir, plugin_runner: runner)

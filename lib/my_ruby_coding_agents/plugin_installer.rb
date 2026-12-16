@@ -45,7 +45,8 @@ module MyRubyCodingAgents
     end
 
     # Runs the commands for every target. Returns true when none failed. A
-    # tool missing from PATH is skipped, not failed. scope is "project"
+    # tool missing from PATH is skipped, not failed, and the commands to run
+    # once it is there are printed. scope is "project"
     # (Claude Code installs into dir) or "user".
     def install(out:, dry_run: false, scope: "project")
       @targets.all? { |target| install_target(target, out:, dry_run:, scope:) }
@@ -59,7 +60,7 @@ module MyRubyCodingAgents
         next if dry_run
 
         result = @runner.call(argv, @root)
-        return skip(target, argv, out:) if result.nil?
+        return skip(target, scope, out:) if result.nil?
         return failed(argv, result, out:) unless result[1]
 
         report(result, out:)
@@ -76,8 +77,12 @@ module MyRubyCodingAgents
       [builders[:marketplace].call(@source)] + names.map { |name| builders[:plugin].call(name, scope) }
     end
 
-    def skip(target, argv, out:)
-      out.puts("skip #{target} plugin (#{argv.first} not found on PATH)")
+    # The first command already fails when the tool is missing, so none of
+    # the target's commands ran.
+    def skip(target, scope, out:)
+      out.puts("skip #{target} plugin (#{target} not found on PATH)",
+               "Nothing was installed for #{target}. Once #{target} is on PATH, run install again, or run:",
+               commands(target, scope).map { |argv| "  #{argv.join(" ")}" })
       true
     end
 

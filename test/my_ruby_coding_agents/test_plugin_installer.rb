@@ -36,7 +36,13 @@ class TestPluginInstaller < Minitest::Test
     runner = recording { |argv| argv.first == "codex" ? nil : ["ok", true] }
     assert install(runner:)
     assert_equal [CODEX[0]] + CLAUDE, @calls.map(&:first)
-    assert_includes @out.string, "skip codex plugin (codex not found on PATH)"
+    assert_includes @out.string, <<~TEXT
+      skip codex plugin (codex not found on PATH)
+      Nothing was installed for codex. Once codex is on PATH, run install again, or run:
+        #{CODEX[0].join(" ")}
+        #{CODEX[1].join(" ")}
+      run #{CLAUDE[0].join(" ")}
+    TEXT
   end
 
   def test_failed_command_stops_that_target_and_fails_the_install
