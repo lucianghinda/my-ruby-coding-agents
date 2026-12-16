@@ -5,9 +5,10 @@
 | **Inherits** | Object |
 | **Defined in** | lib/my_ruby_coding_agents/plugin_installer.rb |
 
-Installs plugins from this repository's marketplace (advisor, change-workflow)
-into Codex and Claude Code by running each tool's own marketplace and plugin
-commands. Both tools accept repeated runs, so an install can be rerun safely.
+Installs plugins from this repository's marketplace (my-agents, advisor,
+change-workflow, pr-watch) into Codex and Claude Code by running each tool's
+own marketplace and plugin commands. Both tools accept repeated runs, so an
+install can be rerun safely.
 
 ## Constants
 ### `COMMANDS` <a id="constant-COMMANDS"></a> <a id="COMMANDS-constant"></a>
@@ -26,7 +27,9 @@ Not documented.
 Not documented.
 
 ## Public Instance Methods
-### `initialize(dir:, targets:, plugins: %w[advisor],, source: DEFAULT_SOURCE, runner: DEFAULT_RUNNER)` <a id="method-i-initialize"></a> <a id="initialize-instance_method"></a>
+### `initialize(dir:, targets:, plugins:, source: DEFAULT_SOURCE, runner: DEFAULT_RUNNER)` <a id="method-i-initialize"></a> <a id="initialize-instance_method"></a>
+plugins maps each target to the names of its plugins. A target with no plugin
+runs no command.
 - **@return** [PluginInstaller] a new instance of PluginInstaller
 
 ### `install(out:, dry_run: false, scope: "project")` <a id="method-i-install"></a> <a id="install-instance_method"></a>

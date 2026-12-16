@@ -5,8 +5,8 @@
 | **Inherits** | Data |
 | **Defined in** | lib/my_ruby_coding_agents/cleanup.rb |
 
-action is :remove, :rename (path to target), :skip or :warn; note is the
-reason of a skip or the text of a warning.
+action is :remove, :remove_folder, :rename (path to target), :skip or :warn;
+note is the reason of a skip or the text of a warning.
 
 ## Attributes
 ### `action` [R] <a id="attribute-i-action"></a> <a id="action-instance_method"></a>
