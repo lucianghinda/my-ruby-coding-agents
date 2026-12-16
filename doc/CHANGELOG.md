@@ -1,5 +1,22 @@
 ## [Unreleased]
 
+- New agent `chief-orchestrator` (investigate tier, `my-agents:chief-orchestrator`
+  in the plugin). It leads one project space of named Claude sessions: it
+  hands out one task per message to the minions named in its instructions,
+  talks to them only with `SendMessage`, keeps the project's status files in
+  the notes folder up to date and checks each result against the project
+  goal. It does not write code and drafts only. Like `chief-of-staff`, its
+  tool list has `SendMessage` and `ListAgents`. `install` writes one more file
+  per tool, and there are now 19 agents. No eval yet; one live run in Herdr
+  with one minion and a test brief.
+- The `my-agents` plugin has `scripts/new_space.rb`. It opens a space in the
+  Herdr desktop app with a `chief-orchestrator` lead and its minions
+  (`principal-dev` by default), each a `claude -n <name>` session that gets
+  its role's text and memory, a `## This space` section with every session
+  name, its lead and the project's files, and a first message that has it
+  read them. `--project NAME` reads `$NOTES_FOLDER/projects/NAME/project.md`
+  for the folder, the files to read and keep, and the minions.
+
 - New agent `principal-dev` (implement tier, `my-agents:principal-dev` in the
   plugin). It owns one change from the request to the hand-off, in a fixed
   order: research, plan, change, verify, a coherence check of its own diff,
@@ -63,10 +80,10 @@
   need the new prefix.
 - The `advisor` skill accepts `my-agents:advisor` in place of
   `chief-of-staff:advisor`.
-- Plugin versions: `my-agents` 0.5.0 (0.2.0 had the new plugin name only,
+- Plugin versions: `my-agents` 0.6.0 (0.2.0 had the new plugin name only,
   0.3.0 the `route` skill and the full agent names, 0.3.1 the full names in
   its README, 0.4.0 the memory hook and `agent_body.rb`, 0.5.0 the
-  `principal-dev` agent; it was
+  `principal-dev` agent, 0.6.0 `chief-orchestrator` and `new_space.rb`; it was
   `chief-of-staff` 0.1.2), `advisor` 0.1.2, `change-workflow` 0.3.2, `pr-watch` 0.1.1 and
   `readiness-to-merge` 0.2.1.
 - **Breaking:** every agent name uses hyphens, not underscores:

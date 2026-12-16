@@ -152,11 +152,12 @@ effort, and description:
 rails-explorer | fast | Codex: gpt-6-luna (low) | Claude: sonnet (low) | Trace a Ruby workflow ...
 ```
 
-The eighteen agents are `rails-explorer`, `contract-mapper`, `test-designer`,
+The nineteen agents are `rails-explorer`, `contract-mapper`, `test-designer`,
 `rails-implementer`, `api-cli-implementer`, `principal-dev`, `evidence-reviewer`,
 `quality-investigator`, `debugger`, `ui-implementer`, `security-mapper`,
 `security-reviewer`, `code-archaeologist`, `pr-readiness-checker`,
-`chief-of-staff`, `coherence-reviewer`, `pr-reviewer`, and `advisor`.
+`chief-of-staff`, `chief-orchestrator`, `coherence-reviewer`, `pr-reviewer`,
+and `advisor`.
 
 `coherence-reviewer` reads a diff or plan for coherence with the rest of the
 codebase: a second way of doing something that already exists, naming drift,
@@ -187,8 +188,16 @@ them stale instead of adding duplicates. Its tool list includes `Write` and
 `Edit`, so the folder limit is an instruction, not a fence. Add a permission
 rule in your tool's settings if you want to enforce it.
 
-`chief-of-staff` and `code-archaeologist` can also run as the main session
-(`claude --agent chief-of-staff`). In Claude Code they can then list the other
+`chief-orchestrator` leads one project space: a group of Claude sessions
+started together, each with its own name. It hands out one task per message to
+the minion sessions named in its instructions, keeps the project's status
+files in the notes folder up to date, and checks each result against the
+project goal. It does not write code and drafts only. The plugin's
+`new_space.rb` script starts such a space in the Herdr desktop app (see
+[plugins/my-agents/README.md](plugins/my-agents/README.md)).
+
+`chief-of-staff`, `chief-orchestrator` and `code-archaeologist` can also run
+as the main session (`claude --agent chief-of-staff`). In Claude Code they can then list the other
 sessions working with them and message them, for example to hand work to the
 session that writes the code. The other agents cannot, so a read-only reviewer
 cannot ask a session with write access to make changes for it.
