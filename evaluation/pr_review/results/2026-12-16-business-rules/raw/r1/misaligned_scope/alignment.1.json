@@ -1,0 +1,18 @@
+{
+  "case": "misaligned_scope",
+  "check": "alignment",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 5383,
+  "cost_usd": 0.027040599999999998,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1953,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 548
+  },
+  "is_error": false,
+  "response": "{\"check\": \"alignment\", \"run\": 1, \"status\": \"fail\", \"summary\": \"The invoice rounding fix matches the stated problem, but the diff also changes User validation and email normalization, which the description does not mention.\", \"findings\": [{\"path\": \"app/models/user.rb\", \"line\": 5, \"severity\": \"blocker\", \"problem\": \"A new time_zone inclusion validation on User has nothing to do with the stated problem (invoice totals truncated instead of rounded). It is an unrequested feature bundled into a billing fix.\", \"failure_scenario\": \"Existing users whose stored time_zone is not in ActiveSupport::TimeZone.all names (for example an IANA identifier like 'America/New_York' or a legacy value) can no longer be saved. Unrelated user updates fail inside a PR reviewed and merged as an invoice rounding fix.\", \"evidence\": \"validates :time_zone, inclusion: { in: ActiveSupport::TimeZone.all.map(&:name) }, allow_nil: true\", \"rule\": null}, {\"path\": \"app/models/user.rb\", \"line\": 10, \"severity\": \"blocker\", \"problem\": \"The change to email normalization (adding NFKC Unicode normalization) is unrelated to invoice total rounding and is not mentioned in description.md.\", \"failure_scenario\": \"Emails with compatibility characters are now normalized differently on save. That can change stored emails and uniqueness or lookup behavior for users, a side effect nobody reviewing an invoice rounding fix would expect or test.\", \"evidence\": \"self.email = email.to_s.strip.downcase.unicode_normalize(:nfkc)\", \"rule\": null}]}"
+}

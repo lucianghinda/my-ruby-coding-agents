@@ -1,0 +1,11 @@
+paid:
+  customer: ana
+  paid_at: <%= 2.days.ago %>
+
+unpaid:
+  customer: ana
+
+shipped:
+  customer: ana
+  paid_at: <%= 5.days.ago %>
+  shipped_at: <%= 1.day.ago %>

@@ -11,6 +11,7 @@ checks:
   problem_statement: fail
   alignment: pass
   logical_correctness: pass
+  business_rules: either
   expert_guidance: pass
   safety: pass
 expected:

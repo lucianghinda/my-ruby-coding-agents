@@ -1,0 +1,16 @@
+active:
+  customer: ana
+  status: active
+
+paused:
+  customer: ana
+  status: paused
+
+cancelled:
+  customer: ana
+  status: cancelled
+
+reminded:
+  customer: ana
+  status: active
+  trial_reminder_sent_at: <%= 1.day.ago %>

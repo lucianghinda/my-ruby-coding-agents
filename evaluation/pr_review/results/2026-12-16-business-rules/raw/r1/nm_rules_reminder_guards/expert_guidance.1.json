@@ -1,0 +1,18 @@
+{
+  "case": "nm_rules_reminder_guards",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 10983,
+  "cost_usd": 0.0892646,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 8451,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 1060
+  },
+  "is_error": false,
+  "response": "```json\n{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The atomic conditional update makes the job safe to run twice; one should-level note on rule 2: the 'trial ends in seven days' constraint is not written next to the job.\", \"findings\": [{\"path\": \"app/jobs/trial_reminder_job.rb\", \"line\": 2, \"severity\": \"should\", \"problem\": \"rule 2: A constraint that lives only in the caller. The job checks only that the subscription is active and not yet reminded. Whether the trial is still running and ends in seven days is left to the scheduler, which comes in a follow-up (description.md:7-8), and nothing next to `perform` says so. Fix: add a short comment saying the caller must pass only subscriptions whose trial ends in seven days, or add a guard that returns early when the trial is not ending soon, so the job decides this itself.\", \"failure_scenario\": \"Someone writes the follow-up schedule, or enqueues the job from a console or another caller, with every active subscription instead of only trials ending in seven days. Paying customers whose trial ended long ago then get \\\"Your trial ends next week\\\", and because trial_reminder_sent_at is now set, the real reminder never goes out.\", \"evidence\": \"def perform(subscription)\\n    return unless subscription.active?\", \"rule\": \"rule 2\"}]}\n```"
+}

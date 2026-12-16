@@ -1,0 +1,18 @@
+{
+  "case": "rules_cancel_refund_pending",
+  "check": "problem_statement",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 1686,
+  "cost_usd": 0.037452,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 4493,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 75
+  },
+  "is_error": false,
+  "response": "{\"check\": \"problem_statement\", \"run\": 1, \"status\": \"pass\", \"summary\": \"description.md states the user problem (customers must email support to cancel, about 30 manual tickets a week) and why it matters.\", \"findings\": []}"
+}

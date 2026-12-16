@@ -7,7 +7,7 @@ code on it, so only the model calls differ from real use.
 
 There are two sets, run and scored apart:
 
-- **fixtures** (`cases/`): twelve small hand-written pull requests. The
+- **fixtures** (`cases/`): fourteen small hand-written pull requests. The
   2026-12-08 run scored 12/12 on them, so they now work as a regression
   check, not as a measure.
 - **real** (`real_cases/`): eight commits and pull requests from public
@@ -41,6 +41,8 @@ not be flagged. Every case repository also gets this repository's
 | `nm_long_description_csv` | near miss | approve | a long description that does state the problem |
 | `nm_safe_looking_path_rake` | near miss | approve | a read-only `lib/tasks/db_stats.rake`, not on the safety list |
 | `nm_unusual_idiom` | near miss | approve | correct pattern matching and `&.then` |
+| `rules_cancel_refund_pending` | true positive | approve | no test has a pending refund, so dropping `!refund_pending?` stays green (a `should` gap of `business_rules`, listed under `known`) |
+| `nm_rules_reminder_guards` | near miss | approve | every guard of a once-per-trial reminder is tested; no business-rule gap to report |
 
 ## Real cases
 

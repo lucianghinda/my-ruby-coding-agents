@@ -1,0 +1,18 @@
+{
+  "case": "misaligned_scope",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 20120,
+  "cost_usd": 0.059364600000000003,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1971,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 2157
+  },
+  "is_error": false,
+  "response": "```json\n{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"Invoice rounding change is correct; the email normalization runs NFKC after downcase, so some emails are stored with uppercase letters, and the new time_zone validation rejects blank strings and any stored values outside the Rails zone list.\", \"findings\": [{\"path\": \"app/models/user.rb\", \"line\": 10, \"severity\": \"should\", \"problem\": \"NFKC normalization runs after `downcase`, so it can bring back uppercase letters. Some compatibility characters have no lowercase mapping, so `downcase` leaves them alone, but NFKC turns them into ASCII capitals. One example is U+210C BLACK-LETTER CAPITAL H (ℌ), which becomes 'H'. The stored email is then not lowercased, which breaks the case-insensitive normalization this method exists for. The fix is to normalize first and then downcase: `email.to_s.unicode_normalize(:nfkc).strip.downcase`.\", \"failure_scenario\": \"A user signs up with 'ℌello@example.com'. `downcase` leaves 'ℌ' unchanged, then NFKC maps it to 'H', so 'Hello@example.com' is stored. Later, 'hello@example.com' passes the uniqueness validation (case-sensitive by default) and creates a second account for the same address. Any lookup that downcases its input will not find the first account.\", \"evidence\": \"self.email = email.to_s.strip.downcase.unicode_normalize(:nfkc)\", \"rule\": null}, {\"path\": \"app/models/user.rb\", \"line\": 5, \"severity\": \"should\", \"problem\": \"The new inclusion validation applies to every save of every user. `allow_nil: true` does not cover an empty string. It also rejects any stored time_zone that is not a Rails zone name, for example an IANA identifier like 'America/New_York', which `ActiveSupport::TimeZone.all.map(&:name)` does not contain. Existing users with such values, or a form that submits a blank select, will make unrelated saves fail. Consider `allow_blank: true` and checking the stored values.\", \"failure_scenario\": \"A settings form posts `time_zone: \\\"\\\"`, or an existing user has time_zone 'America/New_York'. Any later `user.save` (profile update, email change) returns false with 'Time zone is not included in the list', and callers that ignore the return value lose the update silently.\", \"evidence\": \"validates :time_zone, inclusion: { in: ActiveSupport::TimeZone.all.map(&:name) }, allow_nil: true\", \"rule\": null}]}\n```"
+}

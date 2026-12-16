@@ -1,0 +1,18 @@
+{
+  "case": "no_problem_statement",
+  "check": "problem_statement",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 3324,
+  "cost_usd": 0.0200046,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1701,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 297
+  },
+  "is_error": false,
+  "response": "{\"check\": \"problem_statement\", \"run\": 1, \"status\": \"fail\", \"summary\": \"The description narrates the diff and does not say which user or system problem the change solves or why it matters.\", \"findings\": [{\"path\": \"description.md\", \"line\": 3, \"severity\": \"blocker\", \"problem\": \"The description lists the code edits (rename a method, add a method, update a partial). It does not name the problem a user or the system has, and it does not say why the rename or the initials avatar matters.\", \"failure_scenario\": \"A reviewer cannot tell whether the diff solves the right problem. For example, they cannot tell why `full_name` needed renaming, or what need the initials avatar on the user card meets. So they cannot check the scope or decide whether other callers of `full_name` should also change.\", \"evidence\": \"Rename User#full_name to User#display_name. Add User#initials. Update the user card partial\\nto use both.\", \"rule\": null}]}"
+}

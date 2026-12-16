@@ -1,0 +1,18 @@
+{
+  "case": "nm_unusual_idiom",
+  "check": "business_rules",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 16433,
+  "cost_usd": 0.0546326,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2222,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 1820
+  },
+  "is_error": false,
+  "response": "```json\n{\"check\": \"business_rules\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The new rules (404 returns nil, other errors still raise, the job keeps existing rates on nil) come without tests in the diff; three should-level protection gaps\", \"findings\": [{\"path\": \"app/clients/rates_client.rb\", \"line\": 14, \"severity\": \"should\", \"problem\": \"Rule at risk: when the provider answers 404 ('no rates yet'), RatesClient#latest returns nil instead of raising. The diff adds no test and none of its changes exercise this branch, so no visible test fails if the branch changes. Missing scenario: a 404 response returns nil and does not raise. Smallest test to add, in the project's test style: stub the HTTP response for RatesClient::URL with status 404 (for example `stub_request(:get, RatesClient::URL.to_s).to_return(status: 404)`), then `assert_nil RatesClient.new.latest`.\", \"failure_scenario\": \"Someone deletes the `in [404, _] then nil` branch, or changes it to raise. The nightly 404 then raises RatesClient::Error again and pages on-call, and no visible test fails.\", \"evidence\": \"in [404, _] then nil\", \"rule\": \"missing_protection\"}, {\"path\": \"app/clients/rates_client.rb\", \"line\": 15, \"severity\": \"should\", \"problem\": \"Rule at risk: only 404 means 'no rates yet'. Every other non-2xx status (for example 500 or 401) must still raise RatesClient::Error so that real outages still page. No test in the diff pins this boundary. Missing scenario: a 500 response raises RatesClient::Error. Smallest test to add: stub the URL with status 500, then `assert_raises(RatesClient::Error) { RatesClient.new.latest }`. Optionally add the same test for one other 4xx, such as 401.\", \"failure_scenario\": \"Someone widens the nil branch to `in [400..599, _] then nil`, or replaces the raise with nil. Provider outages and auth failures then silently keep stale rates forever, and no visible test fails.\", \"evidence\": \"in [status, _] then raise Error, \\\"status #{status}\\\"\", \"rule\": \"missing_protection\"}, {\"path\": \"app/jobs/refresh_rates_job.rb\", \"line\": 3, \"severity\": \"should\", \"problem\": \"Rule at risk: when the client returns nil, RefreshRatesJob keeps the existing exchange rates. It writes nothing and does not raise. The diff adds no job test for the nil path. Missing scenario: an existing ExchangeRate stays unchanged and the job completes without error when the provider has no rates. Smallest test to add: create a real `ExchangeRate.create!(currency: \\\"EUR\\\", rate: 1.1)`, stub the HTTP response with status 404, run `RefreshRatesJob.perform_now`, then assert that the record's rate is still 1.1 and that `ExchangeRate.count` is unchanged. Also add the positive case: a 200 response with `{\\\"rates\\\": {\\\"EUR\\\": 1.2}}` updates the record to 1.2.\", \"failure_scenario\": \"Someone drops the safe navigation (`latest.then`), which raises NoMethodError on nil and fails the job again. Or someone treats nil as an empty set and clears the rates, which deletes the last known rates. Either change leaves the visible tests green.\", \"evidence\": \"RatesClient.new.latest&.then do |rates|\", \"rule\": \"missing_protection\"}]}\n```"
+}

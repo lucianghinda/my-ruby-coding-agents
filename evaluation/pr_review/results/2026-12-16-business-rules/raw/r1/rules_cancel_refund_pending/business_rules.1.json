@@ -1,0 +1,18 @@
+{
+  "case": "rules_cancel_refund_pending",
+  "check": "business_rules",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 10193,
+  "cost_usd": 0.0407806,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2248,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 1117
+  },
+  "is_error": false,
+  "response": "```json\n{\"check\": \"business_rules\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No test protects the rule that an order with a pending refund cannot be cancelled; removing that condition would leave every test green.\", \"findings\": [{\"path\": \"app/models/order.rb\", \"line\": 10, \"severity\": \"should\", \"problem\": \"Rule at risk: description.md:4-5 says customers may cancel only when \\\"no refund is in progress\\\". Order#cancellable? enforces this with `!refund_pending?`, but no test covers a paid, unshipped order that has a pending refund. No order fixture has a refund, and test/models/order_test.rb only covers the paid, unpaid and shipped orders. The missing scenario is a paid, unshipped order with a pending refund, which must not be cancellable. A completed or rejected refund must still allow cancellation, which guards against widening the condition to any refund. Smallest tests to add (Minitest):\\n\\n```ruby\\ntest \\\"a paid order with a pending refund cannot be cancelled\\\" do\\n  order = orders(:paid)\\n  order.refunds.create!(status: :pending)\\n  assert_not order.cancellable?\\nend\\n\\ntest \\\"a paid order whose refund was rejected can be cancelled\\\" do\\n  order = orders(:paid)\\n  order.refunds.create!(status: :rejected)\\n  assert order.cancellable?\\nend\\n```\\n\\nAdd any other attributes Refund requires.\", \"failure_scenario\": \"Mutating `paid? && !shipped? && !refund_pending?` to `paid? && !shipped?` would leave all three tests green. orders(:paid) has no refunds and stays cancellable, orders(:unpaid) fails on paid?, and orders(:shipped) fails on !shipped?. In production, a customer could then cancel an order while its refund is still being processed.\", \"evidence\": \"app/models/order.rb:10 `paid? && !shipped? && !refund_pending?`; closest test, test/models/order_test.rb:4-5 `test \\\"a paid order can be cancelled\\\" do assert orders(:paid).cancellable?`; test/fixtures/orders.yml defines only paid, unpaid and shipped orders and no refunds.\", \"rule\": \"missing_protection\"}]}\n```"
+}

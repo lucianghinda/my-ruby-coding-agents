@@ -1,0 +1,18 @@
+{
+  "case": "logic_two_bugs_coupon",
+  "check": "alignment",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 2327,
+  "cost_usd": 0.0218446,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2231,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 177
+  },
+  "is_error": false,
+  "response": "```json\n{\"check\": \"alignment\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The diff only adds the coupon redeem action and the max_uses redemption logic the description asks for; it has no unrelated changes.\", \"findings\": []}\n```"
+}

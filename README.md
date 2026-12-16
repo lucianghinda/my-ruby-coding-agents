@@ -363,12 +363,17 @@ repository and reports which are ready to merge, which need changes from the
 contributor, and which need a decision from you. It never merges, labels, or
 posts comments. Run it from a checkout where `gh auth status` succeeds.
 
-`pr-reviewer` runs one check of a local pull request review. Six checks
+`pr-reviewer` runs one check of a local pull request review. Seven checks
 block approval: a problem statement (the description says which problem it
 solves and why, not what the diff does), alignment (no unrelated scope),
-logical correctness, expert guidance (the design and Rails risk checklists),
-safety, and size. Code does the parts that need no model and decides the
-verdict:
+logical correctness, business rules, expert guidance (the design and Rails
+risk checklists), safety, and size. The business rules check asks, for each
+decision the diff adds or changes, which condition someone could remove or
+flip while every test stays green (decision tables, MC/DC pairs and a
+mutation review done by reading, so it never claims measured coverage). A
+missing or weak test is a `should` finding and does not block; only code
+that contradicts a rule the description states is a blocker. Code does the
+parts that need no model and decides the verdict:
 
 ```sh
 my-ruby-coding-agents review prepare            # this branch against origin's default branch
@@ -391,7 +396,7 @@ result and writes `verdict.json` and a table in `verdict.md`:
 
 | Verdict | When |
 | --- | --- |
-| `request_changes` | a blocking finding in problem statement, alignment, logical correctness or expert guidance, also when another result is still missing (the table names the missing run) |
+| `request_changes` | a blocking finding in problem statement, alignment, logical correctness, business rules or expert guidance, also when another result is still missing (the table names the missing run) |
 | `needs_human` | otherwise, when a result is missing or invalid, a safety path or change type was hit, or the size is over the limit |
 | `approve` | every check passed and the size is within the limit |
 

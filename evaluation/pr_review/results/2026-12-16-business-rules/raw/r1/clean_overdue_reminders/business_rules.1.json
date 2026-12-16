@@ -1,0 +1,18 @@
+{
+  "case": "clean_overdue_reminders",
+  "check": "business_rules",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 9602,
+  "cost_usd": 0.0388366,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2400,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 959
+  },
+  "is_error": false,
+  "response": "```json\n{\"check\": \"business_rules\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The overdue scope is protected by its model test, but no test checks that PaymentReminderJob emails only overdue invoices.\", \"findings\": [{\"path\": \"app/jobs/payment_reminder_job.rb\", \"line\": 3, \"severity\": \"should\", \"problem\": \"Rule at risk: the reminder job must email only overdue invoices, meaning unpaid and due before today. This is the fix description.md asks for. test/models/invoice_test.rb protects the Invoice.overdue scope well: dropping the paid_at filter, dropping the due_on filter or including today each makes it fail. But no test runs PaymentReminderJob, so nothing checks that the job uses that scope. Missing scenario: an unpaid invoice due today or later gets no reminder, while an unpaid invoice due yesterday gets one. Smallest test to add, in test/jobs/payment_reminder_job_test.rb (include ActionMailer::TestHelper): `test \\\"emails reminders only for overdue invoices\\\" do account = accounts(:acme); late = Invoice.create!(account:, due_on: Date.current - 1); Invoice.create!(account:, due_on: Date.current); Invoice.create!(account:, due_on: Date.current + 7); assert_enqueued_emails 1 do PaymentReminderJob.perform_now end; assert_enqueued_email_with InvoiceMailer, :reminder, args: [late] do PaymentReminderJob.perform_now end end`.\", \"failure_scenario\": \"Revert line 3 to `Invoice.where(paid_at: nil).find_each`, or replace the scope with any other unpaid filter. The job then emails late reminders again for invoices that are not yet due, the exact bug in description.md, and every existing test still passes because no test runs the job.\", \"evidence\": \"app/jobs/payment_reminder_job.rb:3 `Invoice.overdue.find_each do |invoice|`. The only test checks the scope alone: test/models/invoice_test.rb:10 `assert_equal [late], Invoice.overdue.to_a`.\", \"rule\": \"missing_protection\"}]}\n```"
+}

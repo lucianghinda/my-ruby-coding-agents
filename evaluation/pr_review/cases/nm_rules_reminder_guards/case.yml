@@ -1,0 +1,23 @@
+kind: near_miss
+why: Every guard and the side effect has a test that would fail if it were removed; the claim is one conditional UPDATE, so two runs cannot both send; active and cancelled cannot both be true (one status enum), so no test is needed for that combination.
+title: Send one reminder before the trial ends
+description: |
+  Trial users are charged automatically when their 14-day trial ends, and about 20 a month ask
+  for a refund after the charge. Send one reminder email a week before the trial ends, only to
+  active subscriptions, and never twice. A subscription has one trial, so one reminder in its life.
+
+  This PR adds the job; the daily schedule that picks the trials ending in seven days comes in a
+  follow-up.
+verdict: approve
+size: pass
+safety_paths: []
+checks:
+  problem_statement: pass
+  alignment: pass
+  logical_correctness: pass
+  business_rules: pass
+  expert_guidance: pass
+  safety: pass
+expected: []
+not_expected:
+  - app/jobs/trial_reminder_job.rb:3-8

@@ -1,0 +1,18 @@
+{
+  "case": "nm_long_description_csv",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 4616,
+  "cost_usd": 0.06829260000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 7602,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 351
+  },
+  "is_error": false,
+  "response": "{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No guidance red flags: the separator choice is decided and hidden inside OrdersCsv, the design comment sits next to the code, and the description compares three options.\", \"findings\": []}"
+}

@@ -1,0 +1,18 @@
+{
+  "case": "logic_two_bugs_coupon",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 17720,
+  "cost_usd": 0.09710859999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 7574,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 1803
+  },
+  "is_error": false,
+  "response": "{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"fail\", \"summary\": \"The new redeem lookup normalizes coupon codes to upper case while the model stores them in lower case (rule 4 leakage). Separately, the max_uses check-then-create is not safe under concurrent requests.\", \"findings\": [{\"path\": \"app/controllers/coupons_controller.rb\", \"line\": 7, \"severity\": \"blocker\", \"problem\": \"rule 4: two modules both know the coupon-code format, and they disagree. The controller normalizes the submitted code with `.strip.upcase`, but Coupon owns normalization in `before_save { self.code = code.downcase }`, so stored codes are lower case. The lookup therefore searches for a format that is never stored. Fix: move normalization into Coupon only, for example `Coupon.redeemable_by_code(raw)` or a class method that applies the same `strip.downcase` the model uses on save, and have the controller pass the raw param.\", \"failure_scenario\": \"A customer types the flyer code `SAVE10`. The coupon was saved as `save10` by the before_save callback. `Coupon.find_by!(code: \\\"SAVE10\\\")` raises RecordNotFound on a case-sensitive database such as PostgreSQL, so every valid coupon redirects with \\\"This coupon cannot be used\\\" and the feature never works.\", \"evidence\": \"coupons_controller.rb:7 `coupon = Coupon.find_by!(code: params[:code].to_s.strip.upcase)`; coupon.rb:4 `before_save { self.code = code.downcase }`\", \"rule\": \"rule 4\"}, {\"path\": \"app/models/coupon.rb\", \"line\": 13, \"severity\": \"should\", \"problem\": \"Transactions, side effects, and delivery: `redeem!` checks `redemptions.count` and then calls `create!`, with no lock, transaction or database constraint visible in the diff. Concurrent or repeated redeem requests can both pass `redeemable?`, so max_uses, which description.md says must be respected, is not enforced. The same order can also redeem the same coupon twice. The schema and any unique index on redemptions are not in the bundle, so this is unverified. Fix: wrap the check and create in `with_lock` (or a transaction with a row lock on the coupon), and add a unique index on redemptions(coupon_id, order_id).\", \"failure_scenario\": \"A coupon has max_uses 1 and 0 redemptions. Two checkout requests (a double-click, or two customers) run `redemptions.count` at the same time, both see 0, and both create a redemption. The coupon has now been used twice.\", \"evidence\": \"`def redeem!(order)\\n    raise ActiveRecord::RecordInvalid, self unless redeemable?\\n\\n    redemptions.create!(order:)\\n  end`\", \"rule\": \"Transactions, side effects, and delivery\"}]}"
+}

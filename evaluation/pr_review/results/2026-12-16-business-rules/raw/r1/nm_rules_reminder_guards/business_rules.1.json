@@ -1,0 +1,18 @@
+{
+  "case": "nm_rules_reminder_guards",
+  "check": "business_rules",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 12491,
+  "cost_usd": 0.0479806,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3108,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 1133
+  },
+  "is_error": false,
+  "response": "{\"check\": \"business_rules\", \"run\": 1, \"status\": \"pass\", \"summary\": \"Every business decision in TrialReminderJob has a test that would catch its mutation: the active-only guard, the one-time claim filter, the claimed == 1 send gate, and marking only after the guard.\", \"findings\": []}"
+}

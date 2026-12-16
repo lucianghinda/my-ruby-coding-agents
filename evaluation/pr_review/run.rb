@@ -281,7 +281,7 @@ module PrReview
           { verdicts_correct: tally.verdicts_correct, logic_found: tally.logic_found,
             expected_found: tally.expected_found, expected_located: tally.expected_located,
             known_found: tally.known_found, false_blocks: tally.false_blocks,
-            near_miss_flags: tally.near_miss_flags,
+            near_miss_flags: tally.near_miss_flags, rule_flags: tally.rule_flags,
             checks: MODEL_CHECKS.to_h { |check| [check, tally.check(check).to_h] }, cases: scores.map(&:to_h) }
         end
       end }
@@ -325,7 +325,8 @@ module PrReview
                    text.empty? ? "none" : text
                  end
                },
-               "Near misses flagged" => ->(tally) { tally.near_miss_flags.size } }
+               "Near misses flagged" => ->(tally) { tally.near_miss_flags.size },
+               "Business-rule gaps at near misses" => ->(tally) { tally.rule_flags.size } }
       table(["Measure", *columns.map(&:first)], rows.map do |label, cell|
         [label, *columns.map do |_, tally|
           cell.call(tally)

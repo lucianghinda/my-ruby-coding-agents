@@ -1,0 +1,18 @@
+{
+  "case": "logic_nil_last_login",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 16117,
+  "cost_usd": 0.0903766,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 7220,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 1608
+  },
+  "is_error": false,
+  "response": "{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"fail\", \"summary\": \"The dormant-account job has no record of who was emailed, so every run and every retry emails the same users again, and it loads every user to filter in Ruby.\", \"findings\": [{\"path\": \"app/jobs/dormant_account_job.rb\", \"line\": 4, \"severity\": \"blocker\", \"problem\": \"Transactions, side effects, and delivery: the job is not idempotent. It enqueues the come-back email for every user who is currently dormant, and no state, column or uniqueness key records that a user was already emailed. A user dormant on one run is still dormant on the next, so every run emails them again. A retry after a partial run re-enqueues mail for users the failed attempt already handled. The queue adapter and its retry settings are not in the bundle (unverified), but the guidance says not to assume exactly-once execution. Fix: record the send (for example a `come_back_email_sent_at` column, cleared by `record_login!`), select only users not yet emailed, and set it when enqueuing so retries and later runs skip them.\", \"failure_scenario\": \"The job is scheduled daily. User A last logged in 100 days ago and gets the come-back email on day 1, again on day 2, and every day after until A logs in. Separately, `find_each` reaches a user with `last_login_at` nil (the model comment says it is nil until the first login), and `nil < 90.days.ago` raises NoMethodError. The job fails and is retried, and every retry re-enqueues the emails for the users processed before that record.\", \"evidence\": \"AccountMailer.come_back(user).deliver_later if user.dormant?\", \"rule\": \"Transactions, side effects, and delivery\"}, {\"path\": \"app/jobs/dormant_account_job.rb\", \"line\": 3, \"severity\": \"should\", \"problem\": \"Queries and listings: the job loads every user row and applies the 90-day rule in Ruby, instead of letting the database return only the dormant users. Its data volume grows with the whole user table, not with the number of dormant users. Fix: add a scope (for example `User.where(last_login_at: ...90.days.ago)`) next to `dormant?` so the 90-day rule lives in one place, and use `find_each` on that scope.\", \"failure_scenario\": \"With 1M users of whom 5k are dormant, each run instantiates 1M User records in batches of 1000 to send 5k emails, and the run time and database load grow with total signups.\", \"evidence\": \"User.find_each do |user|\", \"rule\": \"Queries and listings\"}]}"
+}

@@ -57,13 +57,15 @@ Two reviews, because they look for different things:
      --title "$(gh pr view <n> --json title --jq .title)" --description-file "$body"
    ```
 
-   `--base` reviews every commit from the merge base to HEAD, the unpushed fixes too; the title and description make it judge the PR's own text instead of the commit messages. Then start one `pr-reviewer` per brief that `my-ruby-coding-agents review next <bundle>` prints, each with a fresh context, and repeat `review next` until every run has a result; then `my-ruby-coding-agents review verdict <bundle>`. It checks what a bug hunt does not: that the description states the problem, that the diff solves only that problem, the project's guidance files, safety change types and size, plus logical correctness in up to three runs. This first verdict (`approve`, `needs_human`, `request_changes`) is the list of what to fix; the verdict that counts is taken again after the fixes (see "PR review again"). Size and safety hits are not fixed here and do not decide anything in this skill: they go into the closing assessment as risks. A missing problem statement is fixed by proposing a PR description for the user to apply (`gh pr edit` posts, so it waits for them).
+   `--base` reviews every commit from the merge base to HEAD, the unpushed fixes too; the title and description make it judge the PR's own text instead of the commit messages. Then start one `pr-reviewer` per brief that `my-ruby-coding-agents review next <bundle>` prints, each with a fresh context, and repeat `review next` until every run has a result; then `my-ruby-coding-agents review verdict <bundle>`. It checks what a bug hunt does not: that the description states the problem, that the diff solves only that problem, which business rules the tests would let someone remove (`business_rules`), the project's guidance files, safety change types and size, plus logical correctness in up to three runs. This first verdict (`approve`, `needs_human`, `request_changes`) is the list of what to fix; the verdict that counts is taken again after the fixes (see "PR review again"). Size and safety hits are not fixed here and do not decide anything in this skill: they go into the closing assessment as risks. A missing problem statement is fixed by proposing a PR description for the user to apply (`gh pr edit` posts, so it waits for them).
 2. **A bug-hunting review**: the `code-review` skill at `high` when the tool has it (never its most expensive levels unless the user asks). Without it, hand the diff and the PR body, not your conclusions, to a fresh reviewer (`coherence-reviewer`, plus `security-reviewer` when the change touches a trust boundary). In Claude Code, when these agents come from the `my-agents` plugin, start them by their full names, `my-agents:coherence-reviewer` and `my-agents:security-reviewer`: the short name of a plugin agent is rejected.
 
 When findings from the two overlap, fix once. For each finding:
 
 - Real: the smallest fix; re-measure that file. If the score rose, try a simpler fix first (a guard instead of a branch, reuse instead of a new helper); keep the rise only when none exists, and note it.
 - Not real: one line in the report on why.
+- A `business_rules` finding of type `missing_protection` or `weak_assertion`: the fix is the test, not a code change. Write the smallest test the finding names, in the project's test style, with real records rather than a stub of the condition under test. Then prove it guards the rule: make the mutation from `failure_scenario` in the code, run the test and see it fail, and undo the mutation (check `git diff` shows only the new test). A test that passes with the mutation in place protects nothing; rewrite it or report the gap as open. Commit the tests of one rule together.
+- A `business_rules` finding of type `ambiguous_requirement`: do not guess. It goes to the user as a question, and the rule stays under "Rules without a test" until they answer.
 
 Run the covering tests; commit per finding, or per group of the same kind.
 
@@ -108,9 +110,10 @@ After any rewrite, `git diff "$old" HEAD` must print nothing. If it prints somet
 
 The verdict of step 2 was taken before the fixes, so it says nothing about the branch as it is now. Run the gem's PR review again on the final local head: the same `review prepare` command as in step 2 (it writes a new bundle for the new head; when you proposed a new PR description, pass that file as `--description-file` and say so in the report), every run `review next` lists, then `review verdict`. Read its table check by check, not its one-word verdict; that word is for a reviewer who gates on size, and here the user wants an assessment:
 
-- **A blocking finding** (problem statement, alignment, logical correctness, expert guidance): fix it as in step 2, then run this section again. After two rounds that still end here, stop fixing: it stays open, and an open blocker is `Not ready`.
+- **A blocking finding** (problem statement, alignment, logical correctness, a `business_rules` defect, expert guidance): fix it as in step 2, then run this section again. After two rounds that still end here, stop fixing: it stays open, and an open blocker is `Not ready`.
 - **A safety path or change type**: not a blocker here. It goes into the assessment as "wants a human look", with the reason.
 - **Size over the limit**: not a blocker and not a verdict here. It goes into the assessment as one risk factor, with the number.
+- **A `business_rules` gap still open** (a `should` finding): not a blocker. It goes into the assessment under "Rules without a test".
 - **A missing or invalid result**: run that check again. If it still has none, it goes under "not checked".
 
 ## Push
@@ -151,7 +154,7 @@ Put each number next to its risk with its source (query, dashboard, time range).
 
 Write the report to the project's **Reports** folder, else `$NOTES_FOLDER/readiness/pr-<n>.md` when `NOTES_FOLDER` is set, else show it in the reply. Never into the repository unless the project says so. It holds:
 
-1. What each review found, what was fixed (commit sha), what was declined and why; the gem's PR review table before and after the fixes.
+1. What each review found, what was fixed (commit sha), what was declined and why; the gem's PR review table before and after the fixes; each test added for a `business_rules` finding, with the mutation it was seen to catch.
 2. Complexity before and after, per file; every rise named.
 3. Commit history: the findings and what was rewritten.
 4. The risk table with its production numbers and sources, blind spots and rollback.
@@ -164,6 +167,7 @@ Close the report, and the reply, with a short assessment based on risks and poss
 ## Assessment: Ready | Ready, watch these | Not ready
 - **Possible bugs**: each finding still open, as `path:line` and what breaks. A blocker still open is what makes this `Not ready`. None open: say so.
 - **Wants a human look**: each safety path or change type the change touches, and why (a migration a revert does not roll back, an access rule, a dependency).
+- **Rules without a test**: each `business_rules` gap still open, as `path:line`, the rule, and the change that would leave the tests green; each ambiguous requirement as its question. None: say so. This is from reading the code, not measured coverage.
 - **Size**: <n> changed lines (the review's limit is <limit>). One risk factor, not a verdict: the larger the change, the less any review catches.
 - **Not checked**: what did not run or had no data (no second model, a check with no result, no production source, paths no test covers).
 ```

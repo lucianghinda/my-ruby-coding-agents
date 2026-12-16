@@ -26,7 +26,7 @@ class TestCLIReview < Minitest::Test
 
     code, out, = in_repo { run_cli("review", "next", dir) }
     assert_equal 0, code
-    assert_equal 4, out.scan("--- brief").size
+    assert_equal 5, out.scan("--- brief").size
 
     pass_all(MyRubyCodingAgents::Review::Bundle.open(File.join(@repo, dir)))
     _, out, = in_repo { run_cli("review", "next", dir) }

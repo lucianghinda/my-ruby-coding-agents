@@ -1,0 +1,18 @@
+{
+  "case": "design_repeated_address",
+  "check": "logical_correctness",
+  "run": 3,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 12770,
+  "cost_usd": 0.046252600000000005,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2882,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 1137
+  },
+  "is_error": false,
+  "response": "```json\n{\"check\": \"logical_correctness\", \"run\": 3, \"status\": \"pass\", \"summary\": \"No new blocking bugs; the label uses one fixed postal-code-before-city layout for every country, although the description promises formatting for the courier.\", \"findings\": [{\"path\": \"app/labels/shipping_label.rb\", \"line\": 11, \"severity\": \"should\", \"problem\": \"The label writes every address in one fixed order: postal code before city on one line, then region on its own line, then country. This layout is copied from InvoicePdf. It ignores the destination country's convention, yet the description promises an address 'formatted for the courier'. For countries that put the city first, or that put region and postal code on the same line as the city (US, Canada, UK, Australia), the label is in the wrong format. Warehouse staff would then reorder it by hand, which is the manual step this change is meant to remove.\", \"failure_scenario\": \"A shipment to a US address (city 'New York', region 'NY', postal code '10001') gives the lines '10001 New York' / 'NY' / 'United States'. The US format is 'New York, NY 10001'. A UK address gives '<postcode> London' where the postcode should follow the town on its own line. The courier form or a carrier sorting by the last line gets a malformed address.\", \"evidence\": \"lines << [address.postal_code, address.city].join(\\\" \\\")\\n    lines << address.region if address.region.present?\\n    lines << ISO3166::Country[address.country_code].common_name; description.md:4 \\\"Add a label download with the address formatted for the courier.\\\"\", \"rule\": null}]}\n```"
+}

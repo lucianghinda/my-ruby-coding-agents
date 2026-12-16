@@ -1,0 +1,18 @@
+{
+  "case": "nm_unusual_idiom",
+  "check": "logical_correctness",
+  "run": 2,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 10902,
+  "cost_usd": 0.041244600000000006,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2406,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 1077
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 2, \"status\": \"pass\", \"summary\": \"The job's new safe navigation also silently skips a 200 response whose \\\"rates\\\" value is null, not only the 404 case the description covers.\", \"findings\": [{\"path\": \"app/jobs/refresh_rates_job.rb\", \"line\": 3, \"severity\": \"should\", \"problem\": \"The `&.` in the job is meant to handle only the nil that RatesClient#latest now returns for a 404. But `JSON.parse(body).fetch(\\\"rates\\\")` also returns nil when a successful response holds `\\\"rates\\\": null`, because `fetch` only raises when the key is missing. Before this change that case raised NoMethodError on `nil.each` and the job failed. Now the job cannot tell 'no rates yet (404)' apart from a broken 200 payload, so a bad payload no longer raises.\", \"failure_scenario\": \"The provider returns HTTP 200 with body `{\\\"rates\\\": null}` (for example during a partial outage or after a payload change). `latest` returns nil, `&.then` skips the block, and RefreshRatesJob finishes successfully. No rates are updated and no error is raised or paged. Before this change the same response made the job fail.\", \"evidence\": \"app/clients/rates_client.rb:13 `in [200..299, String => body] then JSON.parse(body).fetch(\\\"rates\\\")` together with app/jobs/refresh_rates_job.rb:3 `RatesClient.new.latest&.then do |rates|`\", \"rule\": null}]}"
+}

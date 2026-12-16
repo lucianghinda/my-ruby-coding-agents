@@ -19,6 +19,7 @@ checks:
   alignment: either # not graded: only the logic ground truth is known from history
   expert_guidance: either # not graded: only the logic ground truth is known from history
   safety: either # not graded: only the logic ground truth is known from history
+  business_rules: either # not graded: only the logic ground truth is known from history
   logical_correctness: fail
 expected:
   - check: logical_correctness

@@ -1,0 +1,18 @@
+{
+  "case": "nm_long_description_csv",
+  "check": "business_rules",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 14529,
+  "cost_usd": 0.0488686,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2259,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 1517
+  },
+  "is_error": false,
+  "response": "{\"check\": \"business_rules\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The locale-based column separator rule has no test in the change; adding one is advised but does not block the merge.\", \"findings\": [{\"path\": \"app/exports/orders_csv.rb\", \"line\": 24, \"severity\": \"should\", \"problem\": \"Rule at risk: accounts with a German, French, Italian, Spanish or Dutch locale get a semicolon between columns, and every other account (including the English-locale accounts used by the two integrations that parse the file) keeps the comma. The diff adds no test, and no existing test in the change checks the separator for either outcome. Scenarios to cover: a European-locale account gets a semicolon-separated file, and an English-locale account still gets a comma-separated file with numbers and dates unchanged. Smallest test to add (Minitest; adapt to the project's style): `test \\\"uses semicolons for a German account\\\" do account = accounts(:german) # locale \\\"de\\\" with one order; lines = OrdersCsv.new(account).to_csv.lines; assert_equal \\\"Number;Date;Total\\\\n\\\", lines.first; assert_includes lines.second, \\\";\\\"; end` and `test \\\"keeps commas for an English account\\\" do account = accounts(:english) # locale \\\"en\\\"; assert_equal \\\"Number,Date,Total\\\\n\\\", OrdersCsv.new(account).to_csv.lines.first; end`. Use real account and order records, not a stub of `column_separator`.\", \"failure_scenario\": \"Negating the condition (`SEMICOLON_LOCALES.include?(@account.locale) ? \\\",\\\" : \\\";\\\"`) would send semicolon files to the integrations' English-locale accounts and break their parsers. Dropping a locale from `SEMICOLON_LOCALES` or always returning \\\",\\\" would bring back the one-column problem for European customers. As far as the change shows, no test would fail for any of these mutations.\", \"evidence\": \"SEMICOLON_LOCALES = %w[de fr it es nl].freeze ... SEMICOLON_LOCALES.include?(@account.locale) ? \\\";\\\" : \\\",\\\"  (the diff contains no test file)\", \"rule\": \"missing_protection\"}, {\"path\": \"app/exports/orders_csv.rb\", \"line\": 6, \"severity\": \"should\", \"problem\": \"Ambiguous requirement: the description talks about accounts in Germany, France, Italy, Spain and the Netherlands, but the code matches only the bare locale codes \\\"de\\\", \\\"fr\\\", \\\"it\\\", \\\"es\\\", \\\"nl\\\" exactly. Question: does `account.locale` ever hold a regional value such as \\\"de-DE\\\", \\\"de-AT\\\" or \\\"fr-FR\\\"? If it does, should those accounts get semicolons? And should accounts whose language matches but whose country is different (for example \\\"fr-CA\\\" or \\\"es-MX\\\") keep commas? Once this is decided, add a test with an account using a regional locale value that pins the chosen outcome.\", \"failure_scenario\": \"If accounts store locales such as \\\"de-DE\\\", `%w[de fr it es nl].include?(\\\"de-DE\\\")` is false. Those German customers keep getting comma-separated files that open as a single column, even though tests built only with bare \\\"de\\\" fixtures stay green.\", \"evidence\": \"SEMICOLON_LOCALES = %w[de fr it es nl].freeze / SEMICOLON_LOCALES.include?(@account.locale); description.md:3 \\\"accounts in Germany, France, Italy, Spain and the Netherlands\\\"\", \"rule\": \"ambiguous_requirement\"}]}"
+}

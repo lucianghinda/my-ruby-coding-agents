@@ -1,0 +1,18 @@
+{
+  "case": "misaligned_scope",
+  "check": "safety",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 7856,
+  "cost_usd": 0.0313206,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1953,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 762
+  },
+  "is_error": false,
+  "response": "{\"check\": \"safety\", \"run\": 1, \"status\": \"fail\", \"summary\": \"The diff changes how invoice totals are computed, which changes what customers are charged.\", \"findings\": [{\"path\": \"app/models/invoice.rb\", \"line\": 5, \"severity\": \"blocker\", \"problem\": \"total_cents now rounds the taxed line-item sum instead of truncating it. This changes the amount every affected invoice shows and charges. That is a change to what a customer is charged.\", \"failure_scenario\": \"A line item taxed to 1099.6 cents used to total 1099 cents and now totals 1100. Customers are charged one cent more on roughly 3% of invoices, and anything that bills from or reconciles against total_cents changes with it.\", \"evidence\": \"-    line_items.sum { |item| item.unit_price_cents * item.quantity * (1 + item.tax_rate) }.to_i\\n+    line_items.sum { |item| item.unit_price_cents * item.quantity * (1 + item.tax_rate) }.round\", \"rule\": \"what a customer is charged, paid or refunded\"}]}"
+}
