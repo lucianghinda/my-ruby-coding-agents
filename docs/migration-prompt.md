@@ -52,6 +52,8 @@ Step 3. Dry run of the cleanup.
   - `skip ... (edited; left in place)`: I changed this file. It stays.
   - `skip ... (not written by this gem; left in place)`: another tool or I
     wrote a file with the same name. It stays.
+  - `skip ... (still used by a kept agent file; left in place)`: the hook
+    script stays because an agent file I edited still needs it.
   - `would rename`: a memory file moves from an underscore name to a hyphen
     name. Its content does not change.
   - `skip ... already exists; merge the two files by hand`: both names
@@ -103,6 +105,8 @@ Step 8. Check the result.
 - Run `my-ruby-coding-agents status <dir or --user>`. Every line must say
   `up to date` or `skipped`, or `edited` for a file I chose to keep, and
   there must be no note about leftover files.
+  The command exits with 1 when a line says `edited`. For a file I chose
+  to keep, that is expected.
 - If NOTES_FOLDER is set, run `my-ruby-coding-agents notes`. It must print
   `Notes folder: OK`, or you list each problem it reports.
 - For Codex with a project install: Codex loads the agents in
