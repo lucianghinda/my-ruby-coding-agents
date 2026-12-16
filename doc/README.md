@@ -137,8 +137,8 @@ When `NOTES_FOLDER` is set, `cleanup` also checks the
   nothing changes. Merge the two files by hand.
 - An `@path` import that still names an old memory file, in
   `context/agents/*.md` or `context/index.md`, is reported with its file and
-  line and the path to use instead. `cleanup` does not edit your notes;
-  change the line yourself.
+  line, and with the path to use instead when a file with the new name
+  exists. `cleanup` does not edit your notes; change the line yourself.
 
 Without `NOTES_FOLDER` it prints a note that memory files were not checked.
 
