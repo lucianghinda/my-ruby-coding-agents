@@ -1,5 +1,15 @@
 ## [Unreleased]
 
+- New agent `principal-dev` (implement tier, `my-agents:principal-dev` in the
+  plugin). It owns one change from the request to the hand-off, in a fixed
+  order: research, plan, change, verify, a coherence check of its own diff,
+  and a report. It stops with `HANDOFF: open-decision` when the request is
+  unclear or the choice needs a measurement or a person, and it never pushes,
+  merges, deploys or posts a comment without the user's explicit OK. Use
+  `rails-implementer` for approved behavior in assigned files. `install`
+  writes one more file per tool (`principal-dev.md`, `principal-dev.toml`),
+  the delegation guide and the `route` skill list it, and there are now 18
+  agents.
 - The `my-agents` plugin gives its agents their memory at run time. A
   `SubagentStart` hook (`hooks/hooks.json`, `scripts/memory.rb`, matcher
   `^my-agents:`) reads `$NOTES_FOLDER/context/agents/<name>.md`, the file the
@@ -53,9 +63,10 @@
   need the new prefix.
 - The `advisor` skill accepts `my-agents:advisor` in place of
   `chief-of-staff:advisor`.
-- Plugin versions: `my-agents` 0.4.0 (0.2.0 had the new plugin name only,
+- Plugin versions: `my-agents` 0.5.0 (0.2.0 had the new plugin name only,
   0.3.0 the `route` skill and the full agent names, 0.3.1 the full names in
-  its README, 0.4.0 the memory hook and `agent_body.rb`; it was
+  its README, 0.4.0 the memory hook and `agent_body.rb`, 0.5.0 the
+  `principal-dev` agent; it was
   `chief-of-staff` 0.1.2), `advisor` 0.1.2, `change-workflow` 0.3.2, `pr-watch` 0.1.1 and
   `readiness-to-merge` 0.2.1.
 - **Breaking:** every agent name uses hyphens, not underscores:

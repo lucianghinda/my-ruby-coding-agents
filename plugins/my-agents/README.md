@@ -17,7 +17,7 @@ Then run `/my-agents:setup` in Claude Code. It checks Ruby, the review script, t
 
 ## What is in it
 
-- `agents/`: every agent that `my-ruby-coding-agents install` writes for Claude Code: `my-agents:chief-of-staff`, the explorers and mappers, the implementers, `my-agents:debugger`, the reviewers and `my-agents:advisor`.
+- `agents/`: every agent that `my-ruby-coding-agents install` writes for Claude Code: `my-agents:chief-of-staff`, the explorers and mappers, the implementers, `my-agents:principal-dev`, `my-agents:debugger`, the reviewers and `my-agents:advisor`.
 - `skills/route/`: the front door (named `chief-of-staff` before 0.3.0; the agent keeps that name). It only routes: it picks one agent for a request, and it sends the week's jobs to `my-agents:chief-of-staff`: main focus, week plan, log, update drafts, showcase and "what now". Drafts only; it never sends, posts, pushes or merges.
 - `skills/pr-review/`: a local pull request review with `my-agents:pr-reviewer`. Its `scripts/review.rb` is the gem's `review` command (`prepare`, `next`, `verdict`) as a plain Ruby script: Ruby 3.4 or newer and the standard library, no gem.
 - `skills/setup/`: the check above.
