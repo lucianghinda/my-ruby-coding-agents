@@ -16,8 +16,6 @@
   name, its lead and the project's files, and a first message that has it
   read them. `--project NAME` reads `$NOTES_FOLDER/projects/NAME/project.md`
   for the folder, the files to read and keep, and the minions.
-
-||||||| parent of 59d0c59 (Document the cleanup command)
 - New command `my-ruby-coding-agents cleanup [DIR]` removes what older
   versions left behind. Agents used to have underscore names
   (`chief_of_staff`), so after an upgrade the old agent files sit next to

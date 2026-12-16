@@ -1,5 +1,50 @@
 ## [Unreleased]
 
+- **Changed, read before you upgrade: `install` no longer writes Claude Code
+  agent files.** For Claude Code, the `my-agents` plugin is now the only
+  source of the agents. `install` with the Claude target writes no
+  `.claude/agents/*.md` and no hook script. It still writes the managed block
+  in `CLAUDE.md` (with the `context/index.md` import when `NOTES_FOLDER` is
+  set), and it installs the plugin: it runs
+  `claude plugin marketplace add lucianghinda/my-ruby-coding-agents` and
+  `claude plugin install my-agents@my-ruby-coding-agents --scope project`
+  (`--scope user` with `--user`). `--dry-run` prints the commands and runs
+  none. When `claude` is not on `PATH` the commands are skipped with one
+  line and the exit code stays 0; a failed command exits 1, as for the other
+  plugin flags. Codex is not changed: it still gets `.codex/agents/*.toml`
+  and `AGENTS.md`, byte for byte as before.
+- New option `install --no-plugin` skips the `my-agents` plugin commands.
+  `--advisor`, `--skills` and `--pr-watch` work as before and add their
+  plugin to the same run.
+- The delegation block in `CLAUDE.md` now names each agent as
+  `my-agents:<name>`, because Claude Code does not accept the short name of
+  a plugin agent. The block in `AGENTS.md` keeps the short names. When both
+  tools read one file (`CLAUDE.md` imports `AGENTS.md`, or is a link to it),
+  the block keeps the short names, also when only `--claude` runs.
+- Removed: the memory hooks in Claude Code agent files. Up to 0.9 each
+  installed Claude agent had hooks that denied every other tool until the
+  agent had read its memory file. They went with the agent files. The
+  plugin's `SubagentStart` hook gives each agent its memory when it starts;
+  it does not check that the agent read a file it got as a path. Codex
+  agents keep their memory line.
+- `install` never removes the files an older version wrote. While
+  gem-written Claude Code agent files or the hook script are still in place,
+  `install` and `status` print one note that names the `cleanup` command to
+  run. The note does not change the exit code.
+- `cleanup` with the Claude target now also removes the Claude Code agent
+  files under the current hyphen names (all 19, taken from the templates)
+  and the hook script `hooks/my-ruby-coding-agents/memory_check.rb`, plus
+  its folder when the script was the only file in it. The rule is the same
+  as for the old names: only a generated file nobody edited is removed; an
+  edited file, a file without the gem's marker and a symlink are kept and
+  reported. Current Codex agent files, `CLAUDE.md`, `AGENTS.md` and settings
+  are never touched.
+- `status --claude` checks only the `CLAUDE.md` block. It does not check
+  that the plugin is installed. A full `status` now prints 21 lines (19
+  Codex agent files and the two guide files), not 40.
+- To upgrade from 0.9: update the gem, run `cleanup --dry-run`, run
+  `cleanup`, then run `install`. The README has the steps under "Upgrading
+  from 0.9".
 - New agent `chief-orchestrator` (investigate tier, `my-agents:chief-orchestrator`
   in the plugin). It leads one project space of named Claude sessions: it
   hands out one task per message to the minions named in its instructions,
@@ -16,8 +61,6 @@
   name, its lead and the project's files, and a first message that has it
   read them. `--project NAME` reads `$NOTES_FOLDER/projects/NAME/project.md`
   for the folder, the files to read and keep, and the minions.
-
-||||||| parent of 59d0c59 (Document the cleanup command)
 - New command `my-ruby-coding-agents cleanup [DIR]` removes what older
   versions left behind. Agents used to have underscore names
   (`chief_of_staff`), so after an upgrade the old agent files sit next to

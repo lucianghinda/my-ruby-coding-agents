@@ -1,8 +1,9 @@
 # my-ruby-coding-agents
 
-Install a shared set of Ruby and Rails coding agents into a project for Codex and
-Claude Code. The gem keeps each agent's instructions in one Markdown template
-and renders the tool-specific files for you.
+Set up a shared set of Ruby and Rails coding agents for Codex and Claude Code.
+The gem keeps each agent's instructions in one Markdown template. For Codex it
+writes the agent files into the project. For Claude Code it installs the
+`my-agents` plugin, which ships the same agents.
 
 The installer also adds a short delegation guide to `AGENTS.md` and
 `CLAUDE.md`. It uses marker comments so later runs update the guide instead of
@@ -24,7 +25,7 @@ bundle add my-ruby-coding-agents
 
 ## Usage
 
-Install both Codex and Claude Code agents into the current directory:
+Set up Codex and Claude Code in the current directory:
 
 ```sh
 my-ruby-coding-agents install
@@ -38,18 +39,43 @@ my-ruby-coding-agents install ./my-app --claude
 my-ruby-coding-agents install ./my-app --dry-run
 ```
 
-`install` writes `.codex/agents/*.toml` and `.claude/agents/*.md`, plus the
-delegation section in `AGENTS.md` and `CLAUDE.md`. The directory defaults to
-`.`. `--codex` and `--claude` limit which tool's files are installed; with
-neither flag, both targets are installed.
+The directory defaults to `.`. `--codex` and `--claude` limit the run to one
+tool; with neither flag, `install` does both. What it does differs per tool:
+
+| Tool | Agent files | Delegation guide | Plugin |
+| --- | --- | --- | --- |
+| Codex | writes `.codex/agents/*.toml`, one per agent | block in `AGENTS.md`, short agent names (`rails-implementer`) | none, unless you pass `--advisor`, `--skills` or `--pr-watch` |
+| Claude Code | writes none | block in `CLAUDE.md`, plugin agent names (`my-agents:rails-implementer`) | installs `my-agents`, which ships the agents |
+
+For Claude Code, `install` runs these two commands after the file writes:
+
+```sh
+claude plugin marketplace add lucianghinda/my-ruby-coding-agents
+claude plugin install my-agents@my-ruby-coding-agents --scope project
+```
+
+- `--no-plugin` skips them. `install` then writes only the `CLAUDE.md` block.
+  Use it when the plugin is already installed, or when you install it yourself.
+- `--dry-run` prints them with `would run` and runs nothing.
+- When the `claude` program is not on `PATH`, `install` prints
+  `skip claude plugin (claude not found on PATH)` and exits 0. The `CLAUDE.md`
+  block is written, but no agents are installed. Run the two commands, or
+  `install` again, once Claude Code is there.
+- When a command fails, `install` prints its output and `failed: <command>`,
+  and exits 1.
+
+Claude Code names a plugin's agent `<plugin>:<agent>` and does not accept the
+short name. So the `CLAUDE.md` block names every agent in full
+(`my-agents:debugger`), and the `AGENTS.md` block keeps the short names Codex
+uses.
 
 Codex loads the agents in a project's `.codex/agents` only when it trusts that
 project. In an untrusted project it does not find them.
 
 For a repository that must not get these files, such as an employer's,
-install into your home folders instead. Agents go to `~/.codex/agents/` and
-`~/.claude/agents/`, the delegation section to `~/.codex/AGENTS.md` and
-`~/.claude/CLAUDE.md`, and plugins install with Claude Code's user scope.
+install into your home folders instead. Codex agents go to `~/.codex/agents/`,
+the delegation section to `~/.codex/AGENTS.md` and `~/.claude/CLAUDE.md`, and
+plugins install with Claude Code's user scope (`--scope user`).
 `CODEX_HOME` and `CLAUDE_CONFIG_DIR` move those folders, as they do for the
 tools. The agents then load in every project on that machine.
 
@@ -58,15 +84,45 @@ my-ruby-coding-agents install --user
 my-ruby-coding-agents status --user
 ```
 
+### Upgrading from 0.9
+
+Version 0.9 and older wrote the Claude Code agents as files
+(`.claude/agents/*.md`) and a hook script
+(`.claude/hooks/my-ruby-coding-agents/memory_check.rb`). `install` no longer
+writes them and never removes them. Until you remove them, Claude Code lists
+each agent twice: `rails-implementer` from the old file and
+`my-agents:rails-implementer` from the plugin.
+
+1. Update the gem: `gem update my-ruby-coding-agents`.
+2. See what would go: `my-ruby-coding-agents cleanup ./my-app --dry-run`.
+3. Remove the old files: `my-ruby-coding-agents cleanup ./my-app`.
+4. Install: `my-ruby-coding-agents install ./my-app`.
+
+Use `--user` in place of the directory when you installed into your home
+folders. `cleanup` keeps every file you edited; see
+[Cleaning up files from older versions](#cleaning-up-files-from-older-versions).
+While old files are still in place, `install` and `status` print one note
+that tells you to run `cleanup`.
+
+What changes for Claude Code:
+
+- The old agent files had hooks that denied every other tool until the agent
+  had read its memory file. These hooks are gone. The plugin gives each agent
+  its memory when the agent starts, and does not check that the agent read a
+  file it only got as a path (see [Agent memory](#agent-memory)).
+- The agents use the models from `templates/models.yml` as shipped in the
+  plugin. A change to that file no longer reaches the Claude Code agents.
+- A prompt or a script that names an agent by its short name must use the
+  full name, for example `my-agents:pr-reviewer`.
+
 ### Refreshing after a gem upgrade
 
-Each generated agent file has a marker line with a hash of its content: a
-`# my-ruby-coding-agents: <hash>` comment on the first line of the TOML file,
-and an `<!-- my-ruby-coding-agents: <hash> -->` comment right after the
-frontmatter of the Markdown file. Codex and Claude Code ignore these comments.
-The installer uses the hash to tell a file nobody edited from an edited one.
+Each generated Codex agent file has a marker line with a hash of its content:
+a `# my-ruby-coding-agents: <hash>` comment on the first line. Codex ignores
+this comment. The installer uses the hash to tell a file nobody edited from an
+edited one.
 
-Running `install` again applies these rules to each agent file:
+Running `install` again applies these rules to each Codex agent file:
 
 | File state | Action |
 | --- | --- |
@@ -75,9 +131,9 @@ Running `install` again applies these rules to each agent file:
 | Generated, not edited, gem has a newer version | `update` |
 | Edited by hand, or no marker | `skip ... (edited; use --force to overwrite)` |
 
-So after a gem upgrade, a plain `install` refreshes every agent file you did
-not edit and keeps your edits. Use `--force` to overwrite all agent files,
-including edited ones:
+So after a gem upgrade, a plain `install` refreshes every Codex agent file you
+did not edit and keeps your edits. Use `--force` to overwrite all Codex agent
+files, including edited ones:
 
 ```sh
 my-ruby-coding-agents install ./my-app --force
@@ -93,12 +149,13 @@ The delegation section in `AGENTS.md` and `CLAUDE.md` sits between marker
 comments. `install` adds it when missing and replaces only that block when it
 is out of date; the rest of the file stays as is.
 
+The Claude Code agents are in the plugin, so a gem upgrade does not change
+them. Update the plugin with Claude Code's own plugin commands.
+
 ### Cleaning up files from older versions
 
-Older versions named the agents with underscores (`chief_of_staff`); the
-names now use hyphens (`chief-of-staff`). `install` writes the new files and
-leaves the old ones in place, so after an upgrade both exist. `cleanup`
-removes the old ones. Run it with `--dry-run` first:
+`cleanup` removes files that older versions wrote and this version no longer
+uses. `install` never removes them. Run it with `--dry-run` first:
 
 ```sh
 my-ruby-coding-agents cleanup ./my-app --dry-run
@@ -108,25 +165,36 @@ my-ruby-coding-agents cleanup --user
 
 ```text
 remove .codex/agents/chief_of_staff.toml
+remove .claude/agents/chief-of-staff.md
 remove .claude/agents/chief_of_staff.md
-skip .claude/agents/pr_reviewer.md (edited; left in place)
-removed 2, renamed 0, skipped 1
+skip .claude/agents/pr-reviewer.md (edited; left in place)
+remove .claude/hooks/my-ruby-coding-agents/memory_check.rb
+remove .claude/hooks/my-ruby-coding-agents/ (empty folder)
+removed 4, renamed 0, skipped 1
 ```
 
-It looks only for the 15 old agent names, in the same folders `install`
-uses. `--codex`, `--claude` and `--user` select them as they do for
-`install`.
+It looks in the same folders `install` uses, for these files only:
 
-| Old-named agent file | Action |
+| Tool | Files |
+| --- | --- |
+| Codex | agent files under the 15 old underscore names (`chief_of_staff.toml`). The current files (`chief-of-staff.toml`) stay: `install` still writes them. |
+| Claude Code | every agent file the gem wrote: the 15 old underscore names and the 19 current names (`chief-of-staff.md`), since the agents now come from the `my-agents` plugin. Also the hook script `hooks/my-ruby-coding-agents/memory_check.rb`, and its folder when the script was the only file in it. |
+
+`--codex`, `--claude` and `--user` select the tool and the folders as they do
+for `install`. The same rule applies to every file:
+
+| File | Action |
 | --- | --- |
 | Generated, not edited | `remove` |
 | Generated, then edited by hand | `skip ... (edited; left in place)` |
 | No marker (you or another tool wrote it) | `skip ... (not written by this gem; left in place)` |
 | A symlink | `skip ... (symlink; left in place)` |
 
-`cleanup` never touches the current agent files, the hook script, settings
-files, `AGENTS.md` or `CLAUDE.md`, and it has no `--force`. Delete a skipped
-file by hand when you no longer need it.
+`cleanup` never touches the current Codex agent files, settings files,
+`AGENTS.md` or `CLAUDE.md`, or an agent file under a name the gem never used,
+and it has no `--force`. Delete a skipped file by hand when you no longer need
+it. A Claude Code agent file you keep still loads under its short name, next
+to the plugin's agent.
 
 When `NOTES_FOLDER` is set, `cleanup` also checks the
 [agent memory](#agent-memory) files, which no agent reads under an old name:
@@ -159,16 +227,23 @@ my-ruby-coding-agents status ./my-app --codex
 ```text
 up to date    .codex/agents/rails-explorer.toml
 outdated      .codex/agents/test-designer.toml
-edited        .claude/agents/rails-explorer.md
-missing       .claude/agents/ui-implementer.md
+edited        .codex/agents/debugger.toml
+missing       .codex/agents/ui-implementer.toml
+up to date    AGENTS.md
 missing block CLAUDE.md
 ```
 
-Agent files are `missing`, `up to date`, `outdated` (not edited, but the gem
-has a newer version), or `edited` (edited by hand or without a marker).
-`AGENTS.md` and `CLAUDE.md` are `missing block`, `up to date`, or `outdated`.
-`status` exits with 0 when everything is up to date and 1 otherwise, so you
-can use it in CI.
+Codex agent files are `missing`, `up to date`, `outdated` (not edited, but
+the gem has a newer version), or `edited` (edited by hand or without a
+marker). `AGENTS.md` and `CLAUDE.md` are `missing block`, `up to date`, or
+`outdated`. `status` exits with 0 when everything is up to date and 1
+otherwise, so you can use it in CI.
+
+For Claude Code, `status` checks only the `CLAUDE.md` block. It does not check
+that the `my-agents` plugin is installed; `claude plugin list` shows that.
+When Claude Code files of an older version are still in place, `status`
+prints one note that tells you to run `cleanup`. The note does not change the
+exit code.
 
 ### CLAUDE.md that imports AGENTS.md
 
@@ -183,6 +258,13 @@ Claude Code reads a line `@AGENTS.md` in `CLAUDE.md` as an import of
   reports `write AGENTS.md (imported by CLAUDE.md)`.
 
 A linked `CLAUDE.md` that points to `AGENTS.md` is also written only once.
+
+In these cases both tools read one file, and Codex does not know the plugin
+names. So the block keeps the short agent names (`rails-implementer`), also
+when only `--claude` runs. Claude Code then has to match a short name to its
+plugin agent (`my-agents:rails-implementer`) by itself. Give `CLAUDE.md` its
+own content, without the import or the link, when you want the full names
+there.
 
 ### Sub-agents and context
 
@@ -251,7 +333,8 @@ project goal. It does not write code and drafts only. The plugin's
 [plugins/my-agents/README.md](plugins/my-agents/README.md)).
 
 `chief-of-staff`, `chief-orchestrator` and `code-archaeologist` can also run
-as the main session (`claude --agent chief-of-staff`). In Claude Code they can then list the other
+as the main session (see "Start a session as one agent" in
+[plugins/my-agents/README.md](plugins/my-agents/README.md)). In Claude Code they can then list the other
 sessions working with them and message them, for example to hand work to the
 session that writes the code. The other agents cannot, so a read-only reviewer
 cannot ask a session with write access to make changes for it.
@@ -378,7 +461,9 @@ Models come from a tier table in `templates/models.yml`. Each tier (`fast`,
 Codex and for Claude, and each agent template names one tier with `tier:`.
 Edit `templates/models.yml` to change routing; it is the one place model names
 live. The installer builds the model sentence in the delegation guide from the
-same table, so the guide, the agent files, and `list` always agree.
+same table, so the guide, the Codex agent files, and `list` always agree. The
+Claude Code agents in the `my-agents` plugin are generated from the same
+table when the plugin is built.
 
 Model assignments are starting points, not benchmark-proven rankings. The lead
 narrows ambiguous or unsuccessful tasks or uses a stronger available model;
@@ -416,13 +501,14 @@ Install it together with the agents:
 my-ruby-coding-agents install ./my-app --advisor
 ```
 
-After the usual file writes, `--advisor` runs each selected tool's own plugin
-commands with this repository as the marketplace:
+After the usual file writes, `--advisor` adds the plugin to the plugin
+commands of each selected tool, with this repository as the marketplace:
 
 ```sh
 codex plugin marketplace add lucianghinda/my-ruby-coding-agents
 codex plugin add advisor@my-ruby-coding-agents
 claude plugin marketplace add lucianghinda/my-ruby-coding-agents
+claude plugin install my-agents@my-ruby-coding-agents --scope project
 claude plugin install advisor@my-ruby-coding-agents --scope project
 ```
 
@@ -435,7 +521,8 @@ skipped. A failed command stops that tool and makes `install` exit 1.
 GitHub, for example while developing the plugin.
 
 The plugin carries the skill and the hooks. The `advisor` agent itself comes
-from the regular install, so `--advisor` needs the agents installed too. See
+from the regular install: the `my-agents` plugin in Claude Code
+(`my-agents:advisor`) and `.codex/agents/advisor.toml` in Codex. See
 [plugins/advisor/README.md](plugins/advisor/README.md) for the details.
 
 ## Watching your pull requests
@@ -450,7 +537,7 @@ In Claude Code, `/loop 10m /pr-watch` checks every ten minutes. To watch without
 
 ## Getting your pull request ready to merge
 
-The `readiness-to-merge` plugin takes one of your own open pull requests and gets it ready: a simplify pass, this gem's own pull request review (`pr-reviewer`, always run; it needs the gem and its agents installed) and a bug-hunting code review, and a review by a second model, each followed by fixes that must not raise the complexity of the changed files (Skunk for Ruby); a check of the commit history against the project's rules; and a risk analysis of what could break on merge and how you would notice, with each risk backed by production data. It commits and pushes the fixes, asks before a force-push, and never merges, approves or posts. `pr-readiness-checker` is its read-only cousin for other people's pull requests.
+The `readiness-to-merge` plugin takes one of your own open pull requests and gets it ready: a simplify pass, this gem's own pull request review (`pr-reviewer`, always run; it needs the gem and its agents installed, in Claude Code through the `my-agents` plugin) and a bug-hunting code review, and a review by a second model, each followed by fixes that must not raise the complexity of the changed files (Skunk for Ruby); a check of the commit history against the project's rules; and a risk analysis of what could break on merge and how you would notice, with each risk backed by production data. It commits and pushes the fixes, asks before a force-push, and never merges, approves or posts. `pr-readiness-checker` is its read-only cousin for other people's pull requests.
 
 ```sh
 claude plugin marketplace add lucianghinda/my-ruby-coding-agents
@@ -461,7 +548,7 @@ Then `/readiness-to-merge 1234`. The project-specific parts come from the projec
 
 ## The agents as a plugin
 
-The `my-agents` plugin ships every agent `install` writes for Claude Code, plus three skills: `route`, the front door that routes a request to the right agent and covers the `chief-of-staff` jobs (main focus, week plan, log, update drafts, showcase, "what now"); `pr-review`, a local pull request review with `pr-reviewer`; and `setup`, a check that installs nothing. Drafts only; it never sends, posts, pushes or merges. Install everything:
+The `my-agents` plugin ships the agents for Claude Code, plus three skills: `route`, the front door that routes a request to the right agent and covers the `chief-of-staff` jobs (main focus, week plan, log, update drafts, showcase, "what now"); `pr-review`, a local pull request review with `pr-reviewer`; and `setup`, a check that installs nothing. Drafts only; it never sends, posts, pushes or merges. `install` installs it for you; without the gem, install it yourself:
 
 ```sh
 claude plugin marketplace add lucianghinda/my-ruby-coding-agents
@@ -474,7 +561,7 @@ The plugin was named `chief-of-staff` before; the marketplace's `renames` map mo
 
 The plugin does not need the gem. Its `pr-review` skill carries the `review` command (`prepare`, `next`, `verdict`) as a plain Ruby script (Ruby 3.4 or newer, standard library only), and it ships copies of `docs/design-checklist.md` and `docs/rails-risk-checklists.md`, which its agents read when neither `$NOTES_FOLDER/context/` nor the project's `docs/` has them. The agents, the script and the checklists are generated with `bundle exec rake plugin_agents` from `templates/agents/`, `lib/my_ruby_coding_agents/review/` and `docs/`; the agents use the `models.yml` defaults. A `SubagentStart` hook of the plugin gives each agent its memory from `$NOTES_FOLDER/context/agents/<name>.md` at run time (see Agent memory).
 
-Pick one way to install: with both the gem's agents and the plugin, Claude Code lists two copies of each agent (`rails-implementer` and `my-agents:rails-implementer`); neither hides the other, and they can drift apart. Use the gem for hooks that check each agent read its memory, your own models and the delegation guide. Codex plugins cannot ship agents, so in Codex the plugin carries the skills only; run `my-ruby-coding-agents install` for the agents. See [plugins/my-agents/README.md](plugins/my-agents/README.md).
+The gem and the plugin work together. The plugin has the Claude Code agents and their memory hook. The gem installs the plugin, writes the delegation guide into `CLAUDE.md` and `AGENTS.md`, writes the Codex agent files, and checks the notes folder. Codex plugins cannot ship agents, so in Codex the plugin carries the skills only and the agents come from `my-ruby-coding-agents install`. Gem versions up to 0.9 also wrote Claude Code agent files; see [Upgrading from 0.9](#upgrading-from-09) to remove them. See [plugins/my-agents/README.md](plugins/my-agents/README.md).
 
 ## Notes folder
 
@@ -529,19 +616,34 @@ relative to the file (`@../design-checklist.md`), absolute, or starting with
 is ignored, as in Claude Code. `notes --init` creates `context/agents/` with a
 README and a starter `context/index.md`.
 
-When `NOTES_FOLDER` is set, `install` adds one line at the top of every agent:
+The file name is the short agent name in both tools:
+`context/agents/rails-implementer.md` is the memory of `rails-implementer` in
+Codex and of `my-agents:rails-implementer` in Claude Code.
 
-```text
-Before anything else, read your memory with the Read tool, fully, plus every file it @-imports: @/abs/notes/context/agents/<name>.md
-```
+### Claude Code
 
-The path is absolute, taken from `NOTES_FOLDER` at install time, so run
-`install` again after you move the folder. Without `NOTES_FOLDER` the line is
-left out and `install` prints a note. When `context/index.md` exists, the
-managed block in the Claude guide file (`CLAUDE.md`, or `~/.claude/CLAUDE.md`
-with `--user`) imports it with `@<abs>/context/index.md`, so every Claude Code
-session loads the shared context. `AGENTS.md` does not get it, since Codex
-reads `@` lines as plain text.
+The `my-agents` plugin gives each agent its memory at run time. Its
+`SubagentStart` hook gives a `my-agents:<name>` agent the text of
+`$NOTES_FOLDER/context/agents/<name>.md` when the agent starts. What it cannot
+give as text it gives as a list of paths to read first: a memory file longer
+than about 9,000 bytes, each file the memory imports, and `context/index.md`
+with its imports when that file exists. The hook reads `NOTES_FOLDER` on each
+run, so you can move the folder without a new install. See
+[plugins/my-agents/README.md](plugins/my-agents/README.md).
+
+The plugin does not check that the agent read the listed files, and its hook
+reaches sub-agents only, not the main session. Gem versions up to 0.9 wrote
+agent files with hooks that denied every other tool until the memory was
+read. This check is gone with those files.
+
+For the main session, `install` adds the shared context to the guide. When
+`NOTES_FOLDER` is set and `context/index.md` exists, the managed block in the
+Claude guide file (`CLAUDE.md`, or `~/.claude/CLAUDE.md` with `--user`)
+imports it with `@<abs>/context/index.md`, so every Claude Code session loads
+it. The path is absolute, taken from `NOTES_FOLDER` at install time, so run
+`install` again after you move the folder. `AGENTS.md` does not get the
+import, since Codex reads `@` lines as plain text; a `CLAUDE.md` that imports
+`AGENTS.md` or links to it does not get it either.
 
 The user guide file (`~/.claude/CLAUDE.md`) loads it directly. A project
 `CLAUDE.md` importing a notes folder outside the project is a different case:
@@ -551,43 +653,24 @@ the file, while the same import of a file inside the project loaded. Use
 `install --user` for the shared context, or approve external imports for the
 project in an interactive session.
 
-Claude Code does not expand `@` imports in a sub-agent file, so the agent must
-open its memory itself. Hooks in each Claude agent's frontmatter check that it
-does. They run `memory_check.rb`, which `install` writes next to the agents
-folder (`.claude/hooks/my-ruby-coding-agents/` or
-`~/.claude/hooks/my-ruby-coding-agents/`), so no plugin is needed:
+### Codex
 
-- `PreToolUse` denies every other tool call with "Read your memory first:
-  <files>" until the memory file and every file it imports were read in full.
-  Reads of those files are always allowed, so a long file can be read in parts.
-- `PostToolUse` on `Read` records the lines each Read returned. It runs only
-  after a Read succeeded, so a refused or failed Read never counts. The record
-  is a JSON file per agent in the system temp folder, never in the notes folder.
-- `Stop` (run as `SubagentStop`) checks the agent's transcript. When the agent
-  answered without reading its memory in full, it sends the agent back once with
-  "You answered without reading <files>; read them fully and check your answer".
+When `NOTES_FOLDER` is set, `install` adds one line at the top of every Codex
+agent:
 
-An agent without a memory file is not affected, and any error in the hook
-allows the call. Each hook call starts Ruby, about 50 ms on an M-series Mac.
-The script needs only the standard library and runs on Ruby 2.6 and later.
+```text
+Before anything else, read your memory with the Read tool, fully, plus every file it @-imports: @/abs/notes/context/agents/<name>.md
+```
 
-Claude Code runs frontmatter hooks of project agents (`.claude/agents/`) only
-in a folder you trusted. In a folder you never opened in Claude Code, the
-memory line still works but the hooks are skipped.
-
-The `my-agents` plugin reads the same memory files without `install`. Its
-`SubagentStart` hook gives each `my-agents:<name>` agent the text of
-`$NOTES_FOLDER/context/agents/<name>.md` when it starts. What it cannot give
-as text it gives as a list of paths to read first: a memory file longer than
-about 9,000 bytes, each file the memory imports, and `context/index.md` with
-its imports when that file exists. The plugin does not check that the agent
-read the listed files, and its hook reaches sub-agents only, not the main
-session. See
-[plugins/my-agents/README.md](plugins/my-agents/README.md).
+The path is absolute, taken from `NOTES_FOLDER` at install time, so run
+`install` again after you move the folder. Without `NOTES_FOLDER` the line is
+left out and `install` prints a note.
 
 Codex has the memory line only. Codex hooks can tell which agent is running,
 but Codex reads files with shell commands, not a read tool, so a hook cannot
 tell whether a file was read in full.
+
+### Checking the imports
 
 `my-ruby-coding-agents notes` reports every `@` import in `context/agents/*.md`
 and `context/index.md` that does not resolve or sits more than four levels deep.
