@@ -6,9 +6,10 @@
 
 The Claude Code agent files a plugin ships, rendered from the bundled
 templates the same way `install --claude` renders them without NOTES_FOLDER:
-models from models.yml, no memory line and no hooks. An agent name in
-backticks gets the plugin prefix. `rake plugin_agents` writes them; a test
-checks the committed copies.
+models from models.yml and no hooks. Each body starts with a line that names
+the agent's memory file, for when the plugin's SubagentStart hook gave the
+agent no memory. An agent name in backticks gets the plugin prefix. `rake
+plugin_agents` writes them; a test checks the committed copies.
 
 ## Constants
 ### `PREFIX` <a id="constant-PREFIX"></a> <a id="PREFIX-constant"></a>
@@ -31,6 +32,14 @@ File name => content for every bundled agent, sorted by name.
 text with the plugin prefix before each agent name in backticks:
 <code>rails-implementer</code> becomes
 <code>my-agents:rails-implementer</code>.
+
+### `memory_line(name)` <a id="method-c-memory_line"></a> <a id="memory_line-class_method"></a>
+The first line of a plugin agent's body. The path is not absolute as in the
+gem's memory line: a plugin is the same on every machine, so the agent
+resolves NOTES_FOLDER itself.
+
+### `with_memory_line(agent)` <a id="method-c-with_memory_line"></a> <a id="with_memory_line-class_method"></a>
+agent with the memory line before its body.
 
 ### `write(dir, models = Templates.models)` <a id="method-c-write"></a> <a id="write-class_method"></a>
 Writes every agent file into dir and removes the .md files no template

@@ -21,12 +21,33 @@ Then run `/my-agents:setup` in Claude Code. It checks Ruby, the review script, t
 - `skills/route/`: the front door (named `chief-of-staff` before 0.3.0; the agent keeps that name). It only routes: it picks one agent for a request, and it sends the week's jobs to `my-agents:chief-of-staff`: main focus, week plan, log, update drafts, showcase and "what now". Drafts only; it never sends, posts, pushes or merges.
 - `skills/pr-review/`: a local pull request review with `my-agents:pr-reviewer`. Its `scripts/review.rb` is the gem's `review` command (`prepare`, `next`, `verdict`) as a plain Ruby script: Ruby 3.4 or newer and the standard library, no gem.
 - `skills/setup/`: the check above.
+- `hooks/hooks.json` and `scripts/memory.rb`: give each agent its memory from the notes folder when it starts. See Agent memory below.
 - `change-workflow`: not in this folder; a separate plugin in the same marketplace that this one depends on.
 - `checklists/`: `design-checklist.md` and `rails-risk-checklists.md`. The agents look for each one in `$NOTES_FOLDER/context/`, then in the project's `docs/`, then here. `review.rb prepare` reads the notes folder and the project's `docs/` (as of the base commit) and uses the plugin's copy only for a checklist neither has.
 
 In Claude Code the agents are named `my-agents:<name>`, for example `my-agents:rails-implementer` (`@agent-my-agents:rails-implementer` to call one yourself), and the skills are `/my-agents:route`, `/my-agents:pr-review` and `/my-agents:setup`. Claude Code rejects the short name of a plugin agent (`rails-implementer`), so a prompt, a skill or a script that starts one must use the full name.
 
 `my-agents:rails-implementer` does not need `change-workflow` to work. It uses the two checklists when it finds them, and a `change-spec` brief when you give it one.
+
+## Agent memory
+
+A plugin agent reads its memory from the notes folder at run time: `$NOTES_FOLDER/context/agents/<name>.md`, for example `context/agents/rails-implementer.md` for `my-agents:rails-implementer`. It is the same file the gem's memory line names, so one notes folder serves both. The file is optional and extends the agent's instructions with your local rules. `my-ruby-coding-agents notes --init` creates the folder.
+
+How it gets there:
+
+- `hooks/hooks.json` has one `SubagentStart` hook with the matcher `^my-agents:`, so it runs only for this plugin's agents. It runs `scripts/memory.rb` with the `ruby` on your `PATH` (standard library only, Ruby 2.6 or newer).
+- The script takes the agent name from the hook input, and reads `NOTES_FOLDER` from the environment each time, so moving the folder needs no reinstall.
+- When the memory fits, the agent gets its text after the line "Your memory is below: the full text of `<path>`. It extends your instructions; follow it. Do not read that file again." Claude Code passes at most 10,000 characters of a hook's context to an agent, so the script sends the text only when the whole context is at most 9,000 bytes.
+- What the hook cannot give as text, it gives as a list of absolute paths, before the memory text. The list starts with: "Before you start the task, read each of these files fully with the Read tool, even when the task is small or says to do nothing else. They are part of your instructions; reading them is part of starting up, not part of the task." Each line of the list is one file and why it is there: "your memory, too long to include here" (or "not included here because it is not UTF-8 text"), "imported by your memory", "the rules shared by all agents", "imported by the shared rules".
+- `@path` imports in a memory file are not expanded. The script finds them the way Claude Code reads them (at a line start or after a space, outside code, relative to the importing file, absolute or with `~`, at most four imports deep) and puts each imported file in the list. An import that is not a readable file is left out; `my-ruby-coding-agents notes` reports those.
+- Every agent's text also starts with one line that names its memory file by `$NOTES_FOLDER`, for the case where no hook ran. An agent without the Bash tool cannot resolve `$NOTES_FOLDER`; it then goes on without its memory.
+- Without the file, the agent gets one line: "You have no memory file yet (it would be `<path>`). Do not look for one now." That saves the lookup the line above asks for, and "yet" is meant: add the file at that path and the agent gets it the next time it starts. Without `NOTES_FOLDER` the line names the file as `$NOTES_FOLDER/context/agents/<name>.md` and says the variable is not set. An empty or unreadable file gives "Your memory file `<path>` is empty. Continue without it." (or "cannot be read"). The hook never writes a memory file, and the agent is not told to: you write it, or a retro skill does with your OK.
+- When `$NOTES_FOLDER/context/index.md` exists and is not empty, it is in the list as "the rules shared by all agents", with the files it imports, for an agent with or without a memory file of its own. It is the path, not the text, so the shared rules do not use the 9,000 bytes; the agent spends one Read on each file.
+- The hook never stops an agent: it always exits 0, and on bad input or any error it prints nothing. The name must be a plain agent name (lowercase letters, digits, hyphens), so it cannot point outside `context/agents/`.
+
+What the plugin does not do, and the gem's install does: it does not check that the agent read the files in the list (the gem's hooks deny other tools until an agent has read its memory), and its hook reaches sub-agents only. A main session gets the shared `context/index.md` through the import the gem writes into `CLAUDE.md`. The plugin cannot force these reads, so keep a rule that must never be missed in the memory file itself, where it arrives as text.
+
+The hook is written for Claude Code. In Codex the plugin ships no agents, so no agent type starts with `my-agents:` and the script prints nothing. Whether Codex lists this hook for review was not checked.
 
 ## How the generated files are made
 
@@ -40,7 +61,7 @@ A test fails when a committed file differs from what the generator produces.
 
 - **Agents** come from `templates/agents/*.md`, rendered the way `install --claude` renders them when `NOTES_FOLDER` is not set:
   - **Models**: the defaults from `templates/models.yml`, per tier. To use other models, install with the gem and edit `models.yml`.
-  - **No memory line and no hooks.** The gem's memory line holds an absolute path to `$NOTES_FOLDER/context/agents/<name>.md` taken at install time, and its hooks run a script the gem writes into your hooks folder. A shared plugin has neither. Claude Code also ignores `hooks` in plugin agents. Agents still read `$NOTES_FOLDER` at run time where their instructions say so (`my-agents:chief-of-staff`, `my-agents:code-archaeologist`, the checklists).
+  - **The plugin's own memory line and no hooks in the agent files.** The gem's memory line holds an absolute path to `$NOTES_FOLDER/context/agents/<name>.md` taken at install time, and its hooks run a script the gem writes into your hooks folder. A shared plugin can have neither, and Claude Code ignores `hooks` in plugin agents. The generator puts a line with `$NOTES_FOLDER` in it first in each agent, and the plugin's own hook gives the agent its memory (see Agent memory). Agents also read `$NOTES_FOLDER` at run time where their instructions say so (`my-agents:chief-of-staff`, `my-agents:code-archaeologist`, the checklists).
   - **No model routing sentence.** `{{model_routing}}` is only in the delegation guide (`templates/instructions.md`), which the gem writes into `AGENTS.md` and `CLAUDE.md`. The plugin writes no guide file; the skill holds the routing.
   - **The plugin's own words for three placeholders.** `{{review}}` becomes the plugin's review script instead of `my-ruby-coding-agents review`, and `{{design_checklist}}` and `{{rails_risk_checklist}}` add the plugin's copy as the last place to look. Claude Code replaces `${CLAUDE_PLUGIN_ROOT}` in a plugin agent's text with the plugin folder.
   - **Full names for other agents.** Where an agent's text names another agent in backticks, the generator puts `my-agents:` before the name: the plugin's `debugger` hands a fix to `my-agents:rails-implementer`. The files the gem installs keep the short name.
@@ -52,7 +73,7 @@ A test fails when a committed file differs from what the generator produces.
 If you also ran `my-ruby-coding-agents install`, you have two copies of each agent. The plugin name is namespaced, so neither hides the other: in a test with Claude Code, a project with `.claude/agents/rails-implementer.md` and this plugin listed both `rails-implementer` and `my-agents:rails-implementer`. The two copies can drift apart after an upgrade of one of them, and the lead may pick either. Use one way:
 
 - the plugin, when you want the agents and the skills without installing the gem;
-- the gem, when you want agent memory, your own models, Codex agents or the delegation guide in `AGENTS.md` and `CLAUDE.md`.
+- the gem, when you want hooks that check each agent read its memory, the shared `context/index.md` in the main session, your own models, Codex agents or the delegation guide in `AGENTS.md` and `CLAUDE.md`.
 
 ## Codex
 
