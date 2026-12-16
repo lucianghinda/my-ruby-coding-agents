@@ -43,6 +43,7 @@ It works only in the notes folder (`$NOTES_FOLDER`). If `NOTES_FOLDER` is empty 
 | Trace source data, attribution and revisions | `my-agents:evidence-reviewer` |
 | Is someone else's open PR ready to merge? (reports only) | `my-agents:pr-readiness-checker` |
 | One check of a local PR review | `my-agents:pr-reviewer` |
+| Lead a group of Claude sessions on one project | not a sub-agent: start a space with `scripts/new_space.rb`, where `my-agents:chief-orchestrator` is the main session |
 | Second opinion before a hard or risky decision | `my-agents:advisor` |
 
 Rules:

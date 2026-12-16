@@ -1,5 +1,21 @@
 ## [Unreleased]
 
+- New agent `chief-orchestrator` (investigate tier, `my-agents:chief-orchestrator`
+  in the plugin). It leads one project space of named Claude sessions: it
+  hands out one task per message to the minions named in its instructions,
+  talks to them only with `SendMessage`, keeps the project's status files in
+  the notes folder up to date and checks each result against the project
+  goal. It does not write code and drafts only. Like `chief-of-staff`, its
+  tool list has `SendMessage` and `ListAgents`. `install` writes one more file
+  per tool, and there are now 19 agents.
+- The `my-agents` plugin has `scripts/new_space.rb`. It opens a space in the
+  Herdr desktop app with a `chief-orchestrator` lead and its minions
+  (`principal-dev` by default), each a `claude -n <name>` session that gets
+  its role's text and memory, a `## This space` section with every session
+  name, its lead and the project's files, and a first message that has it
+  read them. `--project NAME` reads `$NOTES_FOLDER/projects/NAME/project.md`
+  for the folder, the files to read and keep, and the minions.
+
 - New agent `principal-dev` (implement tier, `my-agents:principal-dev` in the
   plugin). It owns one change from the request to the hand-off, in a fixed
   order: research, plan, change, verify, a coherence check of its own diff,

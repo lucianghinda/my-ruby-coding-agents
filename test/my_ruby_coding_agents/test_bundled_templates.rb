@@ -11,7 +11,7 @@ class TestBundledTemplates < Minitest::Test
   end
 
   def test_every_bundled_agent_renders_for_both_tools
-    assert_equal 18, @paths.length
+    assert_equal 19, @paths.length
     @paths.each do |path|
       agent = MyRubyCodingAgents::Agent.load(path, models: @models, text: @text)
       assert_includes MyRubyCodingAgents::Renderers.codex(agent), "model = \"#{agent.codex_model}\""
@@ -19,7 +19,7 @@ class TestBundledTemplates < Minitest::Test
     end
   end
 
-  SESSION_ROLES = %w[chief-of-staff code-archaeologist].freeze
+  SESSION_ROLES = %w[chief-of-staff chief-orchestrator code-archaeologist].freeze
   MESSAGING_TOOLS = %w[SendMessage ListAgents].freeze
 
   def test_session_role_agents_can_message_other_claude_sessions

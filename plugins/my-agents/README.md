@@ -17,7 +17,7 @@ Then run `/my-agents:setup` in Claude Code. It checks Ruby, the review script, t
 
 ## What is in it
 
-- `agents/`: every agent that `my-ruby-coding-agents install` writes for Claude Code: `my-agents:chief-of-staff`, the explorers and mappers, the implementers, `my-agents:principal-dev`, `my-agents:debugger`, the reviewers and `my-agents:advisor`.
+- `agents/`: every agent that `my-ruby-coding-agents install` writes for Claude Code: `my-agents:chief-of-staff`, the explorers and mappers, the implementers, `my-agents:principal-dev`, `my-agents:debugger`, `my-agents:chief-orchestrator`, the reviewers and `my-agents:advisor`.
 - `skills/route/`: the front door (named `chief-of-staff` before 0.3.0; the agent keeps that name). It only routes: it picks one agent for a request, and it sends the week's jobs to `my-agents:chief-of-staff`: main focus, week plan, log, update drafts, showcase and "what now". Drafts only; it never sends, posts, pushes or merges.
 - `skills/pr-review/`: a local pull request review with `my-agents:pr-reviewer`. Its `scripts/review.rb` is the gem's `review` command (`prepare`, `next`, `verdict`) as a plain Ruby script: Ruby 3.4 or newer and the standard library, no gem.
 - `skills/setup/`: the check above.
@@ -25,6 +25,7 @@ Then run `/my-agents:setup` in Claude Code. It checks Ruby, the review script, t
 - `change-workflow`: not in this folder; a separate plugin in the same marketplace that this one depends on.
 - `checklists/`: `design-checklist.md` and `rails-risk-checklists.md`. The agents look for each one in `$NOTES_FOLDER/context/`, then in the project's `docs/`, then here. `review.rb prepare` reads the notes folder and the project's `docs/` (as of the base commit) and uses the plugin's copy only for a checklist neither has.
 - `scripts/agent_body.rb`: prints one agent's instructions, with its memory and the shared rules as text when asked, for a script that starts a session with them. See Start a session as one agent below.
+- `scripts/new_space.rb`: opens a space in the Herdr desktop app with a `chief-orchestrator` lead and its minion sessions, each told the names of the others. See Start a project space below.
 
 In Claude Code the agents are named `my-agents:<name>`, for example `my-agents:rails-implementer` (`@agent-my-agents:rails-implementer` to call one yourself), and the skills are `/my-agents:route`, `/my-agents:pr-review` and `/my-agents:setup`. Claude Code rejects the short name of a plugin agent (`rails-implementer`), so a prompt, a skill or a script that starts one must use the full name.
 
@@ -116,6 +117,68 @@ When any of these files is included, the text says once that the files `@path` l
 All of this is fixed at launch: the script reads the memory, the shared rules and the imported files once, when the launcher runs it. Change one of them and the running session does not see it; start the session again. A sub-agent is different: the hook reads the files each time the agent starts.
 
 A session started this way gets the agent's text, but not the frontmatter: the model, the effort and the tool list in it do not apply. In its text the other agents keep their full names (`my-agents:rails-implementer`), so the plugin must be enabled for the session to start them.
+
+## Start a project space
+
+`scripts/new_space.rb` opens a space in the [Herdr desktop app](https://herdr.dev/download/) with one tab per Claude session: a lead that runs `chief-orchestrator`, and its minions (two `principal-dev` by default). Each session knows the names of the others, so they talk with Claude Code's own session messaging (`SendMessage`, `ListAgents`).
+
+```sh
+new_space.rb [--project NAME] [--cwd DIR] [--minions N] [--dry-run] "<space name>"
+```
+
+| Tab | Session name (`claude -n`) | Role |
+|---|---|---|
+| `orchestrator` | `orchestrator_<slug>` | `chief-orchestrator` |
+| `minion-<n>` | `minion-<n>_<slug>` | `principal-dev`, or the brief's minions |
+
+`<slug>` is the space name in snake case: `"Choose Ruby"` gives `orchestrator_choose_ruby`.
+
+Each session starts as `claude -n <name>` in a login shell, so your shell profile (`NOTES_FOLDER`, keys, the Ruby manager) loads as in a new terminal. It gets:
+
+- the role's text with its memory, from `agent_body.rb --with-memory` (see Start a session as one agent). A role this plugin does not have comes from `.claude/agents/<role>.md` in the folder or in your home, without memory. A role found in neither starts with the next part only, and the script prints a warning.
+- a `## This space` section: the space, the project, its own name and role, its lead, every session name with its role, the files to read, the files the lead keeps, and the brief's text. It tells the session to talk only to these names, since `ListAgents` also lists the sessions of other spaces.
+- a first message: a minion reads its files and sends the lead `ready`, and the lead reads its files and waits for those lines. The message is claude's own prompt argument. Herdr's `task` argument would go to the login shell instead, since Herdr adds it to the end of the command.
+
+### The project brief
+
+`--project NAME` reads `$NOTES_FOLDER/projects/NAME/project.md`. Every key is optional:
+
+```markdown
+---
+folder: ~/work/my-app             # where every tab starts
+read:                             # relative to NOTES_FOLDER, or absolute
+  - projects/my-app/decisions.md
+maintain:                         # the lead keeps these up to date
+  - projects/my-app/status.md
+minions:                          # default: two principal-dev
+  - { role: principal-dev }
+  - { role: pr-reviewer }
+---
+What the project is, the current goal, rules for it.
+```
+
+When the file is missing, the script prints its path and this template, and exits 2; it never writes the brief. Without `--project`, every session still gets the session names.
+
+The folder is `--cwd`, then the brief's `folder`, then `$DEFAULT_WORK_FOLDER`. `--minions N` (1 to 6) starts N `principal-dev` minions in place of the brief's list. `--dry-run` prints each session's command, its full added prompt and its first message, and starts nothing.
+
+### Running it
+
+The script finds the app through `$HERDR_APP`, then `herdr-app` on your `PATH`, then `/Applications/Herdr.app`, and needs the Herdr window open. It refuses a space name that already exists. In a folder Claude Code does not trust yet, every tab first stops at Claude Code's trust question; answer it in each tab, or start the space in a folder you already opened with Claude Code. Closing a space in Herdr leaves its terminals running; end them there.
+
+The installed plugin sits in a folder whose path has the version in it, so call the script through a shell function that asks Claude Code where the plugin is on each run:
+
+```sh
+new-space-with-minions() {
+  local root
+  root=$(claude plugin list --json | ruby -rjson -e '
+    plugin = JSON.parse($stdin.read).find { |p| p["id"] == "my-agents@my-ruby-coding-agents" && p["enabled"] }
+    puts plugin["installPath"] if plugin')
+  [ -n "$root" ] || { echo "the my-agents plugin is not installed" >&2; return 1; }
+  ruby "$root/scripts/new_space.rb" "$@"
+}
+```
+
+The prompts are fixed at launch, like any session started from `agent_body.rb`: change the brief or a memory file and start the space again.
 
 ## Codex
 
