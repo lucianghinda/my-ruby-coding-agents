@@ -77,6 +77,14 @@ class TestAgentMemoryHook < Minitest::Test
     assert_equal "#{READ}\n\n- `#{@file}`: your memory, not included here because it is not UTF-8 text", context
   end
 
+  # The hook is two files: without the one it requires it still exits 0 and prints nothing.
+  def test_the_hook_stays_quiet_when_the_file_it_requires_is_missing
+    FileUtils.cp(SCRIPT, File.join(@dir, "memory.rb"))
+    out, err, status = Open3.capture3(env, RbConfig.ruby, File.join(@dir, "memory.rb"),
+                                      stdin_data: JSON.generate("agent_type" => "my-agents:debugger"))
+    assert_equal ["", "", 0], [out, err, status.exitstatus]
+  end
+
   # An import is not expanded: the agent gets the file's absolute path in the
   # list of files to read, before the memory text.
   def test_the_files_a_memory_imports_are_listed_by_absolute_path_before_the_text

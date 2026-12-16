@@ -14,6 +14,29 @@
   "You have no memory file yet (it would be `<path>`). Do not look for one
   now.", so it skips the lookup and you see where to add the file. The files
   `install` writes do not change.
+- The `my-agents` plugin has `scripts/agent_body.rb <name>`: it prints the
+  instructions of one plugin agent (the text after the frontmatter, with the
+  plugin's folder in place of `${CLAUDE_PLUGIN_ROOT}`), for a script that
+  starts a session with `claude --append-system-prompt`. It accepts
+  `chief-of-staff` and `my-agents:chief-of-staff`, lists the names with
+  `--list` or no argument, and exits 1 with the names on stderr for an unknown
+  name. The plugin README shows how a script finds the installed plugin with
+  `claude plugin list --json`.
+- `agent_body.rb --with-memory <name>` also prints the agent's memory and
+  the shared rules after its text, all as text and none as a path to read:
+  the whole `$NOTES_FOLDER/context/agents/<name>.md`, each file it imports
+  with `@path`, `$NOTES_FOLDER/context/index.md` when that file exists and
+  each file that imports. Each file is there once, under its absolute path,
+  with no size limit, since the text goes into a system prompt. A file that
+  is missing, cannot be read, is empty or is not UTF-8 is named in one line
+  and left out. Without `NOTES_FOLDER` or the memory file the script prints
+  the "no memory file yet" line and exits 0. A session started this way is a
+  main session, which the plugin's hook does not reach; everything it gets
+  is fixed at launch. The hook still gives a sub-agent the imports and the
+  shared rules as paths. Both use the import rules in
+  `scripts/agent_memory.rb` (at most four imports deep), and a test runs
+  that parser and the gem's (`MemoryImports`) on the same files and fails
+  when they find different imports.
 - `review next` names both forms of the reviewer agent: `pr-reviewer`, and
   `my-agents:pr-reviewer` for the Claude Code plugin.
 - README: Codex loads a project's `.codex/agents` only in a trusted project.
@@ -30,9 +53,10 @@
   need the new prefix.
 - The `advisor` skill accepts `my-agents:advisor` in place of
   `chief-of-staff:advisor`.
-- Plugin versions: `my-agents` 0.3.1 (0.2.0 had the new plugin name only,
-  0.3.0 the `route` skill and the full agent names; it was `chief-of-staff`
-  0.1.2), `advisor` 0.1.2, `change-workflow` 0.3.2, `pr-watch` 0.1.1 and
+- Plugin versions: `my-agents` 0.4.0 (0.2.0 had the new plugin name only,
+  0.3.0 the `route` skill and the full agent names, 0.3.1 the full names in
+  its README, 0.4.0 the memory hook and `agent_body.rb`; it was
+  `chief-of-staff` 0.1.2), `advisor` 0.1.2, `change-workflow` 0.3.2, `pr-watch` 0.1.1 and
   `readiness-to-merge` 0.2.1.
 - **Breaking:** every agent name uses hyphens, not underscores:
   `rails-implementer`, `chief-of-staff`, `pr-reviewer` and so on (15 of the
