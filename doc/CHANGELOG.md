@@ -29,8 +29,8 @@
   `CLAUDE.md`. With `NOTES_FOLDER` set it also renames memory files from the
   old names (`context/agents/chief_of_staff.md` to `chief-of-staff.md`),
   skips a rename when the new file already exists, and reports each `@path`
-  import that still names an old memory file with its file, line and the
-  path to use; it does not edit notes. `--codex`, `--claude` and `--user`
+  import that still names an old memory file with its file and line, and
+  with the path to use when that file exists; it does not edit notes. `--codex`, `--claude` and `--user`
   work as for `install`, `--dry-run` prints the same lines with `would` and
   changes nothing, and there is no `--force`. The exit code is 0, also when
   files were skipped.
