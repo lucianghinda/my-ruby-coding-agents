@@ -1,5 +1,13 @@
 ## [Unreleased]
 
+- New `docs/migration-prompt.md`: a prompt to paste into Claude Code or
+  Codex on a machine set up with 0.9 or older. The agent checks the gem,
+  finds project and user installs, runs `cleanup` and `install` with
+  `--dry-run` first and asks before each real run, reports files that were
+  kept, Codex agent files another tool wrote under the same name, the old
+  `chief-of-staff` plugin name and old underscore agent names in your own
+  files, and ends with `status`, `notes` and `/my-agents:setup`. It edits
+  no notes, guide files or scripts.
 - **Changed, read before you upgrade: `install` no longer writes Claude Code
   agent files.** For Claude Code, the `my-agents` plugin is now the only
   source of the agents. `install` with the Claude target writes no

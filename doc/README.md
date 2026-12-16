@@ -105,6 +105,11 @@ folders. `cleanup` keeps every file you edited; see
 While old files are still in place, `install` and `status` print one note
 that tells you to run `cleanup`.
 
+To let an agent do these steps on another machine, paste the prompt in
+[docs/migration-prompt.md](docs/migration-prompt.md) into Claude Code or
+Codex. It runs each command with `--dry-run` first and asks before it
+changes anything.
+
 What changes for Claude Code:
 
 - The old agent files had hooks that denied every other tool until the agent
