@@ -25,8 +25,9 @@ class TestUserInstall < Minitest::Test
     code, out, = Dir.chdir(@project) { run_cli("install", "--user") }
     assert_equal 0, code
     assert File.file?(File.join(@home, ".codex/agents/rails-explorer.toml"))
-    assert File.file?(File.join(@home, ".claude/agents/rails-explorer.md"))
+    assert_equal ["CLAUDE.md"], Dir.children(File.join(@home, ".claude")), "no agents folder, no hooks folder"
     assert_includes out, "write ~/.codex/agents/rails-explorer.toml"
+    assert_includes out, "write ~/.claude/CLAUDE.md"
     assert_empty Dir.children(@project)
   end
 
@@ -43,7 +44,7 @@ class TestUserInstall < Minitest::Test
     code, out, = run_cli("install", "--user", "--dry-run")
     assert_equal 0, code
     assert_includes out, "would write #{codex_home}/agents/rails-explorer.toml"
-    assert_includes out, "would write ~/.claude/agents/rails-explorer.md", "an empty variable keeps the default"
+    assert_includes out, "would write ~/.claude/CLAUDE.md", "an empty variable keeps the default"
   end
 
   def test_status_user_is_clean_after_a_user_install
@@ -64,7 +65,9 @@ class TestUserInstall < Minitest::Test
     runner = ->(argv, dir) { calls << [argv, dir] && ["", true] }
     code, = run_cli("install", "--user", "--claude", "--skills", plugin_runner: runner)
     assert_equal 0, code
-    assert_equal %w[claude plugin install change-workflow@my-ruby-coding-agents --scope user], calls.last.first
-    assert_equal([@home] * 2, calls.map { |_, dir| File.realpath(dir) })
+    assert_equal [%w[claude plugin install my-agents@my-ruby-coding-agents --scope user],
+                  %w[claude plugin install change-workflow@my-ruby-coding-agents --scope user]],
+                 calls.last(2).map(&:first)
+    assert_equal([@home] * 3, calls.map { |_, dir| File.realpath(dir) })
   end
 end

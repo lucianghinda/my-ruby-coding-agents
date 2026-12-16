@@ -3,8 +3,8 @@
 require "open3"
 
 module MyRubyCodingAgents
-  # Installs plugins from this repository's marketplace (advisor,
-  # change-workflow) into Codex and Claude Code by running each tool's own
+  # Installs plugins from this repository's marketplace (my-agents, advisor,
+  # change-workflow, pr-watch) into Codex and Claude Code by running each tool's own
   # marketplace and plugin commands. Both tools accept repeated runs, so an
   # install can be rerun safely.
   class PluginInstaller
@@ -34,7 +34,9 @@ module MyRubyCodingAgents
       nil
     end
 
-    def initialize(dir:, targets:, plugins: %w[advisor], source: DEFAULT_SOURCE, runner: DEFAULT_RUNNER)
+    # plugins maps each target to the names of its plugins. A target with no
+    # plugin runs no command.
+    def initialize(dir:, targets:, plugins:, source: DEFAULT_SOURCE, runner: DEFAULT_RUNNER)
       @root = File.expand_path(dir)
       @plugins = plugins
       @targets = COMMANDS.keys & Array(targets).map(&:to_sym)
@@ -67,8 +69,11 @@ module MyRubyCodingAgents
 
     # The marketplace command first, then one install command per plugin.
     def commands(target, scope)
+      names = @plugins.fetch(target, [])
+      return [] if names.empty?
+
       builders = COMMANDS.fetch(target)
-      [builders[:marketplace].call(@source)] + @plugins.map { |name| builders[:plugin].call(name, scope) }
+      [builders[:marketplace].call(@source)] + names.map { |name| builders[:plugin].call(name, scope) }
     end
 
     def skip(target, argv, out:)

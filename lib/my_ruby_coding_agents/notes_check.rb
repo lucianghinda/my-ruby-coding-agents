@@ -28,8 +28,9 @@ module MyRubyCodingAgents
 
         One optional file per agent: `<agent name>.md`, for example
         `rails-implementer.md`. It extends the agent's built-in instructions.
-        Each installed agent is told to read its file, fully, before anything
-        else; in Claude Code, hooks deny other tools until it has.
+        In Claude Code the my-agents plugin gives each agent its file when the
+        agent starts. A Codex agent is told to read its file, fully, before
+        anything else.
 
         A memory file may import other files with `@path` on its own line,
         relative to the file (`@../design-checklist.md`), absolute, or with `~`.

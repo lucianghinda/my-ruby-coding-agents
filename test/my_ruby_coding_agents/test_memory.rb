@@ -3,7 +3,7 @@
 require "test_helper"
 require "yaml"
 
-# What an agent file says about its memory: the memory line and the hooks.
+# What an agent file says about its memory: the memory line of a Codex agent.
 class TestMemory < Minitest::Test
   include InstallerHelpers
   include MemoryHelpers
@@ -11,26 +11,14 @@ class TestMemory < Minitest::Test
   DIRECTIVE = "Before anything else, read your memory with the Read tool, fully, plus every file it @-imports: @"
 
   def memory
-    MyRubyCodingAgents::Memory.new(notes: notes_dir, script: "/hooks/memory check.rb")
+    MyRubyCodingAgents::Memory.new(notes: notes_dir)
   end
 
-  def claude_hooks
-    text = MyRubyCodingAgents::Renderers.claude(@agent, memory:)
-    YAML.safe_load(text[/\A---\n(.*?)\n---\n/m, 1]).fetch("hooks")
-  end
-
-  def test_claude_agent_gets_the_memory_line_before_its_instructions
-    text = MyRubyCodingAgents::Renderers.claude(@agent, memory:)
-    assert_includes text, " -->\n\n#{DIRECTIVE}#{memory_path}\n\nRead the app"
-    assert_equal :unmodified, MyRubyCodingAgents::Generated.status(text)
-  end
-
-  def test_claude_agent_gets_hooks_for_three_events
-    hooks = claude_hooks
-    assert_equal %w[PreToolUse PostToolUse Stop], hooks.keys
-    assert_equal([".*", "Read", nil], hooks.values.map { |entries| entries.first["matcher"] })
-    assert_equal "ruby /hooks/memory\\ check.rb pre_tool_use #{memory_path}",
-                 hooks["PreToolUse"].first["hooks"].first["command"]
+  def test_claude_agent_gets_no_memory_line_and_no_hooks_from_the_gem
+    text = MyRubyCodingAgents::Renderers.claude(@agent)
+    assert_includes text, " -->\n\nRead the app"
+    assert_equal %w[name description model effort tools], YAML.safe_load(text[/\A---\n(.*?)\n---\n/m, 1]).keys
+    assert_raises(ArgumentError) { MyRubyCodingAgents::Renderers.claude(@agent, memory:) }
   end
 
   def test_codex_agent_gets_only_the_memory_line
@@ -40,7 +28,6 @@ class TestMemory < Minitest::Test
   end
 
   def test_without_a_notes_folder_agents_get_no_memory_line
-    refute_includes MyRubyCodingAgents::Renderers.claude(@agent), "read your memory"
     refute_includes MyRubyCodingAgents::Renderers.codex(@agent), "read your memory"
   end
 

@@ -5,11 +5,11 @@ require "optparse"
 module MyRubyCodingAgents
   # Handles the command line interface for installing, checking, and listing agents.
   class CLI
-    MEMORY_NOTE = "note: NOTES_FOLDER is not set, so agents get no memory line and no memory hooks. " \
-                  "Set it and run install again."
+    MEMORY_NOTE = "note: NOTES_FOLDER is not set, so Codex agents get no memory line and CLAUDE.md does not " \
+                  "import the shared context. Set it and run install again."
     CLEANUP_NOTE = "note: NOTES_FOLDER is not set, so memory files were not checked."
 
-    # plugin_runner runs the plugin commands for install --advisor.
+    # plugin_runner runs the plugin commands of install.
     def self.run(argv, out: $stdout, err: $stderr, plugin_runner: PluginInstaller::DEFAULT_RUNNER)
       new(argv, out:, err:, plugin_runner:).run
     end
@@ -39,14 +39,14 @@ module MyRubyCodingAgents
       when "cleanup" then cleanup
       when "review" then Review::Command.new(@argv, out: @out, err: @err).run
       when "--version", "-v" then @out.puts(MyRubyCodingAgents::VERSION)
-      when "--help", "-h", nil then @out.puts(help)
+      when "--help", "-h", nil then @out.puts(CLIHelp::TEXT)
       else unknown_command(command)
       end
     end
 
     def unknown_command(command)
       @err.puts("Unknown command: #{command}")
-      @err.puts(help)
+      @err.puts(CLIHelp::TEXT)
       2
     end
 
@@ -57,18 +57,26 @@ module MyRubyCodingAgents
 
       @err.puts(MEMORY_NOTE) if notes_folder.empty?
       installer(options).install(force: options[:force], dry_run: options[:dry_run], out: @out)
-      return 0 if options[:plugins].empty?
-
+      note_leftovers(options)
       scope = options[:user] ? "user" : "project"
       plugin_installer(options).install(out: @out, dry_run: options[:dry_run], scope:) ? 0 : 1
     end
 
-    # Exit 0 when every planned file is up to date, 1 otherwise.
+    # Exit 0 when every planned file is up to date, 1 otherwise. Leftover
+    # files of an older install do not change the exit code.
     def status
       options = parse_options("status")
       return 0 if options[:help]
 
-      installer(options).status(out: @out) ? 0 : 1
+      clean = installer(options).status(out: @out)
+      note_leftovers(options)
+      clean ? 0 : 1
+    end
+
+    # Only `cleanup` removes what an older install left for Claude Code.
+    def note_leftovers(options)
+      note = Cleanup.leftover_note(dir: @argv.first, user: options[:user]) if options[:targets].include?(:claude)
+      @err.puts(note) if note
     end
 
     # Exit 0 when the notes folder works for the selected tools, 1 otherwise.
@@ -114,25 +122,19 @@ module MyRubyCodingAgents
     end
 
     # A user install runs the plugin commands from the home folder, with
-    # Claude Code's user scope.
+    # Claude Code's user scope. Claude Code gets its agents from the
+    # my-agents plugin unless --no-plugin is given; Codex plugins cannot ship
+    # agents, so Codex gets only the plugins asked for.
     def plugin_installer(options)
       dir = options[:user] ? Dir.home : @argv.first || "."
-      PluginInstaller.new(dir:, targets: options[:targets], plugins: options[:plugins],
-                          source: options[:plugin_source], runner: @plugin_runner)
+      agents = options[:agents_plugin] ? [PluginAgents::PLUGIN] : []
+      PluginInstaller.new(dir:, targets: options[:targets], source: options[:plugin_source], runner: @plugin_runner,
+                          plugins: { codex: options[:plugins], claude: agents + options[:plugins] })
     end
 
     def list
-      Templates.agents(Templates.models).each { |agent| @out.puts(list_line(agent)) }
+      Templates.agents(Templates.models).each { |agent| @out.puts(agent.list_line) }
       0
-    end
-
-    def list_line(agent)
-      [agent.name, agent.tier.name, "Codex: #{agent.codex_model} (#{agent.codex_effort})",
-       "Claude: #{agent.claude_model} (#{agent.claude_effort})", agent.description].join(" | ")
-    end
-
-    def help
-      CLIHelp::TEXT
     end
   end
 end

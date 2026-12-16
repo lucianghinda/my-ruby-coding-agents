@@ -48,11 +48,28 @@ class TestPluginInstaller < Minitest::Test
 
   def test_each_plugin_gets_its_own_install_command_after_one_marketplace_command
     installer = MyRubyCodingAgents::PluginInstaller.new(dir: ".", targets: [:codex],
-                                                        plugins: %w[advisor change-workflow],
+                                                        plugins: { codex: %w[advisor change-workflow] },
                                                         runner: recording { ["", true] })
     assert installer.install(out: @out)
     assert_equal [CODEX[0], CODEX[1], %w[codex plugin add change-workflow@my-ruby-coding-agents]],
                  @calls.map(&:first)
+  end
+
+  def test_each_target_gets_its_own_plugins_and_a_target_without_any_runs_nothing
+    installer = MyRubyCodingAgents::PluginInstaller.new(dir: ".", targets: %i[codex claude],
+                                                        plugins: { codex: [], claude: %w[my-agents] },
+                                                        runner: recording { ["", true] })
+    assert installer.install(out: @out, scope: "user")
+    assert_equal [CLAUDE[0], %w[claude plugin install my-agents@my-ruby-coding-agents --scope user]],
+                 @calls.map(&:first)
+    refute_includes @out.string, "codex"
+  end
+
+  def test_a_target_missing_from_the_plugins_runs_nothing
+    installer = MyRubyCodingAgents::PluginInstaller.new(dir: ".", targets: [:claude], plugins: {},
+                                                        runner: recording { flunk "must not run" })
+    assert installer.install(out: @out)
+    assert_empty @out.string
   end
 
   def test_default_runner_reports_success_and_missing_executables
@@ -66,7 +83,9 @@ class TestPluginInstaller < Minitest::Test
 
   def install(runner:, targets: %i[codex claude], source: MyRubyCodingAgents::PluginInstaller::DEFAULT_SOURCE,
               dry_run: false)
-    MyRubyCodingAgents::PluginInstaller.new(dir: ".", targets:, source:, runner:).install(out: @out, dry_run:)
+    plugins = { codex: %w[advisor], claude: %w[advisor] }
+    MyRubyCodingAgents::PluginInstaller.new(dir: ".", targets:, plugins:, source:, runner:)
+                                       .install(out: @out, dry_run:)
   end
 
   def recording(&block)
