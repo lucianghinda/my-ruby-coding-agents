@@ -163,7 +163,7 @@ The folder is `--cwd`, then the brief's `folder`, then `$DEFAULT_WORK_FOLDER`. `
 
 ### Running it
 
-The script finds the app through `$HERDR_APP`, then `herdr-app` on your `PATH`, then `/Applications/Herdr.app`, and needs the Herdr window open. It refuses a space name that already exists. In a folder Claude Code does not trust yet, every tab first stops at Claude Code's trust question; answer it in each tab, or start the space in a folder you already opened with Claude Code. Closing a space in Herdr leaves its terminals running; end them there.
+The script finds the app through `$HERDR_APP`, then `herdr-app` on your `PATH`, then `/Applications/Herdr.app`, and needs the Herdr window open. It refuses a space name that already exists. In a folder Claude Code does not trust yet, every tab first stops at Claude Code's trust question; answer it in each tab, or start the space in a folder you already opened with Claude Code. Closing a space in Herdr ends its sessions.
 
 The installed plugin sits in a folder whose path has the version in it, so call the script through a shell function that asks Claude Code where the plugin is on each run:
 

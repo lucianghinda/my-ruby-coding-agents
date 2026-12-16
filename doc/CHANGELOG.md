@@ -7,7 +7,8 @@
   the notes folder up to date and checks each result against the project
   goal. It does not write code and drafts only. Like `chief-of-staff`, its
   tool list has `SendMessage` and `ListAgents`. `install` writes one more file
-  per tool, and there are now 19 agents.
+  per tool, and there are now 19 agents. No eval yet; one live run in Herdr
+  with one minion and a test brief.
 - The `my-agents` plugin has `scripts/new_space.rb`. It opens a space in the
   Herdr desktop app with a `chief-orchestrator` lead and its minions
   (`principal-dev` by default), each a `claude -n <name>` session that gets

@@ -70,6 +70,14 @@ class TestNewSpace < Minitest::Test
     assert_includes minion, "You own one change from the request to the hand-off"
   end
 
+  def test_only_minions_are_told_to_send_their_results_to_the_lead
+    run_script("--cwd", @work, "--minions", "1", "demo")
+    lead, minion = tab_args.map { |a| claude_command(a) }
+    report = "Send every result, question or `HANDOFF:` line to your lead with SendMessage"
+    assert_includes minion, report
+    refute_includes lead, report
+  end
+
   def test_the_first_message_is_the_last_claude_argument
     run_script("--cwd", @work, "--minions", "1", "demo")
     lead, minion = tab_args.map { |a| Shellwords.split(a["argv"].last.delete_prefix("exec ")).last }
@@ -120,10 +128,12 @@ class TestNewSpace < Minitest::Test
     assert_includes err, "minions must be a list of {role: <agent name>}"
   end
 
-  def test_rejects_too_many_minions
-    _, err, code = run_script("--cwd", @work, "--minions", "7", "demo")
-    assert_equal 2, code
-    assert_includes err, "--minions takes 1 to 6"
+  def test_rejects_a_minion_count_outside_one_to_six
+    %w[7 0 -1].each do |count|
+      _, err, code = run_script("--cwd", @work, "--minions", count, "demo")
+      assert_equal 2, code, count
+      assert_includes err, "--minions takes 1 to 6", count
+    end
   end
 
   def test_a_role_outside_the_plugin_comes_from_claude_agents

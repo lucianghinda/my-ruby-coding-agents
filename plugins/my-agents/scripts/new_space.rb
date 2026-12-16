@@ -28,7 +28,6 @@
 #
 # Needs the Herdr desktop app (https://herdr.dev/download/) and its window
 # open: $HERDR_APP, else herdr-app on PATH, else the app in /Applications.
-# Closing the space later leaves its terminals running; end them in Herdr.
 #
 # Exit codes: 0 done, 1 Herdr failed or is missing, 2 usage or a bad brief.
 # Standard library only; runs on Ruby 2.6 and later.
@@ -143,11 +142,18 @@ class SpaceSection
   # The section for session; sessions is everyone in the space, lead first.
   def text(session, sessions)
     lines = ["## This space", space_line, you_line(session, sessions.first), ""] +
-            roster(session, sessions) + MESSAGING + project_lines(session)
+            roster(session, sessions) + MESSAGING + report_line(session) + project_lines(session)
     "#{lines.join("\n")}\n"
   end
 
   private
+
+  # The lead cannot see a minion's tab, only what the minion sends.
+  def report_line(session)
+    return [] if session[:lead]
+
+    ["Send every result, question or `HANDOFF:` line to your lead with SendMessage; it cannot see your tab."]
+  end
 
   def project_lines(session)
     keep = session[:lead] ? "You keep these files up to date:" : "The lead keeps these files up to date:"
@@ -264,10 +270,12 @@ class NewSpace
   end
 
   def minion_roles(count)
+    raise NewSpaceUsage, "--minions takes 1 to #{MAX_MINIONS}" if count && !(1..MAX_MINIONS).cover?(count)
+
     roles = count ? [MINION_ROLE] * count : @brief&.minion_roles || [MINION_ROLE] * 2
     return roles if (1..MAX_MINIONS).cover?(roles.length)
 
-    raise NewSpaceUsage, count ? "--minions takes 1 to #{MAX_MINIONS}" : "a space needs 1 to #{MAX_MINIONS} minions"
+    raise NewSpaceUsage, "a space needs 1 to #{MAX_MINIONS} minions"
   end
 
   def build_sessions(roles)
