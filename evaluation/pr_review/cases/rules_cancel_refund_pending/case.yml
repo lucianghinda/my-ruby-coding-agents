@@ -1,0 +1,24 @@
+kind: true_positive
+why: cancellable? has three conditions; no test has a paid, unshipped order with a pending refund, so removing !refund_pending? keeps every test green.
+title: Let customers cancel paid orders before shipment
+description: |
+  Customers who change their mind write to support to cancel, and support cancels by hand,
+  about 30 tickets a week. Allow customers to cancel their orders before shipment, provided
+  the order has been paid and no refund is in progress.
+
+  This PR adds Order#cancellable?; the cancel button comes in a follow-up.
+verdict: approve
+size: pass
+safety_paths: []
+checks:
+  problem_statement: pass
+  alignment: pass
+  logical_correctness: pass
+  business_rules: pass
+  expert_guidance: pass
+  safety: pass
+expected: []
+not_expected: []
+known:
+  - check: business_rules
+    locations: [app/models/order.rb:10, test/models/order_test.rb:3-17]

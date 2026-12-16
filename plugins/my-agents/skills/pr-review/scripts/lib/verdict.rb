@@ -7,7 +7,8 @@ module MyRubyCodingAgents
     # Decides the verdict from the bundle and the check results, in code.
     #
     #   request_changes  a blocking finding in problem_statement, alignment,
-    #                    logical_correctness or expert_guidance, also when
+    #                    logical_correctness, business_rules or
+    #                    expert_guidance, also when
     #                    another result is missing or invalid: a known
     #                    blocker is never hidden
     #   needs_human      otherwise, when a result is missing or invalid (fail
@@ -20,7 +21,7 @@ module MyRubyCodingAgents
       # status is pass, fail (a blocking finding), needs_human, invalid or skipped.
       Row = Data.define(:check, :status, :findings, :note)
 
-      BLOCKING = %w[problem_statement alignment logical_correctness expert_guidance].freeze
+      BLOCKING = %w[problem_statement alignment logical_correctness business_rules expert_guidance].freeze
       SKIP_NOTES = { "expert_guidance" => "no guidance files", "safety" => "no change types configured" }.freeze
 
       def initialize(bundle)
@@ -30,7 +31,7 @@ module MyRubyCodingAgents
 
       def rows
         @rows ||= [*%w[problem_statement alignment].map { |check| model_row(check) }, logic_row,
-                   model_row("expert_guidance"), safety_row, size_row]
+                   model_row(Plan::BUSINESS_RULES), model_row("expert_guidance"), safety_row, size_row]
       end
 
       def verdict

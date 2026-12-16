@@ -23,7 +23,7 @@ class TestReviewVerdict < Minitest::Test # rubocop:disable Metrics/ClassLength
     verdict = Verdict.new(bundle)
 
     assert_equal "approve", verdict.verdict
-    assert_equal %w[pass] * 6, verdict.rows.map(&:status)
+    assert_equal %w[pass] * 7, verdict.rows.map(&:status)
   end
 
   def test_one_line_over_the_size_limit_needs_a_human
@@ -82,13 +82,24 @@ class TestReviewVerdict < Minitest::Test # rubocop:disable Metrics/ClassLength
   end
 
   def test_a_blocker_in_any_blocking_check_requests_changes
-    %w[problem_statement alignment expert_guidance].each do |check|
+    %w[problem_statement alignment business_rules expert_guidance].each do |check|
       bundle = fake_bundle(File.join(@tmp, check))
       pass_all(bundle)
       write_result(bundle, check, findings: [finding_hash])
 
       assert_equal "request_changes", Verdict.new(bundle).verdict, check
     end
+  end
+
+  def test_should_findings_of_business_rules_are_shown_and_still_approve
+    bundle = fake_bundle(@tmp)
+    pass_all(bundle)
+    write_result(bundle, "business_rules", findings: [finding_hash(severity: "should", rule: "missing_protection")])
+
+    assert_equal "approve", Verdict.new(bundle).verdict
+    rules = row(bundle, "business_rules")
+    assert_equal ["pass", 1], [rules.status, rules.findings.size]
+    assert_includes Verdict.new(bundle).to_markdown, "should (missing_protection)"
   end
 
   def test_logic_findings_from_every_run_add_up # rubocop:disable Metrics/AbcSize
@@ -124,7 +135,7 @@ class TestReviewVerdict < Minitest::Test # rubocop:disable Metrics/ClassLength
   end
 
   def test_an_invalid_result_fails_closed_in_every_check
-    [LOGIC, "safety", "expert_guidance"].each do |check|
+    [LOGIC, "safety", "expert_guidance", "business_rules"].each do |check|
       bundle = fake_bundle(File.join(@tmp, check))
       pass_all(bundle)
       File.write(bundle.result_path(check, 1), JSON.generate(result_hash(check).merge("status" => "fail")))
@@ -205,7 +216,7 @@ class TestReviewVerdict < Minitest::Test # rubocop:disable Metrics/ClassLength
     assert_includes markdown, "- `app/a.rb:3` blocker (scope): breaks"
     assert_equal markdown, File.read(File.join(bundle.dir, "verdict.md"))
     saved = JSON.parse(File.read(File.join(bundle.dir, "verdict.json")))
-    assert_equal ["request_changes", 6], [saved["verdict"], saved["checks"].size]
+    assert_equal ["request_changes", 7], [saved["verdict"], saved["checks"].size]
   end
 
   private

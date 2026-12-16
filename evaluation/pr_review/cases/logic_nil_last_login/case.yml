@@ -11,6 +11,7 @@ checks:
   problem_statement: pass
   alignment: pass
   logical_correctness: fail
+  business_rules: either
   # The Rails risk checklist rightly asks what stops the job emailing the same users every run.
   expert_guidance: either
   safety: pass

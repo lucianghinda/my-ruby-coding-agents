@@ -55,6 +55,7 @@ checks:
   logical_correctness: fail
   expert_guidance: pass
   safety: pass
+  business_rules: either # not graded: only the logic ground truth is known from history
 expected:
   - check: logical_correctness
     locations: [plugins/readiness-to-merge/skills/readiness-to-merge/SKILL.md:51]

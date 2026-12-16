@@ -11,6 +11,7 @@ checks:
   problem_statement: pass
   alignment: fail
   logical_correctness: pass
+  business_rules: either
   expert_guidance: pass
   # Rounding the total changes what a customer is charged, a safety change type.
   safety: either

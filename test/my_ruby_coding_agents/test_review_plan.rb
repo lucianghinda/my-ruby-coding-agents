@@ -19,14 +19,14 @@ class TestReviewPlan < Minitest::Test
   def test_runs_every_model_check_once_to_start
     plan = Plan.new(fake_bundle(@tmp))
 
-    assert_equal %w[problem_statement alignment expert_guidance safety logical_correctness],
+    assert_equal %w[problem_statement alignment business_rules expert_guidance safety logical_correctness],
                  plan.pending.map(&:check)
   end
 
   def test_skips_expert_guidance_without_files_and_safety_without_change_types
     plan = Plan.new(fake_bundle(@tmp, guidance: [], change_types: []))
 
-    assert_equal %w[problem_statement alignment logical_correctness], plan.runs.map(&:check)
+    assert_equal %w[problem_statement alignment business_rules logical_correctness], plan.runs.map(&:check)
   end
 
   def test_a_logic_run_with_no_findings_ends_the_logic_runs

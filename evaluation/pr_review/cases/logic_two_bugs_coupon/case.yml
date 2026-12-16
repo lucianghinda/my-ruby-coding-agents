@@ -12,6 +12,7 @@ checks:
   problem_statement: pass
   alignment: pass
   logical_correctness: fail
+  business_rules: either
   # The upcase/downcase bug is also rule 4 of the design checklist (two modules know one
   # format), so a failing expert_guidance check is right too.
   expert_guidance: either

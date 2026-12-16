@@ -12,6 +12,7 @@ checks:
   problem_statement: pass
   alignment: pass
   logical_correctness: pass
+  business_rules: pass
   expert_guidance: pass
   safety: pass
 expected: []

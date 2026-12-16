@@ -1,6 +1,6 @@
 ---
 name: pr-review
-description: Local pull request review with the pr-reviewer agent and the plugin's own review script, no gem needed. Checks the problem statement, alignment, logical correctness, expert guidance and safety; code decides the verdict. Use when the user asks to review their branch or a checked-out pull request with pr-reviewer, or to run review prepare, review next or review verdict. Nothing is posted. NOT for getting your own pull request ready to merge (readiness-to-merge) and NOT for judging someone else's open pull request (pr-readiness-checker).
+description: Local pull request review with the pr-reviewer agent and the plugin's own review script, no gem needed. Checks the problem statement, alignment, logical correctness, business rules (which rule the tests would let someone remove), expert guidance and safety; code decides the verdict. Use when the user asks to review their branch or a checked-out pull request with pr-reviewer, or to run review prepare, review next or review verdict. Nothing is posted. NOT for getting your own pull request ready to merge (readiness-to-merge) and NOT for judging someone else's open pull request (pr-readiness-checker).
 ---
 
 # pr-review: a local pull request review without the gem

@@ -12,7 +12,7 @@ require "tmpdir"
 #   ruby plugins/my-agents/skills/pr-review/test/review_script_test.rb
 class ReviewScriptTest < Minitest::Test
   SCRIPT = File.expand_path("../scripts/review.rb", __dir__)
-  CHECKS = %w[problem_statement alignment expert_guidance safety logical_correctness].freeze
+  CHECKS = %w[problem_statement alignment business_rules expert_guidance safety logical_correctness].freeze
 
   def setup
     @repo = Dir.mktmpdir("review-script-")

@@ -13,7 +13,8 @@ module MyRubyCodingAgents
     # only when the last one found something new.
     class Plan
       LOGIC = "logical_correctness"
-      MODEL_CHECKS = ["problem_statement", "alignment", LOGIC, "expert_guidance", "safety"].freeze
+      BUSINESS_RULES = "business_rules"
+      MODEL_CHECKS = ["problem_statement", "alignment", LOGIC, BUSINESS_RULES, "expert_guidance", "safety"].freeze
 
       attr_reader :bundle
 
@@ -26,7 +27,7 @@ module MyRubyCodingAgents
       # expert_guidance runs only when there are guidance files, safety only
       # when the config lists change types.
       def runs
-        checks = %w[problem_statement alignment]
+        checks = ["problem_statement", "alignment", BUSINESS_RULES]
         checks << "expert_guidance" unless bundle.guidance.empty?
         checks << "safety" unless bundle.config.safety_change_types.empty?
         checks.map { |check| Run.new(check:, number: 1) } + logic_runs

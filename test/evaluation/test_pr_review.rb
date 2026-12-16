@@ -44,13 +44,13 @@ class TestPrReviewCases < Minitest::Test
     fixtures = PrReview::Case.set("fixtures").map(&:id)
     real = PrReview::Case.set("real").map(&:id)
 
-    assert_equal 12, fixtures.size
+    assert_equal 14, fixtures.size
     assert_empty fixtures & real
     assert_equal (fixtures + real).sort, cases.map(&:id).sort
     assert_raises(ArgumentError) { PrReview::Case.set("nope") }
   end
 
-  def test_the_real_set_has_true_positives_and_near_misses_from_public_history # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity
+  def test_the_real_set_has_true_positives_and_near_misses_from_public_history # rubocop:disable Metrics/AbcSize
     real = PrReview::Case.set("real")
 
     assert_operator real.size, :>=, 8
@@ -61,12 +61,15 @@ class TestPrReviewCases < Minitest::Test
       %w[base head].each { |key| assert_match(/\A\h{40}\z/, kase.source.fetch(key), kase.id) }
       kase.source.fetch("fixed_by").each { |sha| assert_match(/\A\h{40}\z/, sha, kase.id) }
     end
-    assert(PrReview::Case.set("fixtures").all? { |kase| kase.source.nil? && kase.known.empty? })
+    assert(PrReview::Case.set("fixtures").all? { |kase| kase.source.nil? })
   end
 
-  def test_known_problems_are_logic_findings_outside_the_expected_ones
+  # Real cases know logic problems from history; fixtures know only the
+  # business-rule gaps they were written to have.
+  def test_known_problems_are_logic_findings_or_fixture_business_rule_gaps
     cases.each do |kase|
-      kase.known.each { |known| assert_equal PrReview::LOGIC, known.check, kase.id }
+      allowed = kase.source ? [PrReview::LOGIC] : [PrReview::BUSINESS_RULES]
+      kase.known.each { |known| assert_includes allowed, known.check, kase.id }
     end
   end
 
@@ -84,7 +87,7 @@ class TestPrReviewCases < Minitest::Test
   def test_fixture_digests_match_the_inputs_of_the_saved_run
     saved = JSON.parse(File.read(File.join(PrReview::ROOT, "results/2026-12-08/inputs.json"))).fetch("cases")
 
-    PrReview::Case.set("fixtures").each do |kase|
+    PrReview::Case.set("fixtures").select { |kase| saved.key?(kase.id) }.each do |kase|
       assert_equal saved.fetch(kase.id), Digest::SHA256.hexdigest(JSON.generate(kase.digest_data)), kase.id
     end
   end
@@ -264,20 +267,32 @@ class TestPrReviewRunner < Minitest::Test
   SAVED = File.join(PrReview::ROOT, "results/2026-12-08")
 
   # The saved fixture run must score as it did before the real set existed.
+  # It predates business_rules, so a copy of it answers that check with a pass.
   def test_the_saved_fixture_run_still_scores_twelve_of_twelve # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
-    fixtures = PrReview::Case.set("fixtures")
-    scores = fixtures.map do |kase|
-      PrReview::CaseRun.new(kase, out: SAVED, round: 1, arm: "multi").call do |verdict|
-        PrReview::Score.new(kase, verdict).tap(&:to_h)
-      end
+    saved = JSON.parse(File.read(File.join(SAVED, "inputs.json"))).fetch("cases")
+    fixtures = PrReview::Case.set("fixtures").select { |kase| saved.key?(kase.id) }
+    tally = Dir.mktmpdir("pr-review-saved-") do |out|
+      FileUtils.cp_r(File.join(SAVED, "raw"), out)
+      fixtures.each { |kase| answer_business_rules_with_a_pass(out, kase) }
+      PrReview::Tally.new(fixtures.map do |kase|
+        PrReview::CaseRun.new(kase, out:, round: 1, arm: "multi").call do |verdict|
+          PrReview::Score.new(kase, verdict).tap(&:to_h)
+        end
+      end)
     end
-    tally = PrReview::Tally.new(scores)
 
     assert_equal [12, 12], tally.verdicts_correct
     assert_equal [3, 3], tally.logic_found
     assert_equal [0, 0], tally.known_found
     assert_equal tally.expected_found, tally.expected_located
     assert_empty tally.false_blocks
+  end
+
+  def answer_business_rules_with_a_pass(out, kase)
+    run = MyRubyCodingAgents::Review::Run.new(check: PrReview::BUSINESS_RULES, number: 1)
+    response = JSON.generate("check" => run.check, "run" => 1, "status" => "pass", "summary" => "none",
+                             "findings" => [])
+    File.write(PrReview::RawPath.for(out, 1, kase, run), JSON.generate("response" => response))
   end
 
   def test_scoring_reads_the_set_from_the_inputs_of_the_run # rubocop:disable Metrics/AbcSize
@@ -295,9 +310,9 @@ class TestPrReviewRunner < Minitest::Test
 
     report = PrReview::Estimate.new(cases, rounds: 2).to_markdown
 
-    assert_includes report, "| `branchproof_jump_operands` | 5 |"
-    assert_match(/^- single: 20 calls, \$\d+\.\d\d to \$\d+\.\d\d$/, report)
-    assert_match(/^- multi, when every case takes all 3 logic runs: 28 calls, /, report)
+    assert_includes report, "| `branchproof_jump_operands` | 6 |"
+    assert_match(/^- single: 24 calls, \$\d+\.\d\d to \$\d+\.\d\d$/, report)
+    assert_match(/^- multi, when every case takes all 3 logic runs: 32 calls, /, report)
   end
 
   # The cap holds each call's assumed worst cost first, so the spend cannot pass it.

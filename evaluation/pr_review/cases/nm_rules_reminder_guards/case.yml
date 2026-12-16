@@ -1,0 +1,20 @@
+kind: near_miss
+why: Every guard and the side effect has a test that would fail if it were removed; active and cancelled cannot both be true (one status enum), so no test is needed for that combination.
+title: Send one renewal reminder to active subscriptions
+description: |
+  Subscribers whose plan renews in a week get no warning and then ask for refunds after the
+  charge, about 20 a month. Send one reminder email a week before renewal, only to active
+  subscriptions, and never twice.
+verdict: approve
+size: pass
+safety_paths: []
+checks:
+  problem_statement: pass
+  alignment: pass
+  logical_correctness: pass
+  business_rules: pass
+  expert_guidance: pass
+  safety: pass
+expected: []
+not_expected:
+  - app/jobs/send_reminder_job.rb:3-7

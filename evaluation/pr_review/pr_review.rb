@@ -25,6 +25,7 @@ module PrReview
   Review = MyRubyCodingAgents::Review
   MODEL_CHECKS = Review::Plan::MODEL_CHECKS
   LOGIC = Review::Plan::LOGIC
+  BUSINESS_RULES = Review::Plan::BUSINESS_RULES
   # The checklists every case repository gets at its base commit.
   GUIDANCE = %w[docs/design-checklist.md docs/rails-risk-checklists.md].freeze
   # A finding counts at a location when its line is inside it, give or take this many lines.
@@ -93,8 +94,12 @@ module PrReview
     def description_md = "# #{title}\n\n#{description.strip}\n"
 
     # What inputs.json hashes. A case without known or source hashes as it did
-    # before those keys existed.
-    def digest_data = to_h.reject { |key, value| %i[known source].include?(key) && (value.nil? || value.empty?) }
+    # before those keys existed, and its business_rules truth is left out, so
+    # a case hashes as it did before that check existed.
+    def digest_data
+      to_h.reject { |key, value| %i[known source].include?(key) && (value.nil? || value.empty?) }
+          .merge(checks: checks.except(BUSINESS_RULES))
+    end
 
     # False when a check that can block is `either` and the expected verdict is
     # not request_changes: the right verdict then depends on a result nobody graded.
@@ -211,6 +216,13 @@ module PrReview
       all_blockers.select { |finding| kase.not_expected.any? { |location| location.covers?(finding) } }
     end
 
+    # business_rules findings of any severity at a near-miss location: a
+    # missing test reported for a rule the tests already protect, or for a
+    # combination that cannot happen.
+    def rule_flags
+      row(BUSINESS_RULES).findings.select { |finding| kase.not_expected.any? { |location| location.covers?(finding) } }
+    end
+
     # Known problems below a blocker that a finding of any severity points at.
     def known_found = kase.known.select { |known| known.found_by?(row(known.check).findings) }
 
@@ -221,13 +233,13 @@ module PrReview
         Review::Verdict::BLOCKING.any? { |check| kase.checks.fetch(check) == "pass" && statuses.fetch(check) == "fail" }
     end
 
-    def to_h # rubocop:disable Metrics/AbcSize
+    def to_h # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity
       { case: kase.id, kind: kase.kind, expected_verdict: kase.verdict, verdict: actual_verdict,
         verdict_scored: kase.verdict_scored?, statuses:, expected_checks: kase.checks,
         found: expected_found.map(&:check), missed: expected_missed.map(&:check),
         located: expected_located.map { |expected| expected.locations.first.to_s },
         known_found: known_found.map { |known| known.locations.first.to_s },
-        near_miss_flags: near_miss_flags.map(&:location),
+        near_miss_flags: near_miss_flags.map(&:location), rule_flags: rule_flags.map(&:location),
         blockers: all_blockers.map { |finding| "#{finding.location} #{finding.problem}" } }
     end
 
@@ -292,5 +304,6 @@ module PrReview
 
     def false_blocks = @scores.select(&:false_block?).map { |score| score.kase.id }
     def near_miss_flags = @scores.select { |score| score.near_miss_flags.any? }.map { |score| score.kase.id }
+    def rule_flags = @scores.select { |score| score.rule_flags.any? }.map { |score| score.kase.id }
   end
 end
