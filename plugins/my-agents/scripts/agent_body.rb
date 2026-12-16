@@ -14,12 +14,13 @@
 #
 # The plugin's SubagentStart hook gives a sub-agent its memory. A session
 # started from this text is a main session, so no hook does that. With
-# --with-memory the text ends with what the hook would give, built by the
-# same code (agent_memory.rb): the list of files to read first (the files
-# the memory imports, $NOTES_FOLDER/context/index.md when it exists), then
-# the text of $NOTES_FOLDER/context/agents/<name>.md, with no size limit
-# since it goes into a system prompt, or one line that says there is no
-# memory file yet. The memory is read once, when the script runs.
+# --with-memory the text ends with the files the hook would give, found by
+# the same code (agent_memory.rb), all as text and none as a path to read:
+# $NOTES_FOLDER/context/agents/<name>.md (or one line that says there is no
+# memory file yet), the files it imports, $NOTES_FOLDER/context/index.md
+# when it exists and the files that imports. There is no size limit, since
+# the text goes into a system prompt. The files are read once, when the
+# script runs.
 #
 # Claude Code replaces ${CLAUDE_PLUGIN_ROOT} only in an agent it loads from
 # the plugin. Text passed on the command line gets no such replacement, so
@@ -60,11 +61,11 @@ class AgentBody
     "#{body.gsub(ROOT_VARIABLE) { @root }.strip}\n"
   end
 
-  # text(name), then the agent's memory from the notes folder env names: what
-  # the plugin's hook gives a sub-agent, with no size limit.
+  # text(name), then the agent's memory and the shared rules from the notes
+  # folder env names, with the files they import, all as text.
   def text_with_memory(name, env)
     text = text(name)
-    memory = AgentMemory.new(short(name), env, limit: nil).context if text
+    memory = AgentMemoryText.new(short(name), env).context if text
     memory ? "#{text}\n#{memory}\n" : text
   end
 

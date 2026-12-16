@@ -11,6 +11,8 @@ class TestAgentBody < Minitest::Test
   SCRIPT = File.join(PLUGIN, "scripts/agent_body.rb")
   NAMES = Dir.children(File.join(PLUGIN, "agents")).map { |file| File.basename(file, ".md") }.sort
   USAGE = "usage: agent_body.rb [--with-memory] <name> | --list\n"
+  INCLUDED = "The files that `@path` lines below name are in this text under their absolute paths, or are named " \
+             "as left out, down to four imports deep. Do not read any of them."
 
   def setup
     @dir = File.realpath(Dir.mktmpdir)
@@ -100,16 +102,122 @@ class TestAgentBody < Minitest::Test
     refute_includes out, "too long to include here"
   end
 
-  def test_with_memory_adds_the_path_of_the_shared_rules_when_the_file_exists
-    memory("debugger", "The code word is 4242.\n")
-    index = File.join(@notes, "context/index.md")
-    File.write(index, "Never push.\n")
+  # A main session often skips a file it is only told to read, so the shared
+  # rules are text, after the memory.
+  def test_with_memory_adds_the_text_of_the_shared_rules_when_the_file_exists
+    path = memory("debugger", "The code word is 4242.\n")
+    index = note("context/index.md", "Never push.\n")
     out, = run_script("--with-memory", "debugger", notes: @notes)
-    assert_includes out, "#{expected("debugger")}\nBefore you start the task, read each of these files fully with " \
-                         "the Read tool, even when the task is small or says to do nothing else."
-    assert_includes out, "not part of the task.\n\n- `#{index}`: the rules shared by all agents\n\nYour memory is below"
-    assert out.end_with?("The code word is 4242.\n"), out[-80..]
-    refute_includes out, "Never push."
+    assert_equal "#{expected("debugger")}\n#{INCLUDED}\n\n#{inline(path, "The code word is 4242.")}\n\n" \
+                 "#{block(index, "the rules shared by all agents", "Never push.")}\n", out
+  end
+
+  def test_with_memory_gives_the_shared_rules_to_an_agent_with_no_memory_file
+    index = note("context/index.md", "Never push.\n")
+    out, = run_script("--with-memory", "debugger", notes: @notes)
+    assert out.end_with?("\n#{INCLUDED}\n\nYou have no memory file yet (it would be " \
+                         "`#{@notes}/context/agents/debugger.md`). Do not look for one now.\n\n" \
+                         "#{block(index, "the rules shared by all agents", "Never push.")}\n"), out[-400..]
+  end
+
+  def test_with_memory_adds_the_text_of_each_imported_file_under_its_absolute_path
+    rules = note("context/rules.md", "Small commits.\n@deep.md\n")
+    deep = note("context/deep.md", "Run the tests.\n")
+    path = memory("debugger", "The code word is 4242.\n@../rules.md\n")
+    out, = run_script("--with-memory", "debugger", notes: @notes)
+    assert_equal [INCLUDED, inline(path, "The code word is 4242.\n@../rules.md"),
+                  block(rules, "imported by your memory", "Small commits.\n@deep.md"),
+                  block(deep, "imported by your memory", "Run the tests.")].join("\n\n"), memory_part(out)
+  end
+
+  def test_with_memory_adds_the_text_of_each_file_the_shared_rules_import_after_the_rules
+    style = note("context/style.md", "Short lines.\n")
+    index = note("context/index.md", "Never push.\n@style.md\n")
+    path = memory("debugger", "The code word is 4242.\n")
+    out, = run_script("--with-memory", "debugger", notes: @notes)
+    assert_equal [INCLUDED, inline(path, "The code word is 4242."),
+                  block(index, "the rules shared by all agents", "Never push.\n@style.md"),
+                  block(style, "imported by the shared rules", "Short lines.")].join("\n\n"), memory_part(out)
+  end
+
+  def test_with_memory_never_tells_the_session_to_read_a_file
+    note("context/rules.md", "Small commits.\n")
+    note("context/index.md", "Never push.\n@missing.md\n")
+    memory("debugger", "@../rules.md\n")
+    part = memory_part(run_script("--with-memory", "debugger", notes: @notes).first)
+    refute_match(/read each of these files|Before you start the task|^- `/, part)
+  end
+
+  def test_with_memory_has_each_file_once_when_the_memory_and_the_shared_rules_import_each_other
+    both = note("context/both.md", "In both.\n")
+    index = note("context/index.md", "Never push.\n@agents/debugger.md\n@both.md\n")
+    path = memory("debugger", "The code word is 4242.\n@../index.md\n@../both.md\n")
+    out, = run_script("--with-memory", "debugger", notes: @notes)
+    assert_equal [INCLUDED, inline(path, "The code word is 4242.\n@../index.md\n@../both.md"),
+                  block(index, "imported by your memory", "Never push.\n@agents/debugger.md\n@both.md"),
+                  block(both, "imported by your memory", "In both.")].join("\n\n"), memory_part(out)
+  end
+
+  def test_with_memory_has_a_file_once_when_two_paths_lead_to_it
+    rules = note("real/rules.md", "Small commits.\n")
+    File.symlink(File.join(@notes, "real"), File.join(@notes, "context/link"))
+    path = memory("debugger", "@../../real/rules.md\n@../link/rules.md\n")
+    out, = run_script("--with-memory", "debugger", notes: @notes)
+    assert_equal [INCLUDED, inline(path, "@../../real/rules.md\n@../link/rules.md"),
+                  block(rules, "imported by your memory", "Small commits.")].join("\n\n"), memory_part(out)
+  end
+
+  def test_with_memory_stops_four_imports_deep_like_the_hook
+    (1..6).each { |level| note("context/level#{level}.md", "word#{level}\n@level#{level + 1}.md\n") }
+    memory("debugger", "@../level1.md\n")
+    part = memory_part(run_script("--with-memory", "debugger", notes: @notes).first)
+    assert_equal %w[word1 word2 word3 word4], part.scan(/^word\d$/)
+  end
+
+  def test_with_memory_names_an_import_that_is_not_utf8_or_is_empty_in_one_line
+    binary = note("context/binary.md", "caf\xE9\n".b)
+    blank = note("context/blank.md", " \n")
+    memory("debugger", "@../binary.md\n@../blank.md\n")
+    assert_equal [left_out(binary, "it is not UTF-8 text"), left_out(blank, "it is empty")], last_lines(2)
+  end
+
+  def test_with_memory_names_an_import_that_is_missing_or_unreadable_in_one_line
+    locked = note("context/locked.md", "Locked.\n")
+    File.chmod(0o000, locked)
+    memory("debugger", "@../gone.md\n@../locked.md\n@~no-such-user-4242/x.md\n")
+    assert_equal [File.join(@notes, "context/gone.md"), locked, "~no-such-user-4242/x.md"]
+      .map { |path| left_out(path, "it is missing or cannot be read") }, last_lines(3)
+  ensure
+    File.chmod(0o644, locked)
+  end
+
+  def test_with_memory_takes_an_import_with_a_nul_byte_as_text_and_not_as_a_file
+    path = memory("debugger", "Rule.\n@a\0.md\n")
+    out, err, status = run_script("--with-memory", "debugger", notes: @notes)
+    assert_equal ["", 0], [err, status]
+    assert_equal inline(path, "Rule.\n@a\0.md"), memory_part(out)
+  end
+
+  def test_with_memory_names_a_memory_or_shared_rules_file_that_is_not_utf8
+    path = memory("debugger", "caf\xE9\n".b)
+    index = note("context/index.md", "r\xE8gles\n".b)
+    out, err, status = run_script("--with-memory", "debugger", notes: @notes)
+    assert_equal ["", 0], [err, status]
+    assert_equal "#{INCLUDED}\n\nYour memory file `#{path}` is not UTF-8 text, so it is not included here. " \
+                 "Continue without it.\n\n`#{index}` (the rules shared by all agents) is not included here: " \
+                 "it is not UTF-8 text. Continue without it.", memory_part(out)
+  end
+
+  def test_with_memory_works_with_a_non_ascii_folder_and_a_plain_c_locale
+    @notes = File.join(@dir, "notițe")
+    rules = note("context/rules.md", "Rulează “întâi” testele.\n")
+    path = memory("debugger", "Cuvântul este 4242.\n@../rules.md\n")
+    out, status = Open3.capture2({ "NOTES_FOLDER" => @notes, "LC_ALL" => "C", "LANG" => "C" }, RbConfig.ruby, SCRIPT,
+                                 "--with-memory", "debugger")
+    assert status.success?
+    assert_equal [INCLUDED, inline(path, "Cuvântul este 4242.\n@../rules.md"),
+                  block(rules, "imported by your memory", "Rulează “întâi” testele.")].join("\n\n"),
+                 memory_part(out.force_encoding(Encoding::UTF_8))
   end
 
   def test_with_memory_and_no_memory_file_prints_the_text_and_says_there_is_none_yet
@@ -178,9 +286,39 @@ class TestAgentBody < Minitest::Test
   end
 
   def memory(name, text)
-    path = File.join(@notes, "context/agents/#{name}.md")
-    File.write(path, text)
+    note("context/agents/#{name}.md", text)
+  end
+
+  # Writes a file in the notes folder and returns its path.
+  def note(path, text)
+    path = File.join(@notes, path)
+    FileUtils.mkdir_p(File.dirname(path))
+    File.binwrite(path, text)
     path
+  end
+
+  # What follows the debugger's own text in the output.
+  def memory_part(out)
+    out.delete_prefix("#{expected("debugger")}\n").chomp
+  end
+
+  # The last blocks of the debugger's memory part.
+  def last_lines(count)
+    memory_part(run_script("--with-memory", "debugger", notes: @notes).first).split("\n\n").last(count)
+  end
+
+  def inline(path, text)
+    "Your memory is below: the full text of `#{path}`. It extends your instructions; follow it. Do not read " \
+      "that file again.\n\n#{text}"
+  end
+
+  def block(path, what, text)
+    "The full text of `#{path}` (#{what}) is below. It is part of your instructions; follow it. Do not read " \
+      "that file again.\n\n#{text}"
+  end
+
+  def left_out(path, why)
+    "`#{path}` (imported by your memory) is not included here: #{why}. Continue without it."
   end
 
   # notes: the NOTES_FOLDER of the run; nil for none in the environment.

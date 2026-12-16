@@ -106,8 +106,8 @@ class TestImportParsersAgree < Minitest::Test
 
   # Known differences, kept here so a change to either parser shows up. The
   # plugin's parser feeds a hook and a launcher, which must never fail, so it
-  # leaves out what it cannot read. The gem's parser raises, and its callers
-  # rescue.
+  # leaves out what it cannot read. The gem's parser raises; the gem's hook
+  # script rescues every error and lets the agent go on.
 
   def test_difference_a_symlink_keeps_its_name_in_the_plugin_and_is_resolved_in_the_gem
     real = write("real/x.md", "leaf\n")
@@ -136,6 +136,12 @@ class TestImportParsersAgree < Minitest::Test
 
   def test_difference_a_home_path_of_an_unknown_user_is_left_out_by_the_plugin_and_raises_in_the_gem
     root = write("notes/m.md", "@~no-such-user-4242/x.md\n@a.md\n")
+    assert_equal [File.join(@dir, "notes/a.md")], AgentMemoryImports.of(root)
+    assert_raises(ArgumentError) { gem_imports(root) }
+  end
+
+  def test_difference_an_import_with_a_nul_byte_is_no_import_in_the_plugin_and_raises_in_the_gem
+    root = write("notes/m.md", "@a\0.md\n@a.md\n")
     assert_equal [File.join(@dir, "notes/a.md")], AgentMemoryImports.of(root)
     assert_raises(ArgumentError) { gem_imports(root) }
   end

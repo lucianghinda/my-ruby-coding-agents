@@ -22,15 +22,21 @@
   `--list` or no argument, and exits 1 with the names on stderr for an unknown
   name. The plugin README shows how a script finds the installed plugin with
   `claude plugin list --json`.
-- `agent_body.rb --with-memory <name>` also prints the agent's memory after
-  its text: the list of files to read first (the memory's imports, and
-  `context/index.md` when that file exists), then the whole
-  `$NOTES_FOLDER/context/agents/<name>.md` (no size limit, since it goes
-  into a system prompt). Without `NOTES_FOLDER` or the file it prints the
-  text with the "no memory file yet" line and exits 0. A session started
-  this way is a main session, which the plugin's hook does not reach; its
-  memory is fixed at launch. The hook and this script share the lookup in
-  `scripts/agent_memory.rb`.
+- `agent_body.rb --with-memory <name>` also prints the agent's memory and
+  the shared rules after its text, all as text and none as a path to read:
+  the whole `$NOTES_FOLDER/context/agents/<name>.md`, each file it imports
+  with `@path`, `$NOTES_FOLDER/context/index.md` when that file exists and
+  each file that imports. Each file is there once, under its absolute path,
+  with no size limit, since the text goes into a system prompt. A file that
+  is missing, cannot be read, is empty or is not UTF-8 is named in one line
+  and left out. Without `NOTES_FOLDER` or the memory file the script prints
+  the "no memory file yet" line and exits 0. A session started this way is a
+  main session, which the plugin's hook does not reach; everything it gets
+  is fixed at launch. The hook still gives a sub-agent the imports and the
+  shared rules as paths. Both use the import rules in
+  `scripts/agent_memory.rb` (at most four imports deep), and a test runs
+  that parser and the gem's (`MemoryImports`) on the same files and fails
+  when they find different imports.
 - `review next` names both forms of the reviewer agent: `pr-reviewer`, and
   `my-agents:pr-reviewer` for the Claude Code plugin.
 - README: Codex loads a project's `.codex/agents` only in a trusted project.
