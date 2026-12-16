@@ -152,8 +152,8 @@ effort, and description:
 rails-explorer | fast | Codex: gpt-6-luna (low) | Claude: sonnet (low) | Trace a Ruby workflow ...
 ```
 
-The seventeen agents are `rails-explorer`, `contract-mapper`, `test-designer`,
-`rails-implementer`, `api-cli-implementer`, `evidence-reviewer`,
+The eighteen agents are `rails-explorer`, `contract-mapper`, `test-designer`,
+`rails-implementer`, `api-cli-implementer`, `principal-dev`, `evidence-reviewer`,
 `quality-investigator`, `debugger`, `ui-implementer`, `security-mapper`,
 `security-reviewer`, `code-archaeologist`, `pr-readiness-checker`,
 `chief-of-staff`, `coherence-reviewer`, `pr-reviewer`, and `advisor`.
@@ -258,6 +258,19 @@ deleting or rewriting stored data, what a customer is charged, paid or
 refunded, and secrets.
 [evaluation/pr_review](evaluation/pr_review/README.md) measures the checks
 on small fixture pull requests.
+
+`principal-dev` owns one change from the request to the hand-off. It works in
+a fixed order: research (the code, the tests and the history of the area),
+a plan for the smallest change, the change itself in the patterns the
+codebase already has, the focused tests and then the project's own checks, one
+read of its whole diff as a reviewer, and a report of the changed files, what
+it verified, its assumptions and what is left open. It stops with
+`HANDOFF: open-decision` when the request is unclear or the choice needs a
+measurement or an answer from a person. It never pushes, merges, deploys or
+posts a comment without your explicit OK, and never skips a failing test to
+get a green run. It differs from `rails-implementer`, which implements
+approved behavior in assigned files, and from `debugger`, which starts from a
+failure and looks for its cause.
 
 `debugger` takes one bug, failing or flaky test, or regression from report
 to fix. It reproduces first, with a command it ran and saw fail; uses

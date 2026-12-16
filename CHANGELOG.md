@@ -1,5 +1,15 @@
 ## [Unreleased]
 
+- New agent `principal-dev` (implement tier, `my-agents:principal-dev` in the
+  plugin). It owns one change from the request to the hand-off, in a fixed
+  order: research, plan, change, verify, a coherence check of its own diff,
+  and a report. It stops with `HANDOFF: open-decision` when the request is
+  unclear or the choice needs a measurement or a person, and it never pushes,
+  merges, deploys or posts a comment without the user's explicit OK. Use
+  `rails-implementer` for approved behavior in assigned files. `install`
+  writes one more file per tool (`principal-dev.md`, `principal-dev.toml`),
+  the delegation guide and the `route` skill list it, and there are now 18
+  agents.
 - The `my-agents` plugin gives its agents their memory at run time. A
   `SubagentStart` hook (`hooks/hooks.json`, `scripts/memory.rb`, matcher
   `^my-agents:`) reads `$NOTES_FOLDER/context/agents/<name>.md`, the file the

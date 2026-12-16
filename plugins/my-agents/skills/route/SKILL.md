@@ -34,6 +34,7 @@ It works only in the notes folder (`$NOTES_FOLDER`). If `NOTES_FOLDER` is empty 
 | Investigate a quality issue with the project's tools | `my-agents:quality-investigator` |
 | Implement Ruby, gem, CLI or Rails behaviour | `my-agents:rails-implementer` |
 | Implement API or command-line behaviour | `my-agents:api-cli-implementer` |
+| Own one change nobody has researched or planned yet, from request to hand-off | `my-agents:principal-dev` |
 | Implement a UI change | `my-agents:ui-implementer` |
 | Find the root cause of a bug, a failing or flaky test, or a regression, then fix it | `my-agents:debugger` |
 | Design or write tests, no app code | `my-agents:test-designer` |

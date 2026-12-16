@@ -20,6 +20,7 @@ When independent work would benefit from a subagent, use the role that matches t
 - `test-designer`: design or implement tests without changing application code.
 - `rails-implementer`: implement Ruby library, gem, CLI, and Rails application behavior.
 - `api-cli-implementer`: implement API and command-line behavior.
+- `principal-dev`: own one change from the request to the hand-off, when nobody has researched or planned it yet. It researches, plans the smallest change, makes it, runs the project's checks, reads its own diff as a reviewer, then reports. Use `rails-implementer` when the behavior is approved and the files are assigned.
 - `evidence-reviewer`: trace source data, attribution, revisions, and derived records.
 - `quality-investigator`: investigate issues using the project's quality tools.
 - `debugger`: trace a bug, a failing or flaky test, or a regression to its cause. It reproduces first, keeps a hypothesis log, proves the cause with a failing test, then makes the smallest fix, and stops after three rejected hypotheses. Use `quality-investigator` to read the project's quality tools and reports, and `advisor` for a second opinion on a question.

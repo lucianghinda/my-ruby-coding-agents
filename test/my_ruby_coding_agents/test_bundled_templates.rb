@@ -11,7 +11,7 @@ class TestBundledTemplates < Minitest::Test
   end
 
   def test_every_bundled_agent_renders_for_both_tools
-    assert_equal 17, @paths.length
+    assert_equal 18, @paths.length
     @paths.each do |path|
       agent = MyRubyCodingAgents::Agent.load(path, models: @models, text: @text)
       assert_includes MyRubyCodingAgents::Renderers.codex(agent), "model = \"#{agent.codex_model}\""
