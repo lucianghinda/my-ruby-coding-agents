@@ -16,7 +16,7 @@ module MyRubyCodingAgents
     # help to out and sets :help when asked for it.
     def parse(command, argv, out:)
       options = { targets: [], force: false, dry_run: false, help: false, plugins: [], user: false, init: false,
-                  plugin_source: PluginInstaller::DEFAULT_SOURCE }
+                  agents_plugin: true, plugin_source: PluginInstaller::DEFAULT_SOURCE }
       parser(command, options, out).parse!(argv)
       raise OptionParser::InvalidArgument, "expected at most one target directory" if argv.length > 1
       if user_with_dir?(options, argv)
@@ -31,7 +31,7 @@ module MyRubyCodingAgents
       OptionParser.new do |opts|
         opts.banner = "Usage: my-ruby-coding-agents #{command} [DIR] [options]"
         opts.on("--codex", "Use Codex agents and AGENTS.md") { options[:targets] << :codex }
-        opts.on("--claude", "Use Claude agents and CLAUDE.md") { options[:targets] << :claude }
+        opts.on("--claude", "Use CLAUDE.md and the Claude Code plugins") { options[:targets] << :claude }
         opts.on("--user", "Use ~/.codex and ~/.claude instead of the project") { options[:user] = true }
         add_command_options(opts, options, command)
         opts.on("-h", "--help", "Show this help") { show_help(opts, options, out) }
@@ -39,7 +39,10 @@ module MyRubyCodingAgents
     end
 
     def add_install_options(opts, options)
-      opts.on("--force", "Overwrite agent files, including edited ones") { options[:force] = true }
+      opts.on("--force", "Overwrite Codex agent files, including edited ones") { options[:force] = true }
+      opts.on("--no-plugin", "Do not install the my-agents plugin into Claude Code") do |value|
+        options[:agents_plugin] = value
+      end
       opts.on("--advisor", "Also install the advisor plugin") { options[:plugins] |= ["advisor"] }
       opts.on("--skills", "Also install the change-workflow skills plugin") { options[:plugins] |= ["change-workflow"] }
       opts.on("--pr-watch", "Also install the pr-watch plugin") { options[:plugins] |= ["pr-watch"] }

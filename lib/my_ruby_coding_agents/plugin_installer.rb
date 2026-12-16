@@ -3,8 +3,8 @@
 require "open3"
 
 module MyRubyCodingAgents
-  # Installs plugins from this repository's marketplace (advisor,
-  # change-workflow) into Codex and Claude Code by running each tool's own
+  # Installs plugins from this repository's marketplace (my-agents, advisor,
+  # change-workflow, pr-watch) into Codex and Claude Code by running each tool's own
   # marketplace and plugin commands. Both tools accept repeated runs, so an
   # install can be rerun safely.
   class PluginInstaller
@@ -34,7 +34,9 @@ module MyRubyCodingAgents
       nil
     end
 
-    def initialize(dir:, targets:, plugins: %w[advisor], source: DEFAULT_SOURCE, runner: DEFAULT_RUNNER)
+    # plugins maps each target to the names of its plugins. A target with no
+    # plugin runs no command.
+    def initialize(dir:, targets:, plugins:, source: DEFAULT_SOURCE, runner: DEFAULT_RUNNER)
       @root = File.expand_path(dir)
       @plugins = plugins
       @targets = COMMANDS.keys & Array(targets).map(&:to_sym)
@@ -43,7 +45,8 @@ module MyRubyCodingAgents
     end
 
     # Runs the commands for every target. Returns true when none failed. A
-    # tool missing from PATH is skipped, not failed. scope is "project"
+    # tool missing from PATH is skipped, not failed, and the commands to run
+    # once it is there are printed. scope is "project"
     # (Claude Code installs into dir) or "user".
     def install(out:, dry_run: false, scope: "project")
       @targets.all? { |target| install_target(target, out:, dry_run:, scope:) }
@@ -57,7 +60,7 @@ module MyRubyCodingAgents
         next if dry_run
 
         result = @runner.call(argv, @root)
-        return skip(target, argv, out:) if result.nil?
+        return skip(target, scope, out:) if result.nil?
         return failed(argv, result, out:) unless result[1]
 
         report(result, out:)
@@ -67,12 +70,19 @@ module MyRubyCodingAgents
 
     # The marketplace command first, then one install command per plugin.
     def commands(target, scope)
+      names = @plugins.fetch(target, [])
+      return [] if names.empty?
+
       builders = COMMANDS.fetch(target)
-      [builders[:marketplace].call(@source)] + @plugins.map { |name| builders[:plugin].call(name, scope) }
+      [builders[:marketplace].call(@source)] + names.map { |name| builders[:plugin].call(name, scope) }
     end
 
-    def skip(target, argv, out:)
-      out.puts("skip #{target} plugin (#{argv.first} not found on PATH)")
+    # The first command already fails when the tool is missing, so none of
+    # the target's commands ran.
+    def skip(target, scope, out:)
+      out.puts("skip #{target} plugin (#{target} not found on PATH)",
+               "Nothing was installed for #{target}. Once #{target} is on PATH, run install again, or run:",
+               commands(target, scope).map { |argv| "  #{argv.join(" ")}" })
       true
     end
 

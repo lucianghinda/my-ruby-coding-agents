@@ -54,6 +54,7 @@ MyRubyCodingAgents::PluginFiles.files,Method,MyRubyCodingAgents/PluginFiles.md#m
 MyRubyCodingAgents::PluginFiles.write,Method,MyRubyCodingAgents/PluginFiles.md#method-c-write
 MyRubyCodingAgents::PluginAgents,Module,MyRubyCodingAgents/PluginAgents.md
 MyRubyCodingAgents::PluginAgents.ROOT,Constant,MyRubyCodingAgents/PluginAgents.md#constant-ROOT
+MyRubyCodingAgents::PluginAgents.PLUGIN,Constant,MyRubyCodingAgents/PluginAgents.md#constant-PLUGIN
 MyRubyCodingAgents::PluginAgents.PREFIX,Constant,MyRubyCodingAgents/PluginAgents.md#constant-PREFIX
 MyRubyCodingAgents::PluginAgents.TEXT,Constant,MyRubyCodingAgents/PluginAgents.md#constant-TEXT
 MyRubyCodingAgents::PluginAgents.files,Method,MyRubyCodingAgents/PluginAgents.md#method-c-files
@@ -97,6 +98,7 @@ MyRubyCodingAgents::Agent.claude_model,Method,MyRubyCodingAgents/Agent.md#method
 MyRubyCodingAgents::Agent.codex_effort,Method,MyRubyCodingAgents/Agent.md#method-i-codex_effort
 MyRubyCodingAgents::Agent.codex_model,Method,MyRubyCodingAgents/Agent.md#method-i-codex_model
 MyRubyCodingAgents::Agent.initialize,Method,MyRubyCodingAgents/Agent.md#method-i-initialize
+MyRubyCodingAgents::Agent.list_line,Method,MyRubyCodingAgents/Agent.md#method-i-list_line
 MyRubyCodingAgents::Agent.fill,Method,MyRubyCodingAgents/Agent.md#method-c-fill
 MyRubyCodingAgents::Agent.load,Method,MyRubyCodingAgents/Agent.md#method-c-load
 MyRubyCodingAgents::Agent.parse,Method,MyRubyCodingAgents/Agent.md#method-c-parse
@@ -106,10 +108,6 @@ MyRubyCodingAgents::Agent.name,Attribute,MyRubyCodingAgents/Agent.md#attribute-i
 MyRubyCodingAgents::Agent.tier,Attribute,MyRubyCodingAgents/Agent.md#attribute-i-tier
 MyRubyCodingAgents::Agent.tools,Attribute,MyRubyCodingAgents/Agent.md#attribute-i-tools
 MyRubyCodingAgents::Memory,Class,MyRubyCodingAgents/Memory.md
-MyRubyCodingAgents::Memory.SCRIPT_TEMPLATE,Constant,MyRubyCodingAgents/Memory.md#constant-SCRIPT_TEMPLATE
-MyRubyCodingAgents::Memory.SCRIPT_PATH,Constant,MyRubyCodingAgents/Memory.md#constant-SCRIPT_PATH
-MyRubyCodingAgents::Memory.HOOKS,Constant,MyRubyCodingAgents/Memory.md#constant-HOOKS
-MyRubyCodingAgents::Memory.claude_hooks,Method,MyRubyCodingAgents/Memory.md#method-i-claude_hooks
 MyRubyCodingAgents::Memory.directive,Method,MyRubyCodingAgents/Memory.md#method-i-directive
 MyRubyCodingAgents::Memory.index,Method,MyRubyCodingAgents/Memory.md#method-i-index
 MyRubyCodingAgents::Memory.index_import,Method,MyRubyCodingAgents/Memory.md#method-i-index_import
@@ -117,7 +115,6 @@ MyRubyCodingAgents::Memory.initialize,Method,MyRubyCodingAgents/Memory.md#method
 MyRubyCodingAgents::Memory.path,Method,MyRubyCodingAgents/Memory.md#method-i-path
 MyRubyCodingAgents::Memory.problems,Method,MyRubyCodingAgents/Memory.md#method-c-problems
 MyRubyCodingAgents::Memory.notes,Attribute,MyRubyCodingAgents/Memory.md#attribute-i-notes
-MyRubyCodingAgents::Memory.script,Attribute,MyRubyCodingAgents/Memory.md#attribute-i-script
 MyRubyCodingAgents::Models,Class,MyRubyCodingAgents/Models.md
 MyRubyCodingAgents::Models.TIER_KEYS,Constant,MyRubyCodingAgents/Models.md#constant-TIER_KEYS
 MyRubyCodingAgents::Models.TOOL_KEYS,Constant,MyRubyCodingAgents/Models.md#constant-TOOL_KEYS
@@ -138,7 +135,10 @@ MyRubyCodingAgents::Cleanup,Class,MyRubyCodingAgents/Cleanup.md
 MyRubyCodingAgents::Cleanup.OLD_NAMES,Constant,MyRubyCodingAgents/Cleanup.md#constant-OLD_NAMES
 MyRubyCodingAgents::Cleanup.RENAMES,Constant,MyRubyCodingAgents/Cleanup.md#constant-RENAMES
 MyRubyCodingAgents::Cleanup.initialize,Method,MyRubyCodingAgents/Cleanup.md#method-i-initialize
+MyRubyCodingAgents::Cleanup.removable,Method,MyRubyCodingAgents/Cleanup.md#method-i-removable
 MyRubyCodingAgents::Cleanup.run,Method,MyRubyCodingAgents/Cleanup.md#method-i-run
+MyRubyCodingAgents::Cleanup.file_step,Method,MyRubyCodingAgents/Cleanup.md#method-c-file_step
+MyRubyCodingAgents::Cleanup.leftover_note,Method,MyRubyCodingAgents/Cleanup.md#method-c-leftover_note
 MyRubyCodingAgents::Cleanup::Step,Class,MyRubyCodingAgents/Cleanup/Step.md
 MyRubyCodingAgents::Cleanup::Step.initialize,Method,MyRubyCodingAgents/Cleanup/Step.md#method-i-initialize
 MyRubyCodingAgents::Cleanup::Step.action,Attribute,MyRubyCodingAgents/Cleanup/Step.md#attribute-i-action
@@ -276,6 +276,10 @@ MyRubyCodingAgents::Review::Result.run,Attribute,MyRubyCodingAgents/Review/Resul
 MyRubyCodingAgents::Review::Result.status,Attribute,MyRubyCodingAgents/Review/Result.md#attribute-i-status
 MyRubyCodingAgents::Review::Result.summary,Attribute,MyRubyCodingAgents/Review/Result.md#attribute-i-summary
 MyRubyCodingAgents::Review::ResultFile::Invalid,Class,MyRubyCodingAgents/Review/ResultFile/Invalid.md
+MyRubyCodingAgents::ClaudeCleanup,Class,MyRubyCodingAgents/ClaudeCleanup.md
+MyRubyCodingAgents::ClaudeCleanup.HOOK_SCRIPT,Constant,MyRubyCodingAgents/ClaudeCleanup.md#constant-HOOK_SCRIPT
+MyRubyCodingAgents::ClaudeCleanup.initialize,Method,MyRubyCodingAgents/ClaudeCleanup.md#method-i-initialize
+MyRubyCodingAgents::ClaudeCleanup.steps,Method,MyRubyCodingAgents/ClaudeCleanup.md#method-i-steps
 MyRubyCodingAgents::MemoryCleanup,Class,MyRubyCodingAgents/MemoryCleanup.md
 MyRubyCodingAgents::MemoryCleanup.initialize,Method,MyRubyCodingAgents/MemoryCleanup.md#method-i-initialize
 MyRubyCodingAgents::MemoryCleanup.steps,Method,MyRubyCodingAgents/MemoryCleanup.md#method-i-steps

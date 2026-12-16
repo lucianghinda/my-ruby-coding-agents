@@ -5,16 +5,19 @@
 | **Defined in** | lib/my_ruby_coding_agents/plugin_agents.rb |
 
 The Claude Code agent files a plugin ships, rendered from the bundled
-templates the same way `install --claude` renders them without NOTES_FOLDER:
-models from models.yml and no hooks. Each body starts with a line that names
-the agent's memory file, for when the plugin's SubagentStart hook gave the
-agent no memory. An agent name in backticks gets the plugin prefix. `rake
-plugin_agents` writes them; a test checks the committed copies.
+templates: models from models.yml and no hooks. `install` writes no Claude
+Code agent files, so these are the only ones. Each body starts with a line
+that names the agent's memory file, for when the plugin's SubagentStart hook
+gave the agent no memory. An agent name in backticks gets the plugin prefix.
+`rake plugin_agents` writes them; a test checks the committed copies.
 
 ## Constants
-### `PREFIX` <a id="constant-PREFIX"></a> <a id="PREFIX-constant"></a>
+### `PLUGIN` <a id="constant-PLUGIN"></a> <a id="PLUGIN-constant"></a>
 Claude Code names a plugin's agent `<plugin>:<agent>` and rejects the short
 name, so a plugin agent names another agent in full.
+
+### `PREFIX` <a id="constant-PREFIX"></a> <a id="PREFIX-constant"></a>
+Not documented.
 
 ### `ROOT` <a id="constant-ROOT"></a> <a id="ROOT-constant"></a>
 Not documented.

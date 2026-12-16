@@ -3,6 +3,7 @@
 require "test_helper"
 require "json"
 require "open3"
+require "shellwords"
 require "tmpdir"
 
 # Runs the my-agents new_space script against a fake Herdr desktop app that

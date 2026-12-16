@@ -2,6 +2,7 @@
 
 # A notes folder and an Installer with agent memory, for the memory tests.
 module MemoryHelpers
+  # Where older versions wrote the hook script; install no longer does.
   SCRIPT = ".claude/hooks/my-ruby-coding-agents/memory_check.rb"
 
   def notes_dir

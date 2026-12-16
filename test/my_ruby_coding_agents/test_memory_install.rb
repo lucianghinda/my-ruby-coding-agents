@@ -2,17 +2,16 @@
 
 require "test_helper"
 
-# Installing agents with memory: the hook script, idempotency and the shared
-# context import.
+# Installing with a notes folder: the Codex memory line, no Claude Code agent
+# files or hook script, idempotency and the shared context import.
 class TestMemoryInstall < Minitest::Test
   include InstallerHelpers
   include MemoryHelpers
   include CLIHelpers
 
-  def test_install_writes_the_hook_script_the_agents_run
-    assert_includes install_with_notes, "write #{SCRIPT}"
-    assert_includes File.read(path(CLAUDE_PATH)), "#{path(SCRIPT)} stop #{memory_path}"
-    assert_equal :unmodified, MyRubyCodingAgents::Generated.status(File.read(path(SCRIPT)))
+  def test_install_writes_no_claude_agent_file_and_no_hook_script
+    assert_equal ["write #{CODEX_PATH}", "write AGENTS.md", "write CLAUDE.md"], install_with_notes
+    refute File.exist?(path(".claude")), "the my-agents plugin ships the agents and gives them their memory"
   end
 
   def test_a_second_install_skips_everything_and_status_is_clean
@@ -21,16 +20,21 @@ class TestMemoryInstall < Minitest::Test
     assert status_with_notes
   end
 
-  def test_an_edited_hook_script_is_kept_like_an_edited_agent
-    install_with_notes
-    File.write(path(SCRIPT), "# mine\n", mode: "a")
-    assert_includes install_with_notes, "skip #{SCRIPT} (edited; use --force to overwrite)"
+  def test_install_leaves_the_claude_files_of_an_older_version_as_they_are
+    old = [CLAUDE_PATH, SCRIPT].to_h { |name| [path(name), "written by an older version\n"] }
+    old.each do |file, text|
+      FileUtils.mkdir_p(File.dirname(file))
+      File.write(file, text)
+    end
+    lines = planned(%i[codex claude]).install(out: StringIO.new, force: true)
+    assert_equal 3, lines, "the old files are not planned"
+    old.each { |file, text| assert_equal text, File.read(file) }
   end
 
   def test_a_new_notes_folder_marks_agent_files_outdated_not_edited
     install_with_notes
     @notes_dir = File.join(@dir, "other-notes")
-    assert_includes install_with_notes, "update #{CLAUDE_PATH}"
+    assert_includes install_with_notes, "update #{CODEX_PATH}"
   end
 
   def test_claude_md_imports_the_shared_context_once_it_exists
@@ -70,9 +74,11 @@ class TestMemoryInstall < Minitest::Test
 
   def test_cli_install_uses_the_notes_folder_from_the_environment
     ENV["NOTES_FOLDER"] = notes_dir
-    _code, out, err = Dir.chdir(@dir) { run_cli("install", "--dry-run", "--claude") }
+    _code, _out, err = run_cli("install", @dir)
     assert_empty err
-    assert_includes out, "would write #{SCRIPT}"
+    assert_includes File.read(path(".codex/agents/rails-explorer.toml")),
+                    "@#{notes_dir}/context/agents/rails-explorer.md"
+    refute File.exist?(path(".claude"))
   ensure
     ENV.delete("NOTES_FOLDER")
   end

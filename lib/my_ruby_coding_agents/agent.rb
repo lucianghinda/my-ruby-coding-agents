@@ -27,6 +27,12 @@ module MyRubyCodingAgents
     def claude_model = tier.claude_model
     def claude_effort = tier.claude_effort
 
+    # The agent's line in the `list` command.
+    def list_line
+      [name, tier.name, "Codex: #{codex_model} (#{codex_effort})", "Claude: #{claude_model} (#{claude_effort})",
+       description].join(" | ")
+    end
+
     # text maps each {{placeholder}} in the description and the body to the
     # words that replace it.
     def self.parse(source, models:, text: {})

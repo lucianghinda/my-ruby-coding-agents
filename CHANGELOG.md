@@ -1,5 +1,53 @@
 ## [Unreleased]
 
+- **Changed, read before you upgrade: `install` no longer writes Claude Code
+  agent files.** For Claude Code, the `my-agents` plugin is now the only
+  source of the agents. `install` with the Claude target writes no
+  `.claude/agents/*.md` and no hook script. It still writes the managed block
+  in `CLAUDE.md` (with the `context/index.md` import when `NOTES_FOLDER` is
+  set), and it installs the plugin: it runs
+  `claude plugin marketplace add lucianghinda/my-ruby-coding-agents` and
+  `claude plugin install my-agents@my-ruby-coding-agents --scope project`
+  (`--scope user` with `--user`). `--dry-run` prints the commands and runs
+  none. When `claude` is not on `PATH` the commands are skipped, `install`
+  prints the commands to run later, and the exit code stays 0 (a missing
+  `codex` gets the same lines); a failed command exits 1, as for the other
+  plugin flags. Codex is not changed: it still gets `.codex/agents/*.toml`
+  and `AGENTS.md`, byte for byte as before.
+- New option `install --no-plugin` skips the `my-agents` plugin commands.
+  `--advisor`, `--skills` and `--pr-watch` work as before and add their
+  plugin to the same run.
+- The delegation block in `CLAUDE.md` now names each agent as
+  `my-agents:<name>`, because Claude Code does not accept the short name of
+  a plugin agent. The block in `AGENTS.md` keeps the short names. When both
+  tools read one file (`CLAUDE.md` imports `AGENTS.md`, or is a link to it),
+  the block keeps the short names, also when only `--claude` runs.
+- Removed: the memory hooks in Claude Code agent files. Up to 0.9 each
+  installed Claude agent had hooks that denied every other tool until the
+  agent had read its memory file. They went with the agent files. The
+  plugin's `SubagentStart` hook gives each agent its memory when it starts;
+  it does not check that the agent read a file it got as a path. Codex
+  agents keep their memory line.
+- `install` never removes the files an older version wrote. While
+  gem-written Claude Code agent files or the hook script are still in place,
+  `install` and `status` print one note that names the `cleanup` command to
+  run. The note does not change the exit code.
+- `cleanup` with the Claude target now also removes the Claude Code agent
+  files under the current hyphen names (all 19, taken from the templates)
+  and the hook script `hooks/my-ruby-coding-agents/memory_check.rb`, plus
+  its folder when the script was the only file in it. The rule is the same
+  as for the old names: only a generated file nobody edited is removed; an
+  edited file, a file without the gem's marker and a symlink are kept and
+  reported. The hook script and its folder also stay, with a `skip` line,
+  while a kept Claude Code agent file names the script or is a symlink, so
+  the hooks of that file keep their script. Current Codex agent files,
+  `CLAUDE.md`, `AGENTS.md` and settings are never touched.
+- `status --claude` checks only the `CLAUDE.md` block. It does not check
+  that the plugin is installed. A full `status` now prints 21 lines (19
+  Codex agent files and the two guide files), not 40.
+- To upgrade from 0.9: update the gem, run `cleanup --dry-run`, run
+  `cleanup`, then run `install`. The README has the steps under "Upgrading
+  from 0.9".
 - New agent `chief-orchestrator` (investigate tier, `my-agents:chief-orchestrator`
   in the plugin). It leads one project space of named Claude sessions: it
   hands out one task per message to the minions named in its instructions,
@@ -16,8 +64,6 @@
   name, its lead and the project's files, and a first message that has it
   read them. `--project NAME` reads `$NOTES_FOLDER/projects/NAME/project.md`
   for the folder, the files to read and keep, and the minions.
-
-||||||| parent of 59d0c59 (Document the cleanup command)
 - New command `my-ruby-coding-agents cleanup [DIR]` removes what older
   versions left behind. Agents used to have underscore names
   (`chief_of_staff`), so after an upgrade the old agent files sit next to
@@ -97,11 +143,12 @@
   need the new prefix.
 - The `advisor` skill accepts `my-agents:advisor` in place of
   `chief-of-staff:advisor`.
-- Plugin versions: `my-agents` 0.6.0 (0.2.0 had the new plugin name only,
+- Plugin versions: `my-agents` 0.6.1 (0.2.0 had the new plugin name only,
   0.3.0 the `route` skill and the full agent names, 0.3.1 the full names in
   its README, 0.4.0 the memory hook and `agent_body.rb`, 0.5.0 the
-  `principal-dev` agent, 0.6.0 `chief-orchestrator` and `new_space.rb`; it was
-  `chief-of-staff` 0.1.2), `advisor` 0.1.2, `change-workflow` 0.3.2, `pr-watch` 0.1.1 and
+  `principal-dev` agent, 0.6.0 `chief-orchestrator` and `new_space.rb`, 0.6.1
+  README wording for the plugin-only install; it was `chief-of-staff` 0.1.2),
+  `advisor` 0.1.3 (README wording for the plugin-only install), `change-workflow` 0.3.2, `pr-watch` 0.1.1 and
   `readiness-to-merge` 0.2.1.
 - **Breaking:** every agent name uses hyphens, not underscores:
   `rails-implementer`, `chief-of-staff`, `pr-reviewer` and so on (15 of the

@@ -6,12 +6,13 @@ require "stringio"
 # Shared temp project and Installer calls for installer and status tests.
 module InstallerHelpers
   CODEX_PATH = ".codex/agents/sample_agent.toml"
+  # Where older versions wrote the Claude Code agent; install no longer does.
   CLAUDE_PATH = ".claude/agents/sample_agent.md"
 
   def setup
     @dir = Dir.mktmpdir
     @agent = AgentFixture.agent
-    @instructions = "## Delegating Rails work\n\nDelegate clearly."
+    @instructions = "## Delegating Rails work\n\nDelegate clearly. Use `sample_agent`."
   end
 
   def teardown

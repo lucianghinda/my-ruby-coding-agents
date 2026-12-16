@@ -6,37 +6,29 @@ module MyRubyCodingAgents
   module Renderers
     module_function
 
-    # memory is a Memory, or nil when NOTES_FOLDER is not set.
+    # memory is a Memory, or nil when NOTES_FOLDER is not set. The memory
+    # line goes first, so the agent reads its memory before anything else.
     def codex(agent, memory: nil)
+      body = memory ? "#{memory.directive(agent)}\n\n#{agent.body}" : agent.body
       Generated.stamp(<<~TOML, style: :toml)
         name = #{toml(agent.name)}
         description = #{toml(agent.description)}
         model = #{toml(agent.codex_model)}
         model_reasoning_effort = #{toml(agent.codex_effort)}
         developer_instructions = """
-        #{body(agent, memory).lines(chomp: true).join("\n")}
+        #{body.lines(chomp: true).join("\n")}
         """
       TOML
     end
 
-    def claude(agent, memory: nil)
-      metadata = claude_metadata(agent, memory).join("\n")
-      Generated.stamp("---\n#{metadata}\n---\n\n#{body(agent, memory)}\n", style: :markdown)
-    end
-
-    def claude_metadata(agent, memory)
+    # The agent file of the my-agents plugin. `install` writes no Claude
+    # Code agent files.
+    def claude(agent)
       metadata = ["name: #{yaml(agent.name)}", "description: #{yaml(agent.description)}",
                   "model: #{yaml(agent.claude_model)}", "effort: #{yaml(agent.claude_effort)}"]
       metadata << "tools: #{agent.tools.join(", ")}" if agent.tools&.any?
-      memory ? metadata + memory.claude_hooks(agent) : metadata
+      Generated.stamp("---\n#{metadata.join("\n")}\n---\n\n#{agent.body}\n", style: :markdown)
     end
-    private_class_method :claude_metadata
-
-    # The memory line goes first, so the agent reads its memory before anything else.
-    def body(agent, memory)
-      memory ? "#{memory.directive(agent)}\n\n#{agent.body}" : agent.body
-    end
-    private_class_method :body
 
     def toml(value)
       "\"#{value.to_s.gsub("\\", "\\\\").gsub('"', '\\"').gsub("\n", '\\n')}\""

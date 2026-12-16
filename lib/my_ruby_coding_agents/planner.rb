@@ -2,24 +2,27 @@
 
 module MyRubyCodingAgents
   # Works out which files an install would touch and the state of each one.
-  # Install and status share this plan.
+  # Install and status share this plan. Codex gets its agent files and the
+  # guide block in AGENTS.md. Claude Code gets only the guide block in
+  # CLAUDE.md: its agents come from the my-agents plugin.
   class Planner
-    # state is one of :missing, :up_to_date, :outdated, :edited (agent and
-    # script files), :missing_block, :up_to_date, :outdated (instruction
-    # files), or :imported (CLAUDE.md that imports AGENTS.md). note is extra
-    # text for output.
+    # state is one of :missing, :up_to_date, :outdated, :edited (agent
+    # files), :missing_block, :up_to_date, :outdated (instruction files), or
+    # :imported (CLAUDE.md that imports AGENTS.md). note is extra text for
+    # output.
     Entry = Data.define(:path, :content, :kind, :state, :note)
 
     EXTENSIONS = { codex: "toml", claude: "md" }.freeze
 
     # locations maps each target to its Locations::Location. notes is the
-    # notes folder; without it agents get no memory line and no hooks.
+    # notes folder; without it Codex agents get no memory line and CLAUDE.md
+    # gets no shared context import.
     def initialize(locations:, agents:, instructions:, targets:, notes: nil)
       @locations = locations
       @agents = agents
       @instructions = instructions
       @targets = EXTENSIONS.keys & Array(targets).map(&:to_sym)
-      @memory = Memory.new(notes:, script: script_path) unless notes.to_s.empty?
+      @memory = Memory.new(notes:) unless notes.to_s.empty?
     end
 
     # Entries in install order. A linked CLAUDE.md and AGENTS.md refer to the
@@ -31,22 +34,13 @@ module MyRubyCodingAgents
     private
 
     def target_entries(target)
+      return [guide_entry(target)] if target == :claude
+
       dir = @locations.fetch(target).dir
       agents = @agents.map do |agent|
-        path = File.join(dir, "#{agent.name}.#{EXTENSIONS.fetch(target)}")
-        generated_entry(path, Renderers.public_send(target, agent, memory: @memory), :agent)
+        generated_entry(File.join(dir, "#{agent.name}.toml"), Renderers.codex(agent, memory: @memory), :agent)
       end
-      agents << script_entry if target == :claude && @memory
       agents << guide_entry(target)
-    end
-
-    # The hook script the Claude agents run, next to the agents folder.
-    def script_path
-      File.join(File.dirname(@locations.fetch(:claude).dir), "hooks", Memory::SCRIPT_PATH)
-    end
-
-    def script_entry
-      generated_entry(script_path, Generated.stamp(File.read(Memory::SCRIPT_TEMPLATE), style: :toml), :script)
     end
 
     def generated_entry(path, content, kind)
@@ -66,7 +60,7 @@ module MyRubyCodingAgents
       path = @locations.fetch(target).guide
       claude = target == :claude
       unless claude && InstructionFile.imports_agents?(path)
-        return instruction_entry(path, import: claude && own_file?(path))
+        return instruction_entry(path, claude_only: claude && own_file?(path))
       end
       if @targets == [:claude]
         return instruction_entry(File.join(File.dirname(path), "AGENTS.md"), note: "imported by CLAUDE.md")
@@ -80,17 +74,22 @@ module MyRubyCodingAgents
       identity(path) != identity(@locations.fetch(:codex).guide)
     end
 
-    # import adds the shared context import; only a real CLAUDE.md gets it,
-    # since Codex reads AGENTS.md as plain text.
-    def instruction_entry(path, note: nil, import: false)
+    # claude_only is true for a CLAUDE.md that only Claude Code reads.
+    def instruction_entry(path, note: nil, claude_only: false)
       existing = File.exist?(path) ? File.read(path) : nil
-      content = InstructionFile.render(existing, instructions(import))
+      content = InstructionFile.render(existing, claude_only ? claude_instructions : @instructions)
       Entry.new(path:, content:, kind: :instructions, state: instruction_state(existing, content), note:)
     end
 
-    def instructions(import)
-      line = @memory&.index_import if import
-      line ? "#{@instructions}\n\n#{line}" : @instructions
+    # The guide as only Claude Code reads it: each agent has its plugin name
+    # (`my-agents:<name>`), since Claude Code rejects the short one, and the
+    # shared context is imported. A file Codex reads too gets neither: Codex
+    # knows the agents by their short names and reads an `@` line as plain
+    # text.
+    def claude_instructions
+      text = PluginAgents.full_names(@instructions, @agents.map(&:name))
+      line = @memory&.index_import
+      line ? "#{text}\n\n#{line}" : text
     end
 
     def instruction_state(existing, content)
@@ -99,8 +98,12 @@ module MyRubyCodingAgents
       existing == content ? :up_to_date : :outdated
     end
 
+    # The file a path leads to. A link to a file that does not exist yet
+    # still counts as that file, so the block is never written twice.
     def identity(path)
-      File.exist?(path) ? File.realpath(path) : path
+      File.realdirpath(path)
+    rescue SystemCallError
+      path
     end
   end
 end

@@ -62,3 +62,6 @@ Not documented.
 ### `initialize(name:, description:, tier:, tools:, body:)` <a id="method-i-initialize"></a> <a id="initialize-instance_method"></a>
 tier is a Models::Tier.
 - **@return** [Agent] a new instance of Agent
+
+### `list_line()` <a id="method-i-list_line"></a> <a id="list_line-instance_method"></a>
+The agent's line in the `list` command.
