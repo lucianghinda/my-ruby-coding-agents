@@ -60,8 +60,9 @@ module MyRubyCodingAgents
       return nil if count.zero?
 
       command = ["my-ruby-coding-agents cleanup", user ? "--user" : dir].compact.join(" ")
-      "note: #{count} Claude Code files of an older install are still in place. Claude Code now gets its agents " \
-        "from the #{PluginAgents::PLUGIN} plugin. Remove them with: #{command} (add --dry-run to see the list first)"
+      "note: #{count} Claude Code #{count == 1 ? "file" : "files"} of an older install still in place. Claude Code " \
+        "now gets its agents from the #{PluginAgents::PLUGIN} plugin. Remove with: #{command} " \
+        "(add --dry-run to see the list first)"
     end
 
     private
