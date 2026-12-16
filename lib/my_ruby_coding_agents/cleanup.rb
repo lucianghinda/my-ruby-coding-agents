@@ -15,9 +15,6 @@ module MyRubyCodingAgents
                    rails_implementer security_mapper security_reviewer test_designer ui_implementer].freeze
     # Old name => current name.
     RENAMES = OLD_NAMES.to_h { |name| [name, name.tr("_", "-")] }.freeze
-    # The hook script older versions wrote for the Claude Code agents, relative
-    # to the folder that holds the Claude Code agents folder.
-    HOOK_SCRIPT = "hooks/my-ruby-coding-agents/memory_check.rb"
 
     # action is :remove, :remove_folder, :rename (path to target), :skip or
     # :warn; note is the reason of a skip or the text of a warning.
@@ -65,49 +62,9 @@ module MyRubyCodingAgents
         "(add --dry-run to see the list first)"
     end
 
-    private
-
-    def plan
-      steps = @targets.flat_map { |target| target == :codex ? codex_steps : claude_steps }
-      @notes.empty? ? steps : steps + MemoryCleanup.new(@notes).steps
-    end
-
-    # Codex still gets its agent files from this gem, so only the old names go.
-    def codex_steps
-      file_steps(OLD_NAMES.map { |name| File.join(@locations.fetch(:codex).dir, "#{name}.toml") })
-    end
-
-    # Every Claude Code agent file this gem wrote, under the old and the
-    # current names, then the hook script, and its folder when that is left
-    # empty.
-    def claude_steps
-      dir = @locations.fetch(:claude).dir
-      script = File.join(File.dirname(dir), HOOK_SCRIPT)
-      steps = file_steps([*claude_names.map { |name| File.join(dir, "#{name}.md") }, script])
-      emptied_folder?(steps, script) ? steps << Step.new(action: :remove_folder, path: File.dirname(script)) : steps
-    end
-
-    # The current names come from the templates, so a new agent needs no change here.
-    def claude_names
-      (OLD_NAMES + Templates.agents(Templates.models).map(&:name)).sort
-    end
-
-    def file_steps(paths)
-      paths.filter_map { |path| file_step(path) }
-    end
-
-    # True when removing the hook script leaves its folder empty. A linked
-    # folder stays.
-    def emptied_folder?(steps, script)
-      folder = File.dirname(script)
-      return false if File.symlink?(folder)
-      return false unless steps.any? { |step| step.action == :remove && step.path == script }
-
-      Dir.children(folder) == [File.basename(script)]
-    end
-
-    # Only a generated file nobody edited is removed.
-    def file_step(path)
+    # The step for one file older versions wrote, or nil when it is not
+    # there. Only a generated file nobody edited is removed.
+    def self.file_step(path)
       return Step.new(action: :skip, path:, note: "symlink; left in place") if File.symlink?(path)
       return nil unless File.file?(path)
 
@@ -116,6 +73,22 @@ module MyRubyCodingAgents
       when :modified then Step.new(action: :skip, path:, note: "edited; left in place")
       else Step.new(action: :skip, path:, note: "not written by this gem; left in place")
       end
+    end
+
+    private
+
+    def plan
+      steps = @targets.flat_map { |target| target == :codex ? codex_steps : ClaudeCleanup.new(dir(:claude)).steps }
+      @notes.empty? ? steps : steps + MemoryCleanup.new(@notes).steps
+    end
+
+    # Codex still gets its agent files from this gem, so only the old names go.
+    def codex_steps
+      OLD_NAMES.filter_map { |name| Cleanup.file_step(File.join(dir(:codex), "#{name}.toml")) }
+    end
+
+    def dir(target)
+      @locations.fetch(target).dir
     end
 
     def line(step, dry_run)
