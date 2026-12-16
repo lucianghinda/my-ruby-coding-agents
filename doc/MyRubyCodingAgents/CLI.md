@@ -9,6 +9,9 @@ Handles the command line interface for installing, checking, and listing
 agents.
 
 ## Constants
+### `CLEANUP_NOTE` <a id="constant-CLEANUP_NOTE"></a> <a id="CLEANUP_NOTE-constant"></a>
+Not documented.
+
 ### `MEMORY_NOTE` <a id="constant-MEMORY_NOTE"></a> <a id="MEMORY_NOTE-constant"></a>
 Not documented.
 
