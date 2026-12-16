@@ -9,6 +9,7 @@ module MyRubyCodingAgents
       Commands:
         install [DIR]  Install or refresh agents and delegation instructions (default DIR: .)
         status [DIR]   Show which files are missing, outdated, edited, or up to date
+        cleanup [DIR]  Remove files that older versions left behind (default DIR: .)
         list           List bundled agents
         notes          Check the NOTES_FOLDER setup for the skills and
                        chief-of-staff (--init creates its subfolders)
@@ -22,7 +23,7 @@ module MyRubyCodingAgents
                        CLAUDE_CONFIG_DIR move them) instead of a project, so
                        nothing is written into the repository
         --force        install: overwrite agent files, including edited ones
-        --dry-run      install: show planned writes without changing files
+        --dry-run      install, cleanup: show the planned changes without changing files
         --advisor      install: also install the advisor plugin into Codex and Claude Code
         --skills       install: also install the change-workflow skills plugin
                        (codebase-research, open-decision, change-spec)
@@ -38,6 +39,10 @@ module MyRubyCodingAgents
       install writes missing files and refreshes generated agent files nobody
       edited. It skips edited agent files unless --force is given.
       status exits 0 when everything is up to date and 1 otherwise.
+      cleanup removes agent files under the old underscore names
+      (chief_of_staff.md) that nobody edited, and keeps edited files, files it
+      did not write, and symlinks. With NOTES_FOLDER set it renames memory files
+      from the old names and reports @-imports that still name them.
       install --advisor, --skills or --pr-watch runs `plugin marketplace add` and the
       plugin install command of each selected tool. A tool missing from PATH is skipped, and
       a failed command exits 1.

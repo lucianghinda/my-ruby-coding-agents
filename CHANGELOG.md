@@ -17,6 +17,23 @@
   read them. `--project NAME` reads `$NOTES_FOLDER/projects/NAME/project.md`
   for the folder, the files to read and keep, and the minions.
 
+||||||| parent of 59d0c59 (Document the cleanup command)
+- New command `my-ruby-coding-agents cleanup [DIR]` removes what older
+  versions left behind. Agents used to have underscore names
+  (`chief_of_staff`), so after an upgrade the old agent files sit next to
+  the new hyphen-named ones. `cleanup` removes an old-named agent file
+  (`.md` for Claude Code, `.toml` for Codex) when it is generated and nobody
+  edited it. It keeps and reports an edited file, a file without the gem's
+  marker, and a symlink. It looks only for the 15 old names and never
+  touches current agent files, the hook script, settings, `AGENTS.md` or
+  `CLAUDE.md`. With `NOTES_FOLDER` set it also renames memory files from the
+  old names (`context/agents/chief_of_staff.md` to `chief-of-staff.md`),
+  skips a rename when the new file already exists, and reports each `@path`
+  import that still names an old memory file with its file and line, and
+  with the path to use when that file exists; it does not edit notes. `--codex`, `--claude` and `--user`
+  work as for `install`, `--dry-run` prints the same lines with `would` and
+  changes nothing, and there is no `--force`. The exit code is 0, also when
+  files were skipped.
 - New agent `principal-dev` (implement tier, `my-agents:principal-dev` in the
   plugin). It owns one change from the request to the hand-off, in a fixed
   order: research, plan, change, verify, a coherence check of its own diff,

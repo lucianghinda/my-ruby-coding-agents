@@ -32,6 +32,8 @@ MyRubyCodingAgents::Templates.models,Method,MyRubyCodingAgents/Templates.md#meth
 MyRubyCodingAgents::Templates.source,Method,MyRubyCodingAgents/Templates.md#method-c-source
 MyRubyCodingAgents::Review,Module,MyRubyCodingAgents/Review.md
 MyRubyCodingAgents::CLIOptions,Module,MyRubyCodingAgents/CLIOptions.md
+MyRubyCodingAgents::CLIOptions.DRY_RUN,Constant,MyRubyCodingAgents/CLIOptions.md#constant-DRY_RUN
+MyRubyCodingAgents::CLIOptions.add_command_options,Method,MyRubyCodingAgents/CLIOptions.md#method-c-add_command_options
 MyRubyCodingAgents::CLIOptions.add_install_options,Method,MyRubyCodingAgents/CLIOptions.md#method-c-add_install_options
 MyRubyCodingAgents::CLIOptions.parse,Method,MyRubyCodingAgents/CLIOptions.md#method-c-parse
 MyRubyCodingAgents::CLIOptions.parser,Method,MyRubyCodingAgents/CLIOptions.md#method-c-parser
@@ -82,6 +84,7 @@ MyRubyCodingAgents::InstructionFile.imports_agents?,Method,MyRubyCodingAgents/In
 MyRubyCodingAgents::InstructionFile.render,Method,MyRubyCodingAgents/InstructionFile.md#method-c-render
 MyRubyCodingAgents::CLI,Class,MyRubyCodingAgents/CLI.md
 MyRubyCodingAgents::CLI.MEMORY_NOTE,Constant,MyRubyCodingAgents/CLI.md#constant-MEMORY_NOTE
+MyRubyCodingAgents::CLI.CLEANUP_NOTE,Constant,MyRubyCodingAgents/CLI.md#constant-CLEANUP_NOTE
 MyRubyCodingAgents::CLI.initialize,Method,MyRubyCodingAgents/CLI.md#method-i-initialize
 MyRubyCodingAgents::CLI.run,Method,MyRubyCodingAgents/CLI.md#method-i-run
 MyRubyCodingAgents::CLI.run,Method,MyRubyCodingAgents/CLI.md#method-c-run
@@ -131,6 +134,17 @@ MyRubyCodingAgents::Models::Tier.codex_effort,Attribute,MyRubyCodingAgents/Model
 MyRubyCodingAgents::Models::Tier.codex_model,Attribute,MyRubyCodingAgents/Models/Tier.md#attribute-i-codex_model
 MyRubyCodingAgents::Models::Tier.name,Attribute,MyRubyCodingAgents/Models/Tier.md#attribute-i-name
 MyRubyCodingAgents::Models::Tier.summary,Attribute,MyRubyCodingAgents/Models/Tier.md#attribute-i-summary
+MyRubyCodingAgents::Cleanup,Class,MyRubyCodingAgents/Cleanup.md
+MyRubyCodingAgents::Cleanup.OLD_NAMES,Constant,MyRubyCodingAgents/Cleanup.md#constant-OLD_NAMES
+MyRubyCodingAgents::Cleanup.RENAMES,Constant,MyRubyCodingAgents/Cleanup.md#constant-RENAMES
+MyRubyCodingAgents::Cleanup.initialize,Method,MyRubyCodingAgents/Cleanup.md#method-i-initialize
+MyRubyCodingAgents::Cleanup.run,Method,MyRubyCodingAgents/Cleanup.md#method-i-run
+MyRubyCodingAgents::Cleanup::Step,Class,MyRubyCodingAgents/Cleanup/Step.md
+MyRubyCodingAgents::Cleanup::Step.initialize,Method,MyRubyCodingAgents/Cleanup/Step.md#method-i-initialize
+MyRubyCodingAgents::Cleanup::Step.action,Attribute,MyRubyCodingAgents/Cleanup/Step.md#attribute-i-action
+MyRubyCodingAgents::Cleanup::Step.note,Attribute,MyRubyCodingAgents/Cleanup/Step.md#attribute-i-note
+MyRubyCodingAgents::Cleanup::Step.path,Attribute,MyRubyCodingAgents/Cleanup/Step.md#attribute-i-path
+MyRubyCodingAgents::Cleanup::Step.target,Attribute,MyRubyCodingAgents/Cleanup/Step.md#attribute-i-target
 MyRubyCodingAgents::Planner,Class,MyRubyCodingAgents/Planner.md
 MyRubyCodingAgents::Planner.EXTENSIONS,Constant,MyRubyCodingAgents/Planner.md#constant-EXTENSIONS
 MyRubyCodingAgents::Planner.entries,Method,MyRubyCodingAgents/Planner.md#method-i-entries
@@ -262,6 +276,9 @@ MyRubyCodingAgents::Review::Result.run,Attribute,MyRubyCodingAgents/Review/Resul
 MyRubyCodingAgents::Review::Result.status,Attribute,MyRubyCodingAgents/Review/Result.md#attribute-i-status
 MyRubyCodingAgents::Review::Result.summary,Attribute,MyRubyCodingAgents/Review/Result.md#attribute-i-summary
 MyRubyCodingAgents::Review::ResultFile::Invalid,Class,MyRubyCodingAgents/Review/ResultFile/Invalid.md
+MyRubyCodingAgents::MemoryCleanup,Class,MyRubyCodingAgents/MemoryCleanup.md
+MyRubyCodingAgents::MemoryCleanup.initialize,Method,MyRubyCodingAgents/MemoryCleanup.md#method-i-initialize
+MyRubyCodingAgents::MemoryCleanup.steps,Method,MyRubyCodingAgents/MemoryCleanup.md#method-i-steps
 MyRubyCodingAgents::Review::Command,Class,MyRubyCodingAgents/Review/Command.md
 MyRubyCodingAgents::Review::Command.PROGRAM,Constant,MyRubyCodingAgents/Review/Command.md#constant-PROGRAM
 MyRubyCodingAgents::Review::Command.USAGE,Constant,MyRubyCodingAgents/Review/Command.md#constant-USAGE

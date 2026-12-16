@@ -7,6 +7,7 @@ module MyRubyCodingAgents
   class CLI
     MEMORY_NOTE = "note: NOTES_FOLDER is not set, so agents get no memory line and no memory hooks. " \
                   "Set it and run install again."
+    CLEANUP_NOTE = "note: NOTES_FOLDER is not set, so memory files were not checked."
 
     # plugin_runner runs the plugin commands for install --advisor.
     def self.run(argv, out: $stdout, err: $stderr, plugin_runner: PluginInstaller::DEFAULT_RUNNER)
@@ -29,12 +30,13 @@ module MyRubyCodingAgents
 
     private
 
-    def dispatch(command) # rubocop:disable Metrics/CyclomaticComplexity
+    def dispatch(command) # rubocop:disable Metrics/CyclomaticComplexity, Metrics/MethodLength
       case command
       when "install" then install
       when "status" then status
       when "list" then list
       when "notes" then notes
+      when "cleanup" then cleanup
       when "review" then Review::Command.new(@argv, out: @out, err: @err).run
       when "--version", "-v" then @out.puts(MyRubyCodingAgents::VERSION)
       when "--help", "-h", nil then @out.puts(help)
@@ -78,6 +80,17 @@ module MyRubyCodingAgents
       check = NotesCheck.new(targets: options[:targets])
       check.init.each { |dir| @out.puts("create #{dir}") } if options[:init]
       report_notes(check.problems)
+    end
+
+    # Exit 0 also when files were skipped.
+    def cleanup
+      options = parse_options("cleanup")
+      return 0 if options[:help]
+
+      @err.puts(CLEANUP_NOTE) if notes_folder.empty?
+      Cleanup.new(dir: @argv.first || ".", targets: options[:targets], user: options[:user], notes: notes_folder)
+             .run(out: @out, dry_run: options[:dry_run])
+      0
     end
 
     def report_notes(problems)

@@ -93,6 +93,60 @@ The delegation section in `AGENTS.md` and `CLAUDE.md` sits between marker
 comments. `install` adds it when missing and replaces only that block when it
 is out of date; the rest of the file stays as is.
 
+### Cleaning up files from older versions
+
+Older versions named the agents with underscores (`chief_of_staff`); the
+names now use hyphens (`chief-of-staff`). `install` writes the new files and
+leaves the old ones in place, so after an upgrade both exist. `cleanup`
+removes the old ones. Run it with `--dry-run` first:
+
+```sh
+my-ruby-coding-agents cleanup ./my-app --dry-run
+my-ruby-coding-agents cleanup ./my-app
+my-ruby-coding-agents cleanup --user
+```
+
+```text
+remove .codex/agents/chief_of_staff.toml
+remove .claude/agents/chief_of_staff.md
+skip .claude/agents/pr_reviewer.md (edited; left in place)
+removed 2, renamed 0, skipped 1
+```
+
+It looks only for the 15 old agent names, in the same folders `install`
+uses. `--codex`, `--claude` and `--user` select them as they do for
+`install`.
+
+| Old-named agent file | Action |
+| --- | --- |
+| Generated, not edited | `remove` |
+| Generated, then edited by hand | `skip ... (edited; left in place)` |
+| No marker (you or another tool wrote it) | `skip ... (not written by this gem; left in place)` |
+| A symlink | `skip ... (symlink; left in place)` |
+
+`cleanup` never touches the current agent files, the hook script, settings
+files, `AGENTS.md` or `CLAUDE.md`, and it has no `--force`. Delete a skipped
+file by hand when you no longer need it.
+
+When `NOTES_FOLDER` is set, `cleanup` also checks the
+[agent memory](#agent-memory) files, which no agent reads under an old name:
+
+- `context/agents/chief_of_staff.md` is renamed to `chief-of-staff.md`. The
+  content does not change.
+- When both files exist, or the old one is a symlink, it is skipped and
+  nothing changes. Merge the two files by hand.
+- An `@path` import that still names an old memory file, in
+  `context/agents/*.md` or `context/index.md`, is reported with its file and
+  line, and with the path to use instead when a file with the new name
+  exists. `cleanup` does not edit your notes; change the line yourself.
+
+Without `NOTES_FOLDER` it prints a note that memory files were not checked.
+
+`--dry-run` prints the same lines with a `would ` prefix (`would remove`,
+`would rename`) and changes nothing. `cleanup` exits with 0, also when it
+skipped files. A second run prints `Nothing to clean up`, followed by
+`(skipped N)` when files it keeps are still there.
+
 ### Checking a project
 
 `status` prints one line per file that `install` would manage, with its state:

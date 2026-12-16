@@ -4,10 +4,17 @@
 | --- | --- |
 | **Defined in** | lib/my_ruby_coding_agents/cli_options.rb |
 
-Parses the options of the install and status commands. Removes them from argv,
-leaving at most the target directory.
+Parses the options of the install, status, notes and cleanup commands. Removes
+them from argv, leaving at most the target directory.
+
+## Constants
+### `DRY_RUN` <a id="constant-DRY_RUN"></a> <a id="DRY_RUN-constant"></a>
+The --dry-run text of each command that has the option.
 
 ## Public Class Methods
+### `add_command_options(opts, options, command)` <a id="method-c-add_command_options"></a> <a id="add_command_options-class_method"></a>
+Not documented.
+
 ### `add_install_options(opts, options)` <a id="method-c-add_install_options"></a> <a id="add_install_options-class_method"></a>
 Not documented.
 
