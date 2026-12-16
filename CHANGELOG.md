@@ -1,197 +1,119 @@
 ## [Unreleased]
 
-- New `docs/migration-prompt.md`: a prompt to paste into Claude Code or
-  Codex on a machine set up with 0.9 or older. The agent checks the gem,
-  finds project and user installs, runs `cleanup` and `install` with
-  `--dry-run` first and asks before each real run, reports files that were
-  kept, Codex agent files another tool wrote under the same name, the old
-  `chief-of-staff` plugin name and old underscore agent names in your own
-  files, and ends with `status`, `notes` and `/my-agents:setup`. It edits
-  no notes, guide files or scripts.
-- **Changed, read before you upgrade: `install` no longer writes Claude Code
-  agent files.** For Claude Code, the `my-agents` plugin is now the only
-  source of the agents. `install` with the Claude target writes no
-  `.claude/agents/*.md` and no hook script. It still writes the managed block
-  in `CLAUDE.md` (with the `context/index.md` import when `NOTES_FOLDER` is
-  set), and it installs the plugin: it runs
+## [0.10.0] - 2026-12-16
+
+Read this before you upgrade from 0.9. The steps are in the README under
+"Upgrading from 0.9": update the gem, run `cleanup --dry-run`, run
+`cleanup`, then run `install`. `docs/migration-prompt.md` has a prompt that
+lets an agent do these steps with you.
+
+- **Breaking:** every agent name uses hyphens, not underscores:
+  `rails-implementer`, `chief-of-staff`, `pr-reviewer` and so on (15 agents;
+  `advisor` and `debugger` keep their names). This changes the Codex files
+  `install` writes (`.codex/agents/rails-implementer.toml`), the `name` in
+  each file and the names in the delegation guide. Prompts, scripts and
+  settings that start an agent by its old name (`claude --agent
+  chief_of_staff`, `subagent_type: "pr_reviewer"`) need the new name.
+- **Breaking:** `install` no longer writes Claude Code agent files. The
+  `my-agents` plugin is now the only source of the Claude Code agents.
+  `install` with the Claude target writes no `.claude/agents/*.md` and no
+  hook script. It writes the managed block in `CLAUDE.md` and installs the
+  plugin: it runs
   `claude plugin marketplace add lucianghinda/my-ruby-coding-agents` and
   `claude plugin install my-agents@my-ruby-coding-agents --scope project`
   (`--scope user` with `--user`). `--dry-run` prints the commands and runs
-  none. When `claude` is not on `PATH` the commands are skipped, `install`
-  prints the commands to run later, and the exit code stays 0 (a missing
-  `codex` gets the same lines); a failed command exits 1, as for the other
-  plugin flags. Codex is not changed: it still gets `.codex/agents/*.toml`
-  and `AGENTS.md`, byte for byte as before.
+  none. When `claude` is not on `PATH`, `install` skips the commands, prints
+  them to run later and exits 0; a failed command exits 1. Codex is not
+  changed: it still gets `.codex/agents/*.toml` and `AGENTS.md`.
+- **Breaking:** the `chief-of-staff` plugin is now named `my-agents`. Its
+  agents are `my-agents:<name>` (they were `chief-of-staff:<name>`). Its
+  skills are `/my-agents:route` (it was `/chief-of-staff:chief-of-staff`),
+  `/my-agents:pr-review` and `/my-agents:setup`. The Claude Code marketplace
+  has a `renames` entry, so an installed `chief-of-staff` moves to
+  `my-agents` when the marketplace updates. Codex has no such entry: in
+  Codex, remove `chief-of-staff` and install `my-agents`. Prompts, settings
+  and scripts that name `chief-of-staff:<agent>` or
+  `/chief-of-staff:<skill>` need the new names.
+- **Breaking:** agent memory files follow the agent name:
+  `$NOTES_FOLDER/context/agents/rails_implementer.md` is now
+  `rails-implementer.md`. `cleanup` renames them; until then the agent does
+  not read its memory.
+- **Breaking:** the memory hooks in Claude Code agent files are gone. Up to
+  0.9 each installed Claude agent had hooks that denied every other tool
+  until the agent had read its memory file. Now a `SubagentStart` hook of
+  the plugin gives each agent its memory when it starts: the text of
+  `$NOTES_FOLDER/context/agents/<name>.md`, and as a list of paths to read
+  what it cannot pass as text (a memory file over 9,000 bytes, the files it
+  imports with `@path`, and `context/index.md` with its imports). The hook
+  needs `ruby` on the `PATH`, never stops an agent, and does not check that
+  the agent read a file it got as a path. Codex agents keep their memory
+  line.
+- The delegation block in `CLAUDE.md` names each agent as `my-agents:<name>`,
+  because Claude Code does not accept the short name of a plugin agent. The
+  block in `AGENTS.md` keeps the short names. When both tools read one file
+  (`CLAUDE.md` imports `AGENTS.md`, or is a link to it), the block keeps
+  the short names.
+- New command `my-ruby-coding-agents cleanup [DIR]` removes what older
+  versions left behind: the agent files under the 15 old underscore names
+  (`.md` for Claude Code, `.toml` for Codex), the Claude Code agent files
+  under the current names, and the hook script
+  `hooks/my-ruby-coding-agents/memory_check.rb`. It removes only a generated
+  file nobody edited. It keeps and reports an edited file, a file without
+  the gem's marker and a symlink, and it keeps the hook script while a kept
+  agent file still uses it. With `NOTES_FOLDER` set it renames memory files
+  from the old names, skips a rename when the new file already exists, and
+  reports each `@path` import that still names an old memory file; it does
+  not edit notes. It never touches current Codex agent files, `CLAUDE.md`,
+  `AGENTS.md` or settings. `--codex`, `--claude` and `--user` work as for
+  `install`, `--dry-run` prints the same lines with `would`, there is no
+  `--force`, and the exit code is 0.
+- `install` never removes the files an older version wrote. While
+  gem-written Claude Code agent files or the hook script are still in place,
+  `install` and `status` print one note that names the `cleanup` command.
+  The note does not change the exit code.
 - New option `install --no-plugin` skips the `my-agents` plugin commands.
   `--advisor`, `--skills` and `--pr-watch` work as before and add their
   plugin to the same run.
-- The delegation block in `CLAUDE.md` now names each agent as
-  `my-agents:<name>`, because Claude Code does not accept the short name of
-  a plugin agent. The block in `AGENTS.md` keeps the short names. When both
-  tools read one file (`CLAUDE.md` imports `AGENTS.md`, or is a link to it),
-  the block keeps the short names, also when only `--claude` runs.
-- Removed: the memory hooks in Claude Code agent files. Up to 0.9 each
-  installed Claude agent had hooks that denied every other tool until the
-  agent had read its memory file. They went with the agent files. The
-  plugin's `SubagentStart` hook gives each agent its memory when it starts;
-  it does not check that the agent read a file it got as a path. Codex
-  agents keep their memory line.
-- `install` never removes the files an older version wrote. While
-  gem-written Claude Code agent files or the hook script are still in place,
-  `install` and `status` print one note that names the `cleanup` command to
-  run. The note does not change the exit code.
-- `cleanup` with the Claude target now also removes the Claude Code agent
-  files under the current hyphen names (all 19, taken from the templates)
-  and the hook script `hooks/my-ruby-coding-agents/memory_check.rb`, plus
-  its folder when the script was the only file in it. The rule is the same
-  as for the old names: only a generated file nobody edited is removed; an
-  edited file, a file without the gem's marker and a symlink are kept and
-  reported. The hook script and its folder also stay, with a `skip` line,
-  while a kept Claude Code agent file names the script or is a symlink, so
-  the hooks of that file keep their script. Current Codex agent files,
-  `CLAUDE.md`, `AGENTS.md` and settings are never touched.
 - `status --claude` checks only the `CLAUDE.md` block. It does not check
-  that the plugin is installed. A full `status` now prints 21 lines (19
-  Codex agent files and the two guide files), not 40.
-- To upgrade from 0.9: update the gem, run `cleanup --dry-run`, run
-  `cleanup`, then run `install`. The README has the steps under "Upgrading
-  from 0.9".
-- New agent `chief-orchestrator` (investigate tier, `my-agents:chief-orchestrator`
-  in the plugin). It leads one project space of named Claude sessions: it
-  hands out one task per message to the minions named in its instructions,
-  talks to them only with `SendMessage`, keeps the project's status files in
-  the notes folder up to date and checks each result against the project
-  goal. It does not write code and drafts only. Like `chief-of-staff`, its
-  tool list has `SendMessage` and `ListAgents`. `install` writes one more file
-  per tool, and there are now 19 agents. No eval yet; one live run in Herdr
-  with one minion and a test brief.
+  that the plugin is installed. A full `status` prints 21 lines (19 Codex
+  agent files and the two guide files).
+- New `docs/migration-prompt.md`: a prompt to paste into Claude Code or
+  Codex on a machine set up with 0.9 or older. The agent runs `cleanup` and
+  `install` with `--dry-run` first, asks before each real run, and reports
+  the files that were kept and the old agent names in your own files. It
+  edits no notes, guide files or scripts.
+- New agent `principal-dev` (implement tier). It owns one change from the
+  request to the hand-off, in a fixed order: research, plan, change, verify,
+  a coherence check of its own diff, and a report. It stops with
+  `HANDOFF: open-decision` when the request is unclear or the choice needs a
+  measurement or a person, and it never pushes, merges, deploys or posts a
+  comment without the user's explicit OK. Use `rails-implementer` for
+  approved behavior in assigned files.
+- New agent `chief-orchestrator` (investigate tier). It leads one project
+  space of named Claude sessions: it hands out one task per message to its
+  minions with `SendMessage`, keeps the project's status files in the notes
+  folder up to date and checks each result against the project goal. It
+  does not write code and drafts only. No eval yet. There are now 19
+  agents.
+- The `my-agents` plugin has `scripts/agent_body.rb <name>`: it prints the
+  instructions of one plugin agent, for a script that starts a session with
+  `claude --append-system-prompt`. `--with-memory` also prints the agent's
+  memory, the files it imports and the shared rules, all as text. `--list`
+  prints the names.
 - The `my-agents` plugin has `scripts/new_space.rb`. It opens a space in the
   Herdr desktop app with a `chief-orchestrator` lead and its minions
-  (`principal-dev` by default), each a `claude -n <name>` session that gets
-  its role's text and memory, a `## This space` section with every session
-  name, its lead and the project's files, and a first message that has it
-  read them. `--project NAME` reads `$NOTES_FOLDER/projects/NAME/project.md`
-  for the folder, the files to read and keep, and the minions.
-- New command `my-ruby-coding-agents cleanup [DIR]` removes what older
-  versions left behind. Agents used to have underscore names
-  (`chief_of_staff`), so after an upgrade the old agent files sit next to
-  the new hyphen-named ones. `cleanup` removes an old-named agent file
-  (`.md` for Claude Code, `.toml` for Codex) when it is generated and nobody
-  edited it. It keeps and reports an edited file, a file without the gem's
-  marker, and a symlink. It looks only for the 15 old names and never
-  touches current agent files, the hook script, settings, `AGENTS.md` or
-  `CLAUDE.md`. With `NOTES_FOLDER` set it also renames memory files from the
-  old names (`context/agents/chief_of_staff.md` to `chief-of-staff.md`),
-  skips a rename when the new file already exists, and reports each `@path`
-  import that still names an old memory file with its file and line, and
-  with the path to use when that file exists; it does not edit notes. `--codex`, `--claude` and `--user`
-  work as for `install`, `--dry-run` prints the same lines with `would` and
-  changes nothing, and there is no `--force`. The exit code is 0, also when
-  files were skipped.
-- New agent `principal-dev` (implement tier, `my-agents:principal-dev` in the
-  plugin). It owns one change from the request to the hand-off, in a fixed
-  order: research, plan, change, verify, a coherence check of its own diff,
-  and a report. It stops with `HANDOFF: open-decision` when the request is
-  unclear or the choice needs a measurement or a person, and it never pushes,
-  merges, deploys or posts a comment without the user's explicit OK. Use
-  `rails-implementer` for approved behavior in assigned files. `install`
-  writes one more file per tool (`principal-dev.md`, `principal-dev.toml`),
-  the delegation guide and the `route` skill list it, and there are now 18
-  agents.
-- The `my-agents` plugin gives its agents their memory at run time. A
-  `SubagentStart` hook (`hooks/hooks.json`, `scripts/memory.rb`, matcher
-  `^my-agents:`) reads `$NOTES_FOLDER/context/agents/<name>.md`, the file the
-  gem's memory line names, and passes its text to the agent. What it cannot
-  pass as text it passes as a list of absolute paths with "read each of these
-  files fully with the Read tool" before the task: a memory file over 9,000
-  bytes, each file the memory imports with `@path` (nested imports too), and
-  `$NOTES_FOLDER/context/index.md` with its imports when that file exists,
-  with or without a memory file of the agent's own. Each plugin agent also
-  starts with one line that names its memory file. The hook needs `ruby` on
-  the `PATH` and never stops an agent. An agent with no memory file is told
-  "You have no memory file yet (it would be `<path>`). Do not look for one
-  now.", so it skips the lookup and you see where to add the file. The files
-  `install` writes do not change.
-- The `my-agents` plugin has `scripts/agent_body.rb <name>`: it prints the
-  instructions of one plugin agent (the text after the frontmatter, with the
-  plugin's folder in place of `${CLAUDE_PLUGIN_ROOT}`), for a script that
-  starts a session with `claude --append-system-prompt`. It accepts
-  `chief-of-staff` and `my-agents:chief-of-staff`, lists the names with
-  `--list` or no argument, and exits 1 with the names on stderr for an unknown
-  name. The plugin README shows how a script finds the installed plugin with
-  `claude plugin list --json`.
-- `agent_body.rb --with-memory <name>` also prints the agent's memory and
-  the shared rules after its text, all as text and none as a path to read:
-  the whole `$NOTES_FOLDER/context/agents/<name>.md`, each file it imports
-  with `@path`, `$NOTES_FOLDER/context/index.md` when that file exists and
-  each file that imports. Each file is there once, under its absolute path,
-  with no size limit, since the text goes into a system prompt. A file that
-  is missing, cannot be read, is empty or is not UTF-8 is named in one line
-  and left out. Without `NOTES_FOLDER` or the memory file the script prints
-  the "no memory file yet" line and exits 0. A session started this way is a
-  main session, which the plugin's hook does not reach; everything it gets
-  is fixed at launch. The hook still gives a sub-agent the imports and the
-  shared rules as paths. Both use the import rules in
-  `scripts/agent_memory.rb` (at most four imports deep), and a test runs
-  that parser and the gem's (`MemoryImports`) on the same files and fails
-  when they find different imports.
-- `review next` names both forms of the reviewer agent: `pr-reviewer`, and
-  `my-agents:pr-reviewer` for the Claude Code plugin.
+  (`principal-dev` by default), each a named `claude` session that gets its
+  role's text and memory. `--project NAME` reads
+  `$NOTES_FOLDER/projects/NAME/project.md` for the folder, the files to read
+  and keep, and the minions.
+- The `route` and `pr-review` skills of `my-agents`, the `advisor` skill,
+  and the `readiness-to-merge` and `codebase-research` skills name plugin
+  agents in full (`my-agents:coherence-reviewer`). `review next` names both
+  forms of the reviewer agent.
 - README: Codex loads a project's `.codex/agents` only in a trusted project.
-
-- **Breaking:** the `chief-of-staff` plugin is now named `my-agents`, in
-  `plugins/my-agents`. Its agents are `my-agents:<name>` (they were
-  `chief-of-staff:<name>`) and its skills are `/my-agents:route`,
-  `/my-agents:pr-review` and `/my-agents:setup`. The install command is
-  `claude plugin install my-agents@my-ruby-coding-agents`. The Claude Code
-  marketplace has a `renames` entry, so an installed `chief-of-staff` moves
-  to `my-agents` when the marketplace updates. Codex has no such entry: in
-  Codex, remove `chief-of-staff` and install `my-agents`. Prompts, settings
-  and scripts that name `chief-of-staff:<agent>` or `/chief-of-staff:<skill>`
-  need the new prefix.
-- The `advisor` skill accepts `my-agents:advisor` in place of
-  `chief-of-staff:advisor`.
-- Plugin versions: `my-agents` 0.6.1 (0.2.0 had the new plugin name only,
-  0.3.0 the `route` skill and the full agent names, 0.3.1 the full names in
-  its README, 0.4.0 the memory hook and `agent_body.rb`, 0.5.0 the
-  `principal-dev` agent, 0.6.0 `chief-orchestrator` and `new_space.rb`, 0.6.1
-  README wording for the plugin-only install; it was `chief-of-staff` 0.1.2),
-  `advisor` 0.1.3 (README wording for the plugin-only install), `change-workflow` 0.3.2, `pr-watch` 0.1.1 and
+- Plugin versions: `my-agents` 0.6.1 (it was `chief-of-staff` 0.1.2),
+  `advisor` 0.1.3, `change-workflow` 0.3.2, `pr-watch` 0.1.1 and
   `readiness-to-merge` 0.2.1.
-- **Breaking:** every agent name uses hyphens, not underscores:
-  `rails-implementer`, `chief-of-staff`, `pr-reviewer` and so on (15 of the
-  17 agents; `advisor` and `debugger` keep their names). This changes the
-  files `install` writes (`.claude/agents/rails-implementer.md`,
-  `.codex/agents/rails-implementer.toml`), the `name` in each file, the
-  names in the delegation guide, and the plugin agents
-  (`my-agents:rails-implementer`).
-- **Breaking:** `install` does not remove the files it wrote under the old
-  names. After an upgrade, run `install` again and delete the old
-  underscore files (`rails_implementer.md`, `rails_implementer.toml`, ...)
-  from each agents folder, or the tool lists both names.
-- **Breaking:** agent memory files follow the agent name. Rename
-  `$NOTES_FOLDER/context/agents/rails_implementer.md` to
-  `rails-implementer.md` (the same for every agent with an underscore), or
-  the agent no longer reads its memory.
-- Prompts, scripts and settings that start an agent by its old name
-  (`claude --agent chief_of_staff`, `subagent_type: "pr_reviewer"`) need
-  the new name.
-- **Breaking:** the `chief-of-staff` skill of the `my-agents` plugin is now
-  named `route`: `/my-agents:route` (it was `/chief-of-staff:chief-of-staff`).
-  The skill only routes a request to an agent. The agent keeps its name,
-  `my-agents:chief-of-staff`. Prompts and scripts that call the old skill
-  name need the new one.
-- The `my-agents` plugin names its agents in full, `my-agents:<name>`, in
-  its `route` and `pr-review` skills and where one plugin agent names
-  another. Claude Code rejects the short name (`rails-implementer`) of a
-  plugin agent as `subagent_type`. The files `install` writes and the
-  delegation guide keep the short names.
-- The README, the `change-workflow`, `pr-watch` and `readiness-to-merge`
-  skills, the eval READMEs and runners, and `docs/design-checklist.md` use
-  the hyphen agent names. Saved eval results keep the names they ran with.
-- The `readiness-to-merge` and `codebase-research` skills give the full
-  name (`my-agents:coherence-reviewer`, `my-agents:security-reviewer`) next
-  to the short one, for agents that come from the `my-agents` plugin.
 
 ## [0.9.0] - 2026-12-15
 
