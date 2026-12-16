@@ -47,18 +47,26 @@ module MyRubyCodingAgents
     def warnings(moves)
       renamed = moves.select { |step| step.action == :rename }.to_h { |step| [step.path, step.target] }
       files = [*Dir.glob("*.md", base: @dir).sort.map { |name| File.join(@dir, name) }, @index]
-      files.select { |file| File.file?(file) }.flat_map { |file| stale_imports(file, renamed.fetch(file, file)) }
+      files.select { |file| File.file?(file) }.flat_map { |file| stale_imports(file, renamed) }
     end
 
-    def stale_imports(file, shown)
+    def stale_imports(file, renamed)
       imports(file).filter_map do |number, ref|
         old = MemoryImports.resolve(ref, file)
         new = @renames[old]
         next unless new
 
-        fixed = "#{ref.delete_suffix(File.basename(old))}#{File.basename(new)}"
-        Cleanup::Step.new(action: :warn, path: "#{shown}:#{number}", note: "imports @#{ref}; change it to @#{fixed}")
+        note = "imports @#{ref}; #{advice(ref, old, new, renamed)}"
+        Cleanup::Step.new(action: :warn, path: "#{renamed.fetch(file, file)}:#{number}", note:)
       end
+    end
+
+    # The new name is the fix only when that file is there after the run.
+    def advice(ref, old, new, renamed)
+      name = File.basename(new)
+      return "change it to @#{ref.delete_suffix(File.basename(old))}#{name}" if renamed[old] || File.file?(new)
+
+      "#{name} does not exist; give the file that name first, then change this line"
     end
 
     # Each import with its line number. MemoryImports.prose drops the lines

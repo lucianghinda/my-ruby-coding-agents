@@ -57,6 +57,7 @@ class TestCleanupMemory < Minitest::Test
   end
 
   def test_an_import_inside_code_is_not_reported
+    write(memory("pr-reviewer.md"), "Review rules.\n")
     write(memory("advisor.md"), "```\n@pr_reviewer.md\n```\nUse `@pr_reviewer.md` here.\n\n@pr_reviewer.md\n")
     _, out, = cleanup
     assert_equal ["warning: #{memory("advisor.md")}:6 imports @pr_reviewer.md; change it to @pr-reviewer.md",
@@ -65,9 +66,21 @@ class TestCleanupMemory < Minitest::Test
 
   def test_a_renamed_file_is_named_by_its_new_path_in_a_warning
     write(memory("pr_reviewer.md"), "@security_reviewer.md\n")
+    write(memory("security_reviewer.md"), "Check auth.\n")
     _, out, = cleanup
     assert_includes out, "warning: #{memory("pr-reviewer.md")}:1 imports @security_reviewer.md; " \
                          "change it to @security-reviewer.md"
+  end
+
+  def test_a_warning_gives_the_new_name_only_when_that_file_exists_after_the_run
+    write(memory("pr_reviewer.md"), "old\n")
+    write(memory("pr-reviewer.md"), "new\n")
+    File.symlink(write(File.join(@root, "elsewhere.md"), "linked\n"), memory("rails_explorer.md"))
+    write(memory("advisor.md"), "@pr_reviewer.md\n@rails_explorer.md\n")
+    _, out, = cleanup
+    assert_includes out, "warning: #{memory("advisor.md")}:1 imports @pr_reviewer.md; change it to @pr-reviewer.md"
+    assert_includes out, "warning: #{memory("advisor.md")}:2 imports @rails_explorer.md; rails-explorer.md does not " \
+                         "exist; give the file that name first, then change this line"
   end
 
   def test_without_notes_folder_memory_files_are_not_checked
