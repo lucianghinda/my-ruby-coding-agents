@@ -43,6 +43,13 @@ module CleanupHelpers
     write(path, MyRubyCodingAgents::Generated.stamp(content, style: toml ? :toml : :markdown))
   end
 
+  # The hook script as older versions wrote it next to the Claude agents folder.
+  def hook_script(root = File.join(@project, ".claude"))
+    template = File.expand_path("../../templates/hooks/memory_check.rb", __dir__)
+    write(File.join(root, "hooks/my-ruby-coding-agents/memory_check.rb"),
+          MyRubyCodingAgents::Generated.stamp(File.read(template), style: :toml))
+  end
+
   def in_project(name) = File.join(@project, name)
 
   def memory(name) = File.join(@notes, "context/agents", name)

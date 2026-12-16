@@ -74,11 +74,11 @@ class TestCleanupAgents < Minitest::Test
     assert_equal before, tree
   end
 
-  def test_leaves_current_files_and_other_underscore_names_alone
-    %w[.claude/agents/chief-of-staff.md .codex/agents/chief-of-staff.toml
-       .claude/agents/my_own_agent.md].each { |name| generated(in_project(name)) }
-    %w[CLAUDE.md AGENTS.md .claude/settings.json
-       .claude/hooks/my-ruby-coding-agents/memory_check.rb].each { |name| write(in_project(name), "keep\n") }
+  def test_leaves_current_codex_files_and_other_names_alone
+    %w[.codex/agents/chief-of-staff.toml .claude/agents/my_own_agent.md
+       .claude/agents/my-own-agent.md].each { |name| generated(in_project(name)) }
+    %w[CLAUDE.md AGENTS.md .claude/settings.json .claude/settings.local.json
+       .claude/hooks/other.rb].each { |name| write(in_project(name), "keep\n") }
     FileUtils.mkdir_p(in_project(".claude/agents/chief_of_staff.md.d"))
     before = tree
     assert_equal ["Nothing to clean up."], cleanup[1]

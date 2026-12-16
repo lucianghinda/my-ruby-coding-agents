@@ -4,8 +4,8 @@ require "fileutils"
 
 module MyRubyCodingAgents
   # The Claude Code agent files a plugin ships, rendered from the bundled
-  # templates the same way `install --claude` renders them without
-  # NOTES_FOLDER: models from models.yml and no hooks. Each body starts with
+  # templates: models from models.yml and no hooks. `install` writes no
+  # Claude Code agent files, so these are the only ones. Each body starts with
   # a line that names the agent's memory file, for when the plugin's
   # SubagentStart hook gave the agent no memory. An agent name in backticks
   # gets the plugin prefix.
@@ -14,7 +14,8 @@ module MyRubyCodingAgents
     ROOT = "${CLAUDE_PLUGIN_ROOT}"
     # Claude Code names a plugin's agent `<plugin>:<agent>` and rejects the
     # short name, so a plugin agent names another agent in full.
-    PREFIX = "my-agents:"
+    PLUGIN = "my-agents"
+    PREFIX = "#{PLUGIN}:".freeze
 
     # The plugin's words for the template placeholders: the review command is
     # the plugin's script, and each checklist falls back to the plugin's copy.
