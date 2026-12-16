@@ -13,10 +13,6 @@ every step first, then prints and applies the plan, so a dry run prints the
 same paths as a real run.
 
 ## Constants
-### `HOOK_SCRIPT` <a id="constant-HOOK_SCRIPT"></a> <a id="HOOK_SCRIPT-constant"></a>
-The hook script older versions wrote for the Claude Code agents, relative to
-the folder that holds the Claude Code agents folder.
-
 ### `OLD_NAMES` <a id="constant-OLD_NAMES"></a> <a id="OLD_NAMES-constant"></a>
 The agent names before they moved to hyphens. A fixed list: a file a person
 named with underscores is never matched by a pattern.
@@ -25,6 +21,10 @@ named with underscores is never matched by a pattern.
 Old name => current name.
 
 ## Public Class Methods
+### `file_step(path)` <a id="method-c-file_step"></a> <a id="file_step-class_method"></a>
+The step for one file older versions wrote, or nil when it is not there. Only
+a generated file nobody edited is removed.
+
 ### `leftover_note(dir:, user:)` <a id="method-c-leftover_note"></a> <a id="leftover_note-class_method"></a>
 The line `install` and `status` print while a cleanup would still remove
 Claude Code files of an older install, else nil. dir is the directory as the

@@ -34,5 +34,6 @@ runs no command.
 
 ### `install(out:, dry_run: false, scope: "project")` <a id="method-i-install"></a> <a id="install-instance_method"></a>
 Runs the commands for every target. Returns true when none failed. A tool
-missing from PATH is skipped, not failed. scope is "project" (Claude Code
-installs into dir) or "user".
+missing from PATH is skipped, not failed, and the commands to run once it is
+there are printed. scope is "project" (Claude Code installs into dir) or
+"user".

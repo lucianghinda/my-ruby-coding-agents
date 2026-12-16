@@ -9,8 +9,9 @@
   `claude plugin marketplace add lucianghinda/my-ruby-coding-agents` and
   `claude plugin install my-agents@my-ruby-coding-agents --scope project`
   (`--scope user` with `--user`). `--dry-run` prints the commands and runs
-  none. When `claude` is not on `PATH` the commands are skipped with one
-  line and the exit code stays 0; a failed command exits 1, as for the other
+  none. When `claude` is not on `PATH` the commands are skipped, `install`
+  prints the commands to run later, and the exit code stays 0 (a missing
+  `codex` gets the same lines); a failed command exits 1, as for the other
   plugin flags. Codex is not changed: it still gets `.codex/agents/*.toml`
   and `AGENTS.md`, byte for byte as before.
 - New option `install --no-plugin` skips the `my-agents` plugin commands.
@@ -37,8 +38,10 @@
   its folder when the script was the only file in it. The rule is the same
   as for the old names: only a generated file nobody edited is removed; an
   edited file, a file without the gem's marker and a symlink are kept and
-  reported. Current Codex agent files, `CLAUDE.md`, `AGENTS.md` and settings
-  are never touched.
+  reported. The hook script and its folder also stay, with a `skip` line,
+  while a kept Claude Code agent file names the script or is a symlink, so
+  the hooks of that file keep their script. Current Codex agent files,
+  `CLAUDE.md`, `AGENTS.md` and settings are never touched.
 - `status --claude` checks only the `CLAUDE.md` block. It does not check
   that the plugin is installed. A full `status` now prints 21 lines (19
   Codex agent files and the two guide files), not 40.

@@ -134,10 +134,10 @@ MyRubyCodingAgents::Models::Tier.summary,Attribute,MyRubyCodingAgents/Models/Tie
 MyRubyCodingAgents::Cleanup,Class,MyRubyCodingAgents/Cleanup.md
 MyRubyCodingAgents::Cleanup.OLD_NAMES,Constant,MyRubyCodingAgents/Cleanup.md#constant-OLD_NAMES
 MyRubyCodingAgents::Cleanup.RENAMES,Constant,MyRubyCodingAgents/Cleanup.md#constant-RENAMES
-MyRubyCodingAgents::Cleanup.HOOK_SCRIPT,Constant,MyRubyCodingAgents/Cleanup.md#constant-HOOK_SCRIPT
 MyRubyCodingAgents::Cleanup.initialize,Method,MyRubyCodingAgents/Cleanup.md#method-i-initialize
 MyRubyCodingAgents::Cleanup.removable,Method,MyRubyCodingAgents/Cleanup.md#method-i-removable
 MyRubyCodingAgents::Cleanup.run,Method,MyRubyCodingAgents/Cleanup.md#method-i-run
+MyRubyCodingAgents::Cleanup.file_step,Method,MyRubyCodingAgents/Cleanup.md#method-c-file_step
 MyRubyCodingAgents::Cleanup.leftover_note,Method,MyRubyCodingAgents/Cleanup.md#method-c-leftover_note
 MyRubyCodingAgents::Cleanup::Step,Class,MyRubyCodingAgents/Cleanup/Step.md
 MyRubyCodingAgents::Cleanup::Step.initialize,Method,MyRubyCodingAgents/Cleanup/Step.md#method-i-initialize
@@ -276,6 +276,10 @@ MyRubyCodingAgents::Review::Result.run,Attribute,MyRubyCodingAgents/Review/Resul
 MyRubyCodingAgents::Review::Result.status,Attribute,MyRubyCodingAgents/Review/Result.md#attribute-i-status
 MyRubyCodingAgents::Review::Result.summary,Attribute,MyRubyCodingAgents/Review/Result.md#attribute-i-summary
 MyRubyCodingAgents::Review::ResultFile::Invalid,Class,MyRubyCodingAgents/Review/ResultFile/Invalid.md
+MyRubyCodingAgents::ClaudeCleanup,Class,MyRubyCodingAgents/ClaudeCleanup.md
+MyRubyCodingAgents::ClaudeCleanup.HOOK_SCRIPT,Constant,MyRubyCodingAgents/ClaudeCleanup.md#constant-HOOK_SCRIPT
+MyRubyCodingAgents::ClaudeCleanup.initialize,Method,MyRubyCodingAgents/ClaudeCleanup.md#method-i-initialize
+MyRubyCodingAgents::ClaudeCleanup.steps,Method,MyRubyCodingAgents/ClaudeCleanup.md#method-i-steps
 MyRubyCodingAgents::MemoryCleanup,Class,MyRubyCodingAgents/MemoryCleanup.md
 MyRubyCodingAgents::MemoryCleanup.initialize,Method,MyRubyCodingAgents/MemoryCleanup.md#method-i-initialize
 MyRubyCodingAgents::MemoryCleanup.steps,Method,MyRubyCodingAgents/MemoryCleanup.md#method-i-steps
