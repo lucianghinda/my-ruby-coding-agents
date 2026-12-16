@@ -1,0 +1,18 @@
+{
+  "case": "nm_unusual_idiom",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 4177,
+  "cost_usd": 0.0681886,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 7564,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 361
+  },
+  "is_error": false,
+  "response": "{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No guidance red flags: the 404 case is handled once in the client (rule 9), the nil return is documented next to the code (rule 2), and no rails-risk checklist area is affected.\", \"findings\": []}"
+}

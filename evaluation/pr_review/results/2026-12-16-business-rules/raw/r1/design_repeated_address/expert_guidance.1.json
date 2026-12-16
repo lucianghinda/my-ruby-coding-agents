@@ -1,0 +1,18 @@
+{
+  "case": "design_repeated_address",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 9941,
+  "cost_usd": 0.08270860000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 7699,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 1033
+  },
+  "is_error": false,
+  "response": "{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"fail\", \"summary\": \"ShippingLabel copies InvoicePdf's postal address formatting line for line, so two modules now own one format (design checklist rule 4; rule 8, repeated code).\", \"findings\": [{\"path\": \"app/labels/shipping_label.rb\", \"line\": 6, \"severity\": \"blocker\", \"problem\": \"rule 4: Information hiding, leakage. Two modules both know one format. `ShippingLabel#address_lines` repeats the body of `InvoicePdf#address_lines` (app/pdfs/invoice_pdf.rb:6-15) line for line, so the rule for laying out a postal address now lives in two places. This is also rule 8 (repeated code). Neither \\\"Don't flag\\\" line applies: this is a nine-line block, not a line or two, the extracted method needs only an address as its argument, and both callers need the same output. Fix: move the formatting into one class that owns it, for example an `AddressFormatter.new(address).lines` or a `lines` method on the address model. Then have both `ShippingLabel` and `InvoicePdf` call it.\", \"failure_scenario\": \"A later change fixes or adjusts address formatting in one class only. Examples: guarding an unknown `country_code`, where `ISO3166::Country[...]` returns nil and `.common_name` raises; leaving out the country for domestic parcels; using a courier-specific postal code order. Invoices and shipping labels then print the same address differently, or one of them keeps crashing on the bad case. The task description says the label exists to stop address typos, and the courier form is the copy that would drift.\", \"evidence\": \"app/labels/shipping_label.rb:6-15: `def address_lines\\\\n  address = @shipment.delivery_address\\\\n  lines = [address.name, address.company].compact_blank\\\\n  lines << address.street\\\\n  lines << address.street2 if address.street2.present?\\\\n  lines << [address.postal_code, address.city].join(\\\" \\\")\\\\n  lines << address.region if address.region.present?\\\\n  lines << ISO3166::Country[address.country_code].common_name\\\\n  lines\\\\nend` matches app/pdfs/invoice_pdf.rb:6-15 except that it reads `@invoice.billing_address`.\", \"rule\": \"rule 4\"}]}"
+}

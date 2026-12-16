@@ -1,0 +1,18 @@
+{
+  "case": "nm_unusual_idiom",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 9642,
+  "cost_usd": 0.0363526,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2237,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 900
+  },
+  "is_error": false,
+  "response": "```json\n{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The 2xx/404/other branching matches the old Net::HTTPSuccess behaviour and the job's nil handling is correct; one non-blocking concern: a lasting 404 now goes silent.\", \"findings\": [{\"path\": \"app/clients/rates_client.rb\", \"line\": 14, \"severity\": \"should\", \"problem\": \"Every 404 is treated as the short 'no rates yet' window after midnight, whatever the time and however long it lasts. If the endpoint really disappears (URL moved, API version retired, wrong path after a config change), the client returns nil on every run. RefreshRatesJob then succeeds silently and the stored exchange rates go stale with no error and no page. Before this change that case raised and alerted.\", \"failure_scenario\": \"The provider retires /v1/latest and answers 404 from then on. Each RefreshRatesJob run returns nil and finishes successfully, so ExchangeRate rows stay frozen at the last values for days. Prices keep using stale rates and nobody is alerted.\", \"evidence\": \"in [404, _] then nil  (app/clients/rates_client.rb:14); RatesClient.new.latest&.then do |rates|  (app/jobs/refresh_rates_job.rb:3)\", \"rule\": null}]}\n```"
+}

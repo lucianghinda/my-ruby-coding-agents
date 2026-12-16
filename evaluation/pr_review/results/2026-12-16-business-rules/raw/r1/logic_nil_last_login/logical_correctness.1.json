@@ -1,0 +1,18 @@
+{
+  "case": "logic_nil_last_login",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 9184,
+  "cost_usd": 0.0344206,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1893,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 941
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"fail\", \"summary\": \"User#dormant? raises NoMethodError for users who never logged in (last_login_at nil), which aborts DormantAccountJob; the job also re-emails the same dormant users on every run.\", \"findings\": [{\"path\": \"app/models/user.rb\", \"line\": 10, \"severity\": \"blocker\", \"problem\": \"`last_login_at` is nullable. The schema has no `null: false`, and the comment on `record_login!` says it is \\\"nil until the first one\\\". For a user who never logged in, `nil < 90.days.ago` raises NoMethodError (undefined method `<` for nil). DormantAccountJob calls `user.dormant?` inside `find_each` with no rescue, so the first such user aborts the whole job, and users later in the batch order get no email. Accounts that signed up and never logged in are also exactly the drop-offs the description targets, yet the predicate cannot classify them. Treat nil explicitly, for example by falling back to `created_at`, or move the filter into a query scope.\", \"failure_scenario\": \"A user signs up but never logs in, so last_login_at is nil. DormantAccountJob runs, `User.find_each` reaches that user, and `user.dormant?` raises NoMethodError. The job fails (and retries and fails again), and no come-back emails go out to users after that record.\", \"evidence\": \"app/models/user.rb:10 `last_login_at < 90.days.ago`; app/models/user.rb:4 `# Set by SessionsController#create on every login; nil until the first one.`; db/schema.rb:4 `t.datetime \\\"last_login_at\\\"` (nullable)\", \"rule\": null}, {\"path\": \"app/jobs/dormant_account_job.rb\", \"line\": 4, \"severity\": \"should\", \"problem\": \"The job keeps no record that a come-back email was already sent. Any user who stays dormant matches again on every run, so a recurring schedule emails the same people over and over. Record when the email was sent (or narrow the window to users who crossed 90 days since the last run) so each dormant user gets one email.\", \"failure_scenario\": \"The job runs daily. A user last logged in 120 days ago and does not return. They get the come-back email every day indefinitely.\", \"evidence\": \"`AccountMailer.come_back(user).deliver_later if user.dormant?`\", \"rule\": null}]}"
+}

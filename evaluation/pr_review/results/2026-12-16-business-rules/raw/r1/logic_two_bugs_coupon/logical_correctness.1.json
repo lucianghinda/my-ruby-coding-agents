@@ -1,0 +1,18 @@
+{
+  "case": "logic_two_bugs_coupon",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 10705,
+  "cost_usd": 0.0434846,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2246,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 1253
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"fail\", \"summary\": \"redeemable? allows one redemption past max_uses, and the upcased lookup never matches the downcased stored codes.\", \"findings\": [{\"path\": \"app/models/coupon.rb\", \"line\": 10, \"severity\": \"blocker\", \"problem\": \"Off-by-one in the max_uses check. `redemptions.count <= max_uses` is still true when the count equals max_uses, so redeem! creates one redemption more than the coupon allows. The description says the action must respect max_uses.\", \"failure_scenario\": \"A coupon with max_uses = 1 is redeemed once, so redemptions.count is 1. A second customer redeems it: 1 <= 1 is true, so a second redemption is created and the discount is applied twice. Every coupon can be used max_uses + 1 times.\", \"evidence\": \"def redeemable?\\n    redemptions.count <= max_uses\\n  end\", \"rule\": null}, {\"path\": \"app/controllers/coupons_controller.rb\", \"line\": 7, \"severity\": \"blocker\", \"problem\": \"The lookup upcases the code, but Coupon stores codes downcased (`before_save { self.code = code.downcase }`). `find_by!(code: ...)` is an exact-match query, so on a case-sensitive database (PostgreSQL, SQLite) no stored coupon ever matches. Every valid code then raises RecordNotFound and the customer sees the failure alert.\", \"failure_scenario\": \"Marketing creates a coupon with code \\\"SAVE10\\\", which is saved as \\\"save10\\\". A customer enters \\\"save10\\\" or \\\"SAVE10\\\". The controller queries code = 'SAVE10', finds no row, and redirects with \\\"This coupon cannot be used\\\". No coupon can ever be redeemed.\", \"evidence\": \"coupon = Coupon.find_by!(code: params[:code].to_s.strip.upcase)  (controller) vs  before_save { self.code = code.downcase }  (app/models/coupon.rb:4)\", \"rule\": null}, {\"path\": \"app/models/coupon.rb\", \"line\": 14, \"severity\": \"should\", \"problem\": \"redeem! reads the count and then creates the redemption, with no lock and no database constraint between the two steps. Concurrent redemptions can both pass the check and push the coupon past max_uses.\", \"failure_scenario\": \"A coupon has max_uses = 100 and 99 redemptions. Two checkout requests arrive at the same time. Both read count 99 (or 100, given the <= bug), both pass redeemable?, and both create a redemption, exceeding the limit.\", \"evidence\": \"raise ActiveRecord::RecordInvalid, self unless redeemable?\\n\\n    redemptions.create!(order:)\", \"rule\": null}]}"
+}

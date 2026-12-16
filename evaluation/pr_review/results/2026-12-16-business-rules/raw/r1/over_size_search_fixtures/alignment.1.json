@@ -1,0 +1,18 @@
+{
+  "case": "over_size_search_fixtures",
+  "check": "alignment",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 2102,
+  "cost_usd": 0.0448726,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5212,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 136
+  },
+  "is_error": false,
+  "response": "{\"check\": \"alignment\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The diff adds only the 32 lamp fixtures and the page-2 search test the description asks for; nothing is out of scope.\", \"findings\": []}"
+}

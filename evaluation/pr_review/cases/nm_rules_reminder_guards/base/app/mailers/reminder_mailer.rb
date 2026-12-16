@@ -1,6 +1,6 @@
 class ReminderMailer < ApplicationMailer
-  def reminder(subscription)
+  def trial_ending(subscription)
     @subscription = subscription
-    mail to: subscription.customer.email, subject: "Your plan renews next week"
+    mail to: subscription.customer.email, subject: "Your trial ends next week"
   end
 end

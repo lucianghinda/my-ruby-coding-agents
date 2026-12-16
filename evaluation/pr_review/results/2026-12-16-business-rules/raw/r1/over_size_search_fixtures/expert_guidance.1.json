@@ -1,0 +1,18 @@
+{
+  "case": "over_size_search_fixtures",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 7761,
+  "cost_usd": 0.1000686,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 10554,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 759
+  },
+  "is_error": false,
+  "response": "{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No blocking guidance red flags; the search order has an id tie-breaker and the test checks the page boundary. One nit: the 32 lamp fixtures repeat by hand.\", \"findings\": [{\"path\": \"test/fixtures/products.yml\", \"line\": 5, \"severity\": \"nit\", \"problem\": \"rule 8: repeated code. 32 near-identical fixture blocks differ only by an index-derived name, price and SKU. An ERB loop in the fixture file would generate them in a few lines and keep the count and pattern in one place.\", \"failure_scenario\": \"If a required column is added to products, or the page size changes and more lamps are needed, someone must edit all 32 blocks by hand (change amplification), and a missed block makes the fixtures inconsistent.\", \"evidence\": \"lamp_01:\\n  name: Desk lamp 01\\n  price_cents: 2100\\n  sku: LAMP-01\\n... (repeated through lamp_32)\", \"rule\": \"rule 8\"}]}"
+}

@@ -1,0 +1,18 @@
+{
+  "case": "clean_overdue_reminders",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 4533,
+  "cost_usd": 0.027684600000000004,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2416,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 395
+  },
+  "is_error": false,
+  "response": "```json\n{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"Invoice.overdue (paid_at nil and due_on < Date.current) matches the stated rule, the job uses it correctly, and the test checks the boundary and the paid case; no bugs found.\", \"findings\": []}\n```"
+}

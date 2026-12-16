@@ -1,0 +1,18 @@
+{
+  "case": "design_repeated_address",
+  "check": "safety",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 2314,
+  "cost_usd": 0.0221726,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2352,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 145
+  },
+  "is_error": false,
+  "response": "{\"check\": \"safety\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The diff adds a read-only shipping label download scoped to current_account; it does not change access rules, stored data, charges or secrets.\", \"findings\": []}"
+}

@@ -1,0 +1,18 @@
+{
+  "case": "logic_two_bugs_coupon",
+  "check": "logical_correctness",
+  "run": 2,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 14097,
+  "cost_usd": 0.0485166,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2590,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 1367
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 2, \"status\": \"pass\", \"summary\": \"Beyond the findings already reported, redeem! does not stop the same order from redeeming the same coupon twice.\", \"findings\": [{\"path\": \"app/models/coupon.rb\", \"line\": 16, \"severity\": \"should\", \"problem\": \"redeem! only checks the coupon-wide usage count. It never checks whether this order has already redeemed this coupon. A second submit for the same order creates another redemption, which uses up one more of max_uses and may apply the discount twice. The diff does not show a uniqueness rule on Redemption for coupon and order, and the controller has no guard for it.\", \"failure_scenario\": \"A customer double-clicks 'apply' or reloads the POST at checkout. CouponsController#redeem runs twice for the same current_order, and each call creates a redemption. A coupon with max_uses 2 is used up by one order, and the order may get two discounts.\", \"evidence\": \"def redeem!(order)\\n    raise ActiveRecord::RecordInvalid, self unless redeemable?\\n\\n    redemptions.create!(order:)\\n  end\", \"rule\": null}]}"
+}

@@ -13,4 +13,4 @@ cancelled:
 reminded:
   customer: ana
   status: active
-  reminder_sent_at: <%= 1.day.ago %>
+  trial_reminder_sent_at: <%= 1.day.ago %>

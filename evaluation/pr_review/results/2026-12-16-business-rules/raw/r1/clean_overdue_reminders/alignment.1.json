@@ -1,0 +1,18 @@
+{
+  "case": "clean_overdue_reminders",
+  "check": "alignment",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 1386,
+  "cost_usd": 0.021420599999999998,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2398,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 89
+  },
+  "is_error": false,
+  "response": "{\"check\": \"alignment\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The diff adds Invoice.overdue, uses it in PaymentReminderJob, and tests the scope, which is the change the description asks for; no unrelated changes.\", \"findings\": []}"
+}

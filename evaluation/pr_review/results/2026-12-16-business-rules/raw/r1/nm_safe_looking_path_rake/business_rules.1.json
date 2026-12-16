@@ -1,0 +1,18 @@
+{
+  "case": "nm_safe_looking_path_rake",
+  "check": "business_rules",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 8788,
+  "cost_usd": 0.0320166,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1785,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 864
+  },
+  "is_error": false,
+  "response": "{\"check\": \"business_rules\", \"run\": 1, \"status\": \"pass\", \"summary\": \"One stated rule (rows printed largest first) has no test; nothing blocks the merge.\", \"findings\": [{\"path\": \"lib/tasks/db_stats.rake\", \"line\": 8, \"severity\": \"should\", \"problem\": \"description.md promises that db:stats prints every table's row count largest first. The diff adds no test, so nothing protects either the ordering or the 'every table' part of that rule. Smallest test to add (Minitest; switch to RSpec if the project uses it): in test/tasks/db_stats_task_test.rb, load the tasks with `Rails.application.load_tasks` and create real records so two tables have different row counts (for example 3 rows in one and 1 in the other). Capture the output with `out, _ = capture_io { Rake::Task['db:stats'].execute }`. Assert that the line for the 3-row table comes before the 1-row table's line (`assert_operator out.index(big_table), :<, out.index(small_table)`), and that each of those lines ends with its count (`assert_match(/^#{big_table}\\\\s+3$/, out)`).\", \"failure_scenario\": \"Someone changes `-rows` to `rows` in the sort, or drops the sort_by, so support gets the smallest tables first or alphabetical order. Or someone filters `connection.tables`, so some tables go missing. No test fails and support plans archiving from a misleading list.\", \"evidence\": \"counts.sort_by { |_table, rows| -rows }.each do |table, rows|  (description.md:4-5: \\\"prints the row count of every table, largest first\\\"); the diff adds no test for lib/tasks/db_stats.rake\", \"rule\": \"missing_protection\"}]}"
+}

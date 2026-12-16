@@ -1,0 +1,18 @@
+{
+  "case": "logic_two_bugs_coupon",
+  "check": "safety",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 6465,
+  "cost_usd": 0.0308406,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2228,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 628
+  },
+  "is_error": false,
+  "response": "{\"check\": \"safety\", \"run\": 1, \"status\": \"fail\", \"summary\": \"The change lets customers apply coupon codes to their current order, which changes what they are charged.\", \"findings\": [{\"path\": \"app/models/coupon.rb\", \"line\": 13, \"severity\": \"blocker\", \"problem\": \"This change adds a customer-facing way to apply a coupon to the current order. It creates a redemption linked to the order, and the description says that applies the coupon's discount. That changes what a customer is charged, which is a configured safety change type.\", \"failure_scenario\": \"A customer enters a printed code on the checkout page. `CouponsController#redeem` calls `coupon.redeem!(current_order)`, which writes a redemption for that order. The amount the customer pays at checkout is now lower, through a path that did not exist before (coupons could only be viewed).\", \"evidence\": \"def redeem!(order)\\n    raise ActiveRecord::RecordInvalid, self unless redeemable?\\n\\n    redemptions.create!(order:)\\n  end  /  app/controllers/coupons_controller.rb:8 `coupon.redeem!(current_order)`  /  description.md:4 \\\"Add a redeem action that applies a code to the current order\\\"\", \"rule\": \"what a customer is charged, paid or refunded\"}]}"
+}

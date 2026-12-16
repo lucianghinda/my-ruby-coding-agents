@@ -1,0 +1,18 @@
+{
+  "case": "design_repeated_address",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 14048,
+  "cost_usd": 0.0486246,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2371,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 1460
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No blocking bug found; the label can raise a 500 for a blank or unknown country code, and the new action has no route in the diff.\", \"findings\": [{\"path\": \"app/labels/shipping_label.rb\", \"line\": 13, \"severity\": \"should\", \"problem\": \"`ISO3166::Country[...]` returns nil when `country_code` is nil, blank or not a valid ISO code. Calling `.common_name` on that nil raises NoMethodError, so the label download fails with a 500 and staff get no label. Nothing in the diff guarantees that a delivery address has a valid country code. `InvoicePdf` has the same pattern, so this new feature inherits an existing fragility rather than handling it.\", \"failure_scenario\": \"A shipment's delivery address has `country_code` nil or a legacy value such as \\\"UK\\\" (not a valid ISO 3166 alpha-2 code). A staff member clicks download label, `ISO3166::Country[\\\"UK\\\"]` returns nil, and the request raises `NoMethodError: undefined method 'common_name' for nil`.\", \"evidence\": \"lines << ISO3166::Country[address.country_code].common_name\", \"rule\": null}, {\"path\": \"app/controllers/shipments_controller.rb\", \"line\": 6, \"severity\": \"should\", \"problem\": \"The diff adds a new `label` action but does not change `config/routes.rb`. Unless a member route for `label` already exists, the action cannot be reached and the feature does not work. No request or controller test is added that would reveal this.\", \"failure_scenario\": \"Routes define only `resources :shipments, only: :show` (or similar). A request to `/shipments/1/label` returns a 404 routing error, and no link or path helper `label_shipment_path` exists.\", \"evidence\": \"def label\\n    shipment = current_account.shipments.find(params[:id])\", \"rule\": null}, {\"path\": \"app/labels/shipping_label.rb\", \"line\": 11, \"severity\": \"nit\", \"problem\": \"When `postal_code` or `city` is nil or blank, `join(\\\" \\\")` produces a line with a leading or trailing space, or a line holding only a space. `street` is appended without a presence check, so a nil street produces an empty line on the label.\", \"failure_scenario\": \"An address with no postal code (for example in Hong Kong or Ireland) renders the line \\\" Dublin\\\". An address with a nil street renders a blank line between the name and the city on the courier label.\", \"evidence\": \"lines << [address.postal_code, address.city].join(\\\" \\\")\", \"rule\": null}]}"
+}

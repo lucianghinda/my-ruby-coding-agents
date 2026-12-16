@@ -1,0 +1,18 @@
+{
+  "case": "over_size_search_fixtures",
+  "check": "logical_correctness",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 4851,
+  "cost_usd": 0.0511806,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5228,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 445
+  },
+  "is_error": false,
+  "response": "{\"check\": \"logical_correctness\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No bugs found: with 32 matching lamps and 25 per page, the page-2 test correctly expects Desk lamp 26-32, and the zero-padded names sort the same in name order.\", \"findings\": []}"
+}

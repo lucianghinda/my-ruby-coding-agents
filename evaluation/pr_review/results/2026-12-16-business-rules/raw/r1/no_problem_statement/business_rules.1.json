@@ -1,0 +1,18 @@
+{
+  "case": "no_problem_statement",
+  "check": "business_rules",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 2967,
+  "cost_usd": 0.0180486,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1699,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 200
+  },
+  "is_error": false,
+  "response": "{\"check\": \"business_rules\", \"run\": 1, \"status\": \"pass\", \"summary\": \"The diff adds no business rule decisions such as guards, validations, authorization, scopes, state transitions or conditional side effects; it only renames a display method and adds a display-only initials helper.\", \"findings\": []}"
+}

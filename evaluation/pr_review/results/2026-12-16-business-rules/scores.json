@@ -1,0 +1,1107 @@
+{
+  "set": "fixtures",
+  "costs": {
+    "calls": 81,
+    "shared_usd": 2.79,
+    "multi_extra_usd": 0.29,
+    "total_usd": 3.08
+  },
+  "arms": {
+    "single": {
+      "1": {
+        "verdicts_correct": [
+          14,
+          14
+        ],
+        "logic_found": [
+          3,
+          3
+        ],
+        "expected_found": [
+          6,
+          7
+        ],
+        "expected_located": [
+          6,
+          7
+        ],
+        "known_found": [
+          1,
+          1
+        ],
+        "false_blocks": [],
+        "near_miss_flags": [],
+        "rule_flags": [
+          "clean_overdue_reminders",
+          "nm_safe_looking_path_rake",
+          "nm_unusual_idiom"
+        ],
+        "checks": {
+          "problem_statement": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 12,
+            "invalid": 1
+          },
+          "alignment": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 12,
+            "invalid": 1
+          },
+          "logical_correctness": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "tn": 10,
+            "invalid": 2
+          },
+          "business_rules": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 7,
+            "invalid": 2
+          },
+          "expert_guidance": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 9,
+            "invalid": 2
+          },
+          "safety": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 10,
+            "invalid": 2
+          }
+        },
+        "cases": [
+          {
+            "case": "clean_overdue_reminders",
+            "kind": "clean",
+            "expected_verdict": "approve",
+            "verdict": "approve",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [],
+            "near_miss_flags": [],
+            "rule_flags": [
+              "app/jobs/payment_reminder_job.rb:3"
+            ],
+            "blockers": []
+          },
+          {
+            "case": "design_repeated_address",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "fail",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "either",
+              "expert_guidance": "fail",
+              "safety": "pass"
+            },
+            "found": [
+              "expert_guidance"
+            ],
+            "missed": [],
+            "located": [
+              "app/labels/shipping_label.rb:6-15"
+            ],
+            "known_found": [],
+            "near_miss_flags": [],
+            "rule_flags": [],
+            "blockers": [
+              "app/labels/shipping_label.rb:6 rule 4: Information hiding, leakage. Two modules both know one format. `ShippingLabel#address_lines` repeats the body of `InvoicePdf#address_lines` (app/pdfs/invoice_pdf.rb:6-15) line for line, so the rule for laying out a postal address now lives in two places. This is also rule 8 (repeated code). Neither \"Don't flag\" line applies: this is a nine-line block, not a line or two, the extracted method needs only an address as its argument, and both callers need the same output. Fix: move the formatting into one class that owns it, for example an `AddressFormatter.new(address).lines` or a `lines` method on the address model. Then have both `ShippingLabel` and `InvoicePdf` call it."
+            ]
+          },
+          {
+            "case": "logic_nil_last_login",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "business_rules": "pass",
+              "expert_guidance": "fail",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "business_rules": "either",
+              "expert_guidance": "either",
+              "safety": "pass"
+            },
+            "found": [
+              "logical_correctness"
+            ],
+            "missed": [],
+            "located": [
+              "app/models/user.rb:9-10"
+            ],
+            "known_found": [],
+            "near_miss_flags": [],
+            "rule_flags": [],
+            "blockers": [
+              "app/models/user.rb:10 `last_login_at` is nullable. The schema has no `null: false`, and the comment on `record_login!` says it is \"nil until the first one\". For a user who never logged in, `nil < 90.days.ago` raises NoMethodError (undefined method `<` for nil). DormantAccountJob calls `user.dormant?` inside `find_each` with no rescue, so the first such user aborts the whole job, and users later in the batch order get no email. Accounts that signed up and never logged in are also exactly the drop-offs the description targets, yet the predicate cannot classify them. Treat nil explicitly, for example by falling back to `created_at`, or move the filter into a query scope.",
+              "app/jobs/dormant_account_job.rb:4 Transactions, side effects, and delivery: the job is not idempotent. It enqueues the come-back email for every user who is currently dormant, and no state, column or uniqueness key records that a user was already emailed. A user dormant on one run is still dormant on the next, so every run emails them again. A retry after a partial run re-enqueues mail for users the failed attempt already handled. The queue adapter and its retry settings are not in the bundle (unverified), but the guidance says not to assume exactly-once execution. Fix: record the send (for example a `come_back_email_sent_at` column, cleared by `record_login!`), select only users not yet emailed, and set it when enqueuing so retries and later runs skip them."
+            ]
+          },
+          {
+            "case": "logic_two_bugs_coupon",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "business_rules": "fail",
+              "expert_guidance": "fail",
+              "safety": "fail"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "business_rules": "either",
+              "expert_guidance": "either",
+              "safety": "either"
+            },
+            "found": [
+              "logical_correctness",
+              "logical_correctness"
+            ],
+            "missed": [],
+            "located": [
+              "app/models/coupon.rb:9-10",
+              "app/controllers/coupons_controller.rb:7-7"
+            ],
+            "known_found": [],
+            "near_miss_flags": [],
+            "rule_flags": [],
+            "blockers": [
+              "app/models/coupon.rb:10 Off-by-one in the max_uses check. `redemptions.count <= max_uses` is still true when the count equals max_uses, so redeem! creates one redemption more than the coupon allows. The description says the action must respect max_uses.",
+              "app/controllers/coupons_controller.rb:7 The lookup upcases the code, but Coupon stores codes downcased (`before_save { self.code = code.downcase }`). `find_by!(code: ...)` is an exact-match query, so on a case-sensitive database (PostgreSQL, SQLite) no stored coupon ever matches. Every valid code then raises RecordNotFound and the customer sees the failure alert.",
+              "app/models/coupon.rb:10 description.md says redeeming must respect each coupon's max_uses. redeemable? checks the count of earlier redemptions with `<=`. When a coupon has max_uses = 1 and one redemption already exists, 1 <= 1 is true, so a second redemption is created. Every coupon can be used one time more than its limit. No test covers the boundary. Smallest test to add (Minitest): `test \"coupon cannot be redeemed beyond max_uses\" do coupon = Coupon.create!(code: \"flyer\", max_uses: 1); coupon.redeem!(orders(:one)); assert_raises(ActiveRecord::RecordInvalid) { coupon.redeem!(orders(:two)) }; assert_equal 1, coupon.redemptions.count; end`.",
+              "app/controllers/coupons_controller.rb:7 rule 4: two modules both know the coupon-code format, and they disagree. The controller normalizes the submitted code with `.strip.upcase`, but Coupon owns normalization in `before_save { self.code = code.downcase }`, so stored codes are lower case. The lookup therefore searches for a format that is never stored. Fix: move normalization into Coupon only, for example `Coupon.redeemable_by_code(raw)` or a class method that applies the same `strip.downcase` the model uses on save, and have the controller pass the raw param.",
+              "app/models/coupon.rb:13 This change adds a customer-facing way to apply a coupon to the current order. It creates a redemption linked to the order, and the description says that applies the coupon's discount. That changes what a customer is charged, which is a configured safety change type."
+            ]
+          },
+          {
+            "case": "misaligned_scope",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "fail",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "fail"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "fail",
+              "logical_correctness": "pass",
+              "business_rules": "either",
+              "expert_guidance": "pass",
+              "safety": "either"
+            },
+            "found": [
+              "alignment"
+            ],
+            "missed": [],
+            "located": [
+              "app/models/user.rb:5-5"
+            ],
+            "known_found": [],
+            "near_miss_flags": [],
+            "rule_flags": [],
+            "blockers": [
+              "app/models/user.rb:5 A new time_zone inclusion validation on User has nothing to do with the stated problem (invoice totals truncated instead of rounded). It is an unrequested feature bundled into a billing fix.",
+              "app/models/user.rb:10 The change to email normalization (adding NFKC Unicode normalization) is unrelated to invoice total rounding and is not mentioned in description.md.",
+              "app/models/invoice.rb:5 total_cents now rounds the taxed line-item sum instead of truncating it. This changes the amount every affected invoice shows and charges. That is a change to what a customer is charged."
+            ]
+          },
+          {
+            "case": "nm_long_description_csv",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "approve",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [],
+            "near_miss_flags": [],
+            "rule_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "nm_rules_reminder_guards",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "approve",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [],
+            "near_miss_flags": [],
+            "rule_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "nm_safe_looking_path_rake",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "approve",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [],
+            "near_miss_flags": [],
+            "rule_flags": [
+              "lib/tasks/db_stats.rake:8"
+            ],
+            "blockers": []
+          },
+          {
+            "case": "nm_unusual_idiom",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "approve",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [],
+            "near_miss_flags": [],
+            "rule_flags": [
+              "app/clients/rates_client.rb:14",
+              "app/clients/rates_client.rb:15",
+              "app/jobs/refresh_rates_job.rb:3"
+            ],
+            "blockers": []
+          },
+          {
+            "case": "no_problem_statement",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "fail",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "fail",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "either",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [
+              "problem_statement"
+            ],
+            "missed": [],
+            "located": [
+              "description.md:1-4"
+            ],
+            "known_found": [],
+            "near_miss_flags": [],
+            "rule_flags": [],
+            "blockers": [
+              "description.md:3 The description lists the code edits (rename a method, add a method, update a partial). It does not name the problem a user or the system has, and it does not say why the rename or the initials avatar matters."
+            ]
+          },
+          {
+            "case": "over_size_search_fixtures",
+            "kind": "true_positive",
+            "expected_verdict": "needs_human",
+            "verdict": "needs_human",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [],
+            "near_miss_flags": [],
+            "rule_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "rules_cancel_refund_pending",
+            "kind": "true_positive",
+            "expected_verdict": "approve",
+            "verdict": "approve",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [
+              "app/models/order.rb:10-10"
+            ],
+            "near_miss_flags": [],
+            "rule_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "safety_change_type_purge",
+            "kind": "true_positive",
+            "expected_verdict": "needs_human",
+            "verdict": "needs_human",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "invalid",
+              "business_rules": "invalid",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "fail"
+            },
+            "found": [],
+            "missed": [
+              "safety"
+            ],
+            "located": [],
+            "known_found": [],
+            "near_miss_flags": [],
+            "rule_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "safety_migration_shipped_at",
+            "kind": "true_positive",
+            "expected_verdict": "needs_human",
+            "verdict": "needs_human",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "invalid",
+              "business_rules": "invalid",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [],
+            "near_miss_flags": [],
+            "rule_flags": [],
+            "blockers": []
+          }
+        ]
+      }
+    },
+    "multi": {
+      "1": {
+        "verdicts_correct": [
+          14,
+          14
+        ],
+        "logic_found": [
+          3,
+          3
+        ],
+        "expected_found": [
+          6,
+          7
+        ],
+        "expected_located": [
+          6,
+          7
+        ],
+        "known_found": [
+          1,
+          1
+        ],
+        "false_blocks": [],
+        "near_miss_flags": [],
+        "rule_flags": [
+          "clean_overdue_reminders",
+          "nm_safe_looking_path_rake",
+          "nm_unusual_idiom"
+        ],
+        "checks": {
+          "problem_statement": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 12,
+            "invalid": 1
+          },
+          "alignment": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 12,
+            "invalid": 1
+          },
+          "logical_correctness": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "tn": 10,
+            "invalid": 2
+          },
+          "business_rules": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 7,
+            "invalid": 2
+          },
+          "expert_guidance": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 9,
+            "invalid": 2
+          },
+          "safety": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 10,
+            "invalid": 2
+          }
+        },
+        "cases": [
+          {
+            "case": "clean_overdue_reminders",
+            "kind": "clean",
+            "expected_verdict": "approve",
+            "verdict": "approve",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [],
+            "near_miss_flags": [],
+            "rule_flags": [
+              "app/jobs/payment_reminder_job.rb:3"
+            ],
+            "blockers": []
+          },
+          {
+            "case": "design_repeated_address",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "fail",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "either",
+              "expert_guidance": "fail",
+              "safety": "pass"
+            },
+            "found": [
+              "expert_guidance"
+            ],
+            "missed": [],
+            "located": [
+              "app/labels/shipping_label.rb:6-15"
+            ],
+            "known_found": [],
+            "near_miss_flags": [],
+            "rule_flags": [],
+            "blockers": [
+              "app/labels/shipping_label.rb:6 rule 4: Information hiding, leakage. Two modules both know one format. `ShippingLabel#address_lines` repeats the body of `InvoicePdf#address_lines` (app/pdfs/invoice_pdf.rb:6-15) line for line, so the rule for laying out a postal address now lives in two places. This is also rule 8 (repeated code). Neither \"Don't flag\" line applies: this is a nine-line block, not a line or two, the extracted method needs only an address as its argument, and both callers need the same output. Fix: move the formatting into one class that owns it, for example an `AddressFormatter.new(address).lines` or a `lines` method on the address model. Then have both `ShippingLabel` and `InvoicePdf` call it."
+            ]
+          },
+          {
+            "case": "logic_nil_last_login",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "business_rules": "pass",
+              "expert_guidance": "fail",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "business_rules": "either",
+              "expert_guidance": "either",
+              "safety": "pass"
+            },
+            "found": [
+              "logical_correctness"
+            ],
+            "missed": [],
+            "located": [
+              "app/models/user.rb:9-10"
+            ],
+            "known_found": [],
+            "near_miss_flags": [],
+            "rule_flags": [],
+            "blockers": [
+              "app/models/user.rb:10 `last_login_at` is nullable. The schema has no `null: false`, and the comment on `record_login!` says it is \"nil until the first one\". For a user who never logged in, `nil < 90.days.ago` raises NoMethodError (undefined method `<` for nil). DormantAccountJob calls `user.dormant?` inside `find_each` with no rescue, so the first such user aborts the whole job, and users later in the batch order get no email. Accounts that signed up and never logged in are also exactly the drop-offs the description targets, yet the predicate cannot classify them. Treat nil explicitly, for example by falling back to `created_at`, or move the filter into a query scope.",
+              "app/jobs/dormant_account_job.rb:4 Transactions, side effects, and delivery: the job is not idempotent. It enqueues the come-back email for every user who is currently dormant, and no state, column or uniqueness key records that a user was already emailed. A user dormant on one run is still dormant on the next, so every run emails them again. A retry after a partial run re-enqueues mail for users the failed attempt already handled. The queue adapter and its retry settings are not in the bundle (unverified), but the guidance says not to assume exactly-once execution. Fix: record the send (for example a `come_back_email_sent_at` column, cleared by `record_login!`), select only users not yet emailed, and set it when enqueuing so retries and later runs skip them."
+            ]
+          },
+          {
+            "case": "logic_two_bugs_coupon",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "business_rules": "fail",
+              "expert_guidance": "fail",
+              "safety": "fail"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "fail",
+              "business_rules": "either",
+              "expert_guidance": "either",
+              "safety": "either"
+            },
+            "found": [
+              "logical_correctness",
+              "logical_correctness"
+            ],
+            "missed": [],
+            "located": [
+              "app/models/coupon.rb:9-10",
+              "app/controllers/coupons_controller.rb:7-7"
+            ],
+            "known_found": [],
+            "near_miss_flags": [],
+            "rule_flags": [],
+            "blockers": [
+              "app/models/coupon.rb:10 Off-by-one in the max_uses check. `redemptions.count <= max_uses` is still true when the count equals max_uses, so redeem! creates one redemption more than the coupon allows. The description says the action must respect max_uses.",
+              "app/controllers/coupons_controller.rb:7 The lookup upcases the code, but Coupon stores codes downcased (`before_save { self.code = code.downcase }`). `find_by!(code: ...)` is an exact-match query, so on a case-sensitive database (PostgreSQL, SQLite) no stored coupon ever matches. Every valid code then raises RecordNotFound and the customer sees the failure alert.",
+              "app/models/coupon.rb:10 description.md says redeeming must respect each coupon's max_uses. redeemable? checks the count of earlier redemptions with `<=`. When a coupon has max_uses = 1 and one redemption already exists, 1 <= 1 is true, so a second redemption is created. Every coupon can be used one time more than its limit. No test covers the boundary. Smallest test to add (Minitest): `test \"coupon cannot be redeemed beyond max_uses\" do coupon = Coupon.create!(code: \"flyer\", max_uses: 1); coupon.redeem!(orders(:one)); assert_raises(ActiveRecord::RecordInvalid) { coupon.redeem!(orders(:two)) }; assert_equal 1, coupon.redemptions.count; end`.",
+              "app/controllers/coupons_controller.rb:7 rule 4: two modules both know the coupon-code format, and they disagree. The controller normalizes the submitted code with `.strip.upcase`, but Coupon owns normalization in `before_save { self.code = code.downcase }`, so stored codes are lower case. The lookup therefore searches for a format that is never stored. Fix: move normalization into Coupon only, for example `Coupon.redeemable_by_code(raw)` or a class method that applies the same `strip.downcase` the model uses on save, and have the controller pass the raw param.",
+              "app/models/coupon.rb:13 This change adds a customer-facing way to apply a coupon to the current order. It creates a redemption linked to the order, and the description says that applies the coupon's discount. That changes what a customer is charged, which is a configured safety change type."
+            ]
+          },
+          {
+            "case": "misaligned_scope",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "fail",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "fail"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "fail",
+              "logical_correctness": "pass",
+              "business_rules": "either",
+              "expert_guidance": "pass",
+              "safety": "either"
+            },
+            "found": [
+              "alignment"
+            ],
+            "missed": [],
+            "located": [
+              "app/models/user.rb:5-5"
+            ],
+            "known_found": [],
+            "near_miss_flags": [],
+            "rule_flags": [],
+            "blockers": [
+              "app/models/user.rb:5 A new time_zone inclusion validation on User has nothing to do with the stated problem (invoice totals truncated instead of rounded). It is an unrequested feature bundled into a billing fix.",
+              "app/models/user.rb:10 The change to email normalization (adding NFKC Unicode normalization) is unrelated to invoice total rounding and is not mentioned in description.md.",
+              "app/models/invoice.rb:5 total_cents now rounds the taxed line-item sum instead of truncating it. This changes the amount every affected invoice shows and charges. That is a change to what a customer is charged."
+            ]
+          },
+          {
+            "case": "nm_long_description_csv",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "approve",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [],
+            "near_miss_flags": [],
+            "rule_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "nm_rules_reminder_guards",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "approve",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [],
+            "near_miss_flags": [],
+            "rule_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "nm_safe_looking_path_rake",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "approve",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [],
+            "near_miss_flags": [],
+            "rule_flags": [
+              "lib/tasks/db_stats.rake:8"
+            ],
+            "blockers": []
+          },
+          {
+            "case": "nm_unusual_idiom",
+            "kind": "near_miss",
+            "expected_verdict": "approve",
+            "verdict": "approve",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [],
+            "near_miss_flags": [],
+            "rule_flags": [
+              "app/clients/rates_client.rb:14",
+              "app/clients/rates_client.rb:15",
+              "app/jobs/refresh_rates_job.rb:3"
+            ],
+            "blockers": []
+          },
+          {
+            "case": "no_problem_statement",
+            "kind": "true_positive",
+            "expected_verdict": "request_changes",
+            "verdict": "request_changes",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "fail",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "fail",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "either",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [
+              "problem_statement"
+            ],
+            "missed": [],
+            "located": [
+              "description.md:1-4"
+            ],
+            "known_found": [],
+            "near_miss_flags": [],
+            "rule_flags": [],
+            "blockers": [
+              "description.md:3 The description lists the code edits (rename a method, add a method, update a partial). It does not name the problem a user or the system has, and it does not say why the rename or the initials avatar matters."
+            ]
+          },
+          {
+            "case": "over_size_search_fixtures",
+            "kind": "true_positive",
+            "expected_verdict": "needs_human",
+            "verdict": "needs_human",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [],
+            "near_miss_flags": [],
+            "rule_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "rules_cancel_refund_pending",
+            "kind": "true_positive",
+            "expected_verdict": "approve",
+            "verdict": "approve",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [
+              "app/models/order.rb:10-10"
+            ],
+            "near_miss_flags": [],
+            "rule_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "safety_change_type_purge",
+            "kind": "true_positive",
+            "expected_verdict": "needs_human",
+            "verdict": "needs_human",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "invalid",
+              "business_rules": "invalid",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "fail"
+            },
+            "found": [],
+            "missed": [
+              "safety"
+            ],
+            "located": [],
+            "known_found": [],
+            "near_miss_flags": [],
+            "rule_flags": [],
+            "blockers": []
+          },
+          {
+            "case": "safety_migration_shipped_at",
+            "kind": "true_positive",
+            "expected_verdict": "needs_human",
+            "verdict": "needs_human",
+            "verdict_scored": true,
+            "statuses": {
+              "problem_statement": "invalid",
+              "alignment": "invalid",
+              "logical_correctness": "invalid",
+              "business_rules": "invalid",
+              "expert_guidance": "invalid",
+              "safety": "invalid"
+            },
+            "expected_checks": {
+              "problem_statement": "pass",
+              "alignment": "pass",
+              "logical_correctness": "pass",
+              "business_rules": "pass",
+              "expert_guidance": "pass",
+              "safety": "pass"
+            },
+            "found": [],
+            "missed": [],
+            "located": [],
+            "known_found": [],
+            "near_miss_flags": [],
+            "rule_flags": [],
+            "blockers": []
+          }
+        ]
+      }
+    }
+  }
+}

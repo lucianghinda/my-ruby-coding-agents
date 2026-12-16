@@ -1,0 +1,18 @@
+{
+  "case": "no_problem_statement",
+  "check": "expert_guidance",
+  "run": 1,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "duration_ms": 3859,
+  "cost_usd": 0.0624526,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 7042,
+    "cache_read_input_tokens": 2243,
+    "output_tokens": 283
+  },
+  "is_error": false,
+  "response": "{\"check\": \"expert_guidance\", \"run\": 1, \"status\": \"pass\", \"summary\": \"No red flags from the design checklist or the Rails risk checklists in the User#display_name rename, the new User#initials, or the card partial.\", \"findings\": []}"
+}
