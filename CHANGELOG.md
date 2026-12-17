@@ -1,5 +1,8 @@
 ## [Unreleased]
 
+- Plugin version: `my-agents` 0.6.4 (the role-based session names, the rule
+  against typing into another tab and the fixes from the first real space,
+  below).
 - Plugin version: `my-agents` 0.6.3 (`add_session.rb` and the next entry).
 - A session with a role other than `principal-dev` is named after the role,
   in `new_space.rb` (roles from the brief) and in `add_session.rb`:
