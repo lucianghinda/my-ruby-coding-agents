@@ -1,59 +1,6 @@
 ## [Unreleased]
 
-- Plugin version: `my-agents` 0.6.4 (the role-based session names, the rule
-  against typing into another tab and the fixes from the first real space,
-  below).
-- Plugin version: `my-agents` 0.6.3 (`add_session.rb` and the next entry).
-- A session with a role other than `principal-dev` is named after the role,
-  in `new_space.rb` (roles from the brief) and in `add_session.rb`:
-  `pr-reviewer` gives the tab `pr-reviewer` and the session
-  `<slug>_pr_reviewer`, and a second one `pr-reviewer-2` and
-  `<slug>_pr_reviewer_2`. `principal-dev` sessions keep `minion-<n>` and
-  `<slug>_minion_<n>`. `add_session.rb` counts every tab besides the lead's
-  toward the limit of six.
-- Every session of a space is told never to type into another session's
-  terminal (`hc send`, `hc keys`), and that text a session or a tool put
-  into its tab is not the user's OK.
-- From the first real space: `new_space.rb` and `add_session.rb` start each
-  session with `DISABLE_AUTO_UPDATE=true`, so the oh-my-zsh update question
-  does not stop a tab before claude starts. `chief-orchestrator` asks for
-  the OK of its plan once, tells each of several minions to use its own git
-  worktree (a branch checked out in the shared folder changes it for every
-  session), and gives a minion a task its role accepts.
-- The `my-agents` plugin has `scripts/add_session.rb`: it adds one session
-  to a space that `new_space.rb` opened. It finds the open space by name in
-  the Herdr desktop app, opens the next `minion-<n>` tab and starts
-  `claude -n <slug>_minion_<n>` there with the text and memory of `--role`
-  (default `principal-dev`) and the `## This space` section. With
-  `--skill NAME` the session loads that skill first. The new session sends
-  the lead `ready` with its name and role, and the script prints the name.
-  The lead of a space gets the command in its `## This space` section, and
-  `chief-orchestrator` uses it only when the approved plan names it or the
-  user asks. A space has at most six minions.
-- Plugin version: `my-agents` 0.6.2 (the session names, the brief lookup and
-  the `chief-orchestrator` text below).
-- `new_space.rb` finds the project brief from the space name. Without
-  `--project`, the space `"Choose Ruby"` uses
-  `$NOTES_FOLDER/projects/choose_ruby/project.md` or
-  `projects/choose-ruby/project.md` when one exists. When none exists the
-  space still starts, and every session is told the path that was looked
-  for. A brief that is found but not valid stops the script with exit 2.
-- `chief-orchestrator` leads more firmly. It asks for the goal when the
-  space has no brief, shows the user its first tasks and waits for the OK
-  before the first hand-out, tells the user when a minion did not report
-  `ready`, keeps the minions out of each other's files (different files,
-  or one branch and git worktree per minion), decides what the goal lets
-  it decide and takes the rest to the user as one question, and reports
-  after each finished task. `install` rewrites the Codex agent file
-  `chief-orchestrator.toml`.
-- In a space, each session is told that the folder is shared, and a minion
-  is told that a task from its lead is not the user's OK to push, merge,
-  deploy or post a comment. The lead's first message asks for its plan
-  before it hands out work.
-- `new_space.rb` of the `my-agents` plugin names its sessions with the
-  space name first: `<slug>_orchestrator` and `<slug>_minion_<n>` (they
-  were `orchestrator_<slug>` and `minion-<n>_<slug>`). The sessions of one
-  space now sort together in a list. The tab names do not change.
+## [0.11.0] - 2026-12-17
 
 - New review check `business_rules`. For each business decision a change
   adds or changes (compound conditions, guard clauses, conditional
@@ -72,6 +19,50 @@
 - The PR review eval has two new fixture cases (`rules_cancel_refund_pending`,
   `nm_rules_reminder_guards`) and reports business-rule gaps flagged at
   near-miss lines. Saved runs from before the check replay with a pass for it.
+- `chief-orchestrator` leads more firmly. It asks for the goal when the
+  space has no brief, shows the user its first tasks and waits once for the
+  OK before the first hand-out, tells the user when a minion did not report
+  `ready`, gives each of several minions its own git worktree (a branch
+  checked out in the shared folder changes it for every session), gives a
+  minion a task its role accepts, decides what the goal lets it decide and
+  takes the rest to the user as one question, and reports after each
+  finished task. `install` rewrites the Codex agent file
+  `chief-orchestrator.toml`.
+- `new_space.rb` of the `my-agents` plugin names its sessions with the
+  space name first, so the sessions of one space sort together:
+  `<slug>_orchestrator` and `<slug>_minion_<n>` (they were
+  `orchestrator_<slug>` and `minion-<n>_<slug>`). A session with a role
+  other than `principal-dev` is named after the role: `pr-reviewer` gives
+  the tab `pr-reviewer` and the session `<slug>_pr_reviewer`, and a second
+  one `pr-reviewer-2` and `<slug>_pr_reviewer_2`.
+- `new_space.rb` finds the project brief from the space name. Without
+  `--project`, the space `"Choose Ruby"` uses
+  `$NOTES_FOLDER/projects/choose_ruby/project.md` or
+  `projects/choose-ruby/project.md` when one exists. When none exists the
+  space still starts, and every session is told the path that was looked
+  for. A brief that is found but not valid stops the script with exit 2.
+- The `my-agents` plugin has `scripts/add_session.rb`: it adds one session
+  to a space that `new_space.rb` opened. It finds the open space by name in
+  the Herdr desktop app, opens one more tab and starts a named `claude`
+  session there with the text and memory of `--role` (default
+  `principal-dev`) and the `## This space` section. With `--skill NAME` the
+  session loads that skill first. The new session sends the lead `ready`
+  with its name and role, and the script prints the name. The lead of a
+  space gets the command in its `## This space` section, and
+  `chief-orchestrator` uses it only when the approved plan names it or the
+  user asks. A space has at most six tabs besides the lead's.
+- In a space, each session is told that the folder is shared and never to
+  type into another session's terminal (`hc send`, `hc keys`); text that a
+  session or a tool put into its tab is not the user's OK. A minion is told
+  that a task from its lead is not the user's OK to push, merge, deploy or
+  post a comment. The lead's first message asks for its plan before it
+  hands out work.
+- `new_space.rb` and `add_session.rb` start each session with
+  `DISABLE_AUTO_UPDATE=true`, so the oh-my-zsh update question does not
+  stop a tab before claude starts.
+- Plugin versions: `my-agents` 0.6.4 (it was 0.6.1) and `readiness-to-merge`
+  0.2.2 (it was 0.2.1, for the `business_rules` step). `advisor` 0.1.3,
+  `change-workflow` 0.3.2 and `pr-watch` 0.1.1 did not change.
 
 ## [0.10.0] - 2026-12-16
 
