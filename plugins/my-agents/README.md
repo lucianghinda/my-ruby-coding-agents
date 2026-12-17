@@ -132,10 +132,10 @@ new_space.rb [--project NAME] [--cwd DIR] [--minions N] [--dry-run] "<space name
 
 | Tab | Session name (`claude -n`) | Role |
 |---|---|---|
-| `orchestrator` | `orchestrator_<slug>` | `chief-orchestrator` |
-| `minion-<n>` | `minion-<n>_<slug>` | `principal-dev`, or the brief's minions |
+| `orchestrator` | `<slug>_orchestrator` | `chief-orchestrator` |
+| `minion-<n>` | `<slug>_minion_<n>` | `principal-dev`, or the brief's minions |
 
-`<slug>` is the space name in snake case: `"Choose Ruby"` gives `orchestrator_choose_ruby`.
+`<slug>` is the space name in snake case: `"Choose Ruby"` gives `choose_ruby_orchestrator`.
 
 Each session starts as `claude -n <name>` in a login shell, so your shell profile (`NOTES_FOLDER`, keys, the Ruby manager) loads as in a new terminal. It gets:
 

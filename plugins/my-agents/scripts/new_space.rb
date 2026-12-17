@@ -9,8 +9,8 @@
 #   new_space.rb [--project NAME] [--cwd DIR] [--minions N] [--dry-run] "<space name>"
 #
 #   tab            claude session (-n)    role
-#   orchestrator   orchestrator_<slug>    chief-orchestrator
-#   minion-<n>     minion-<n>_<slug>      principal-dev, or the brief's minions
+#   orchestrator   <slug>_orchestrator    chief-orchestrator
+#   minion-<n>     <slug>_minion_<n>      principal-dev, or the brief's minions
 #
 # --project NAME reads $NOTES_FOLDER/projects/NAME/project.md, the brief:
 # YAML frontmatter with folder, read, maintain and minions (a list of
@@ -280,9 +280,9 @@ class NewSpace
 
   def build_sessions(roles)
     minions = roles.each_with_index.map do |role, index|
-      { tab: "minion-#{index + 1}", name: "minion-#{index + 1}_#{@slug}", role: role }
+      { tab: "minion-#{index + 1}", name: "#{@slug}_minion_#{index + 1}", role: role }
     end
-    [{ tab: "orchestrator", name: "orchestrator_#{@slug}", role: LEAD_ROLE, lead: true }] + minions
+    [{ tab: "orchestrator", name: "#{@slug}_orchestrator", role: LEAD_ROLE, lead: true }] + minions
   end
 
   def role_text(role)

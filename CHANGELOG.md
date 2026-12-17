@@ -1,5 +1,10 @@
 ## [Unreleased]
 
+- `new_space.rb` of the `my-agents` plugin names its sessions with the
+  space name first: `<slug>_orchestrator` and `<slug>_minion_<n>` (they
+  were `orchestrator_<slug>` and `minion-<n>_<slug>`). The sessions of one
+  space now sort together in a list. The tab names do not change.
+
 - New review check `business_rules`. For each business decision a change
   adds or changes (compound conditions, guard clauses, conditional
   validations, policies, scopes, job guards, side effects), `pr-reviewer`
