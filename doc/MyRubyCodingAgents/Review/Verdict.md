@@ -8,7 +8,8 @@
 Decides the verdict from the bundle and the check results, in code.
 
     request_changes  a blocking finding in problem_statement, alignment,
-                     logical_correctness or expert_guidance, also when
+                     logical_correctness, business_rules or
+                     expert_guidance, also when
                      another result is missing or invalid: a known
                      blocker is never hidden
     needs_human      otherwise, when a result is missing or invalid (fail
