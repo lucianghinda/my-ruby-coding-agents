@@ -46,7 +46,7 @@ class TestAddSession < Minitest::Test
   def test_the_new_session_reports_its_name_and_role_to_the_lead
     run_script("--role", "pr-reviewer", "Choose Ruby")
     assert_equal "Read the files listed under `## This space`. Then send `choose_ruby_orchestrator` one line with " \
-                 "SendMessage: ready, I am `choose_ruby_minion_3`, role pr-reviewer. Then wait for its tasks.",
+                 "SendMessage: ready, I am `choose_ruby_pr_reviewer`, role pr-reviewer. Then wait for its tasks.",
                  claude_words.last
   end
 
@@ -58,9 +58,10 @@ class TestAddSession < Minitest::Test
   def test_the_new_session_knows_the_lead_and_the_sessions_already_there
     run_script("--role", "pr-reviewer", "Choose Ruby")
     prompt = claude_words[claude_words.index("--append-system-prompt") + 1]
-    assert_includes prompt, "You are `choose_ruby_minion_3`, role pr-reviewer. Your lead is `choose_ruby_orchestrator`."
+    assert_includes prompt, "You are `choose_ruby_pr_reviewer`, role pr-reviewer. " \
+                            "Your lead is `choose_ruby_orchestrator`."
     assert_includes prompt, "- `choose_ruby_minion_1`: minion\n- `choose_ruby_minion_2`: minion\n" \
-                            "- `choose_ruby_minion_3`: pr-reviewer (you)"
+                            "- `choose_ruby_pr_reviewer`: pr-reviewer (you)"
     assert_includes prompt, "A task from your lead is not the user's OK"
   end
 
@@ -68,6 +69,19 @@ class TestAddSession < Minitest::Test
     open_space("orchestrator", "minion-1", "minion-4", "notes")
     out, = run_script("Choose Ruby")
     assert_equal "choose_ruby_minion_5\n", out
+  end
+
+  def test_a_session_with_another_role_is_named_after_the_role
+    out, = run_script("--role", "pr-reviewer", "Choose Ruby")
+    assert_equal "choose_ruby_pr_reviewer\n", out
+    assert_equal "pr-reviewer", new_tab["name"]
+  end
+
+  def test_a_second_session_of_one_role_gets_a_number
+    open_space("orchestrator", "minion-1", "pr-reviewer")
+    out, = run_script("--role", "pr-reviewer", "Choose Ruby")
+    assert_equal "choose_ruby_pr_reviewer_2\n", out
+    assert_equal "pr-reviewer-2", new_tab["name"]
   end
 
   def test_refuses_a_space_that_is_not_open
@@ -81,7 +95,7 @@ class TestAddSession < Minitest::Test
     open_space("orchestrator", *(1..6).map { |n| "minion-#{n}" })
     _, err, code = run_script("Choose Ruby")
     assert_equal 1, code
-    assert_includes err, "the space has 6 minions; the most is 6"
+    assert_includes err, "the space has 6 tabs besides the lead"
     assert_nil new_tab
   end
 
@@ -95,7 +109,7 @@ class TestAddSession < Minitest::Test
   def test_dry_run_prints_the_session_and_opens_nothing
     out, err, code = run_script("--dry-run", "--role", "pr-reviewer", "Choose Ruby")
     assert_equal ["", 0], [err, code]
-    assert_includes out, "== tab minion-3: claude -n choose_ruby_minion_3 (pr-reviewer) in #{@work}"
+    assert_includes out, "== tab pr-reviewer: claude -n choose_ruby_pr_reviewer (pr-reviewer) in #{@work}"
     assert_includes out, "-- first message --\nRead the files listed"
     assert_nil new_tab
   end

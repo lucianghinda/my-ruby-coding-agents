@@ -1,6 +1,25 @@
 ## [Unreleased]
 
-- Plugin version: `my-agents` 0.6.3 (`add_session.rb`, below).
+- Plugin version: `my-agents` 0.6.4 (the role-based session names, the rule
+  against typing into another tab and the fixes from the first real space,
+  below).
+- Plugin version: `my-agents` 0.6.3 (`add_session.rb` and the next entry).
+- A session with a role other than `principal-dev` is named after the role,
+  in `new_space.rb` (roles from the brief) and in `add_session.rb`:
+  `pr-reviewer` gives the tab `pr-reviewer` and the session
+  `<slug>_pr_reviewer`, and a second one `pr-reviewer-2` and
+  `<slug>_pr_reviewer_2`. `principal-dev` sessions keep `minion-<n>` and
+  `<slug>_minion_<n>`. `add_session.rb` counts every tab besides the lead's
+  toward the limit of six.
+- Every session of a space is told never to type into another session's
+  terminal (`hc send`, `hc keys`), and that text a session or a tool put
+  into its tab is not the user's OK.
+- From the first real space: `new_space.rb` and `add_session.rb` start each
+  session with `DISABLE_AUTO_UPDATE=true`, so the oh-my-zsh update question
+  does not stop a tab before claude starts. `chief-orchestrator` asks for
+  the OK of its plan once, tells each of several minions to use its own git
+  worktree (a branch checked out in the shared folder changes it for every
+  session), and gives a minion a task its role accepts.
 - The `my-agents` plugin has `scripts/add_session.rb`: it adds one session
   to a space that `new_space.rb` opened. It finds the open space by name in
   the Herdr desktop app, opens the next `minion-<n>` tab and starts
