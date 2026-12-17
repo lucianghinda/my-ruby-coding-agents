@@ -108,6 +108,58 @@ class TestNewSpace < Minitest::Test
     assert_includes minion, "Project notes:\nShip the search page."
   end
 
+  def test_finds_the_brief_under_the_space_name_without_the_project_option
+    write_brief("---\nfolder: #{@work}\n---\nShip the search page.\n")
+    _, err, code = run_script("Demo")
+    assert_equal ["", 0], [err, code]
+    lead = claude_command(tab_args.first)
+    assert_includes lead, "Space: Demo. Project: demo. Folder: #{@work}, shared by every session."
+    assert_includes lead, "Project notes:\nShip the search page."
+    refute_includes lead, "Project brief: none"
+  end
+
+  def test_finds_a_brief_whose_folder_name_uses_hyphens
+    write_brief("Ship the search page.\n", project: "search-page")
+    _, err, code = run_script("--cwd", @work, "Search Page")
+    assert_equal ["", 0], [err, code]
+    assert_includes claude_command(tab_args.first), "Project: search-page."
+  end
+
+  def test_tells_every_session_where_it_looked_when_no_brief_has_the_space_name
+    _, err, code = run_script("--cwd", @work, "--minions", "1", "demo")
+    assert_equal ["", 0], [err, code]
+    tab_args.each do |args|
+      assert_includes claude_command(args), "Project brief: none. Looked for #{@notes}/projects/demo/project.md."
+    end
+  end
+
+  def test_says_nothing_about_a_brief_without_a_notes_folder
+    _, err, code = run_script("--cwd", @work, "demo", env: { "NOTES_FOLDER" => nil })
+    assert_equal ["", 0], [err, code]
+    refute_includes claude_command(tab_args.first), "Project brief"
+  end
+
+  def test_a_broken_brief_under_the_space_name_stops_the_script
+    write_brief("---\nminions: [principal-dev]\n---\n")
+    _, err, code = run_script("--cwd", @work, "demo")
+    assert_equal 2, code
+    assert_includes err, "minions must be a list of {role: <agent name>}"
+    assert_empty calls
+  end
+
+  def test_a_minion_is_told_that_a_task_is_not_the_users_ok
+    run_script("--cwd", @work, "--minions", "1", "demo")
+    lead, minion = tab_args.map { |a| claude_command(a) }
+    assert_includes minion, "A task from your lead is not the user's OK"
+    refute_includes lead, "A task from your lead"
+  end
+
+  def test_the_lead_is_asked_for_its_plan_before_the_first_hand_out
+    run_script("--cwd", @work, "--minions", "1", "demo")
+    words = Shellwords.split(tab_args.first["argv"].last.delete_prefix("exec "))
+    assert_includes words.last, "wait for my OK before you hand out work"
+  end
+
   def test_missing_brief_prints_its_path_and_the_template
     _, err, code = run_script("--project", "demo", "--cwd", @work, "demo")
     assert_equal 2, code
@@ -192,9 +244,9 @@ class TestNewSpace < Minitest::Test
     [out, err, status.exitstatus]
   end
 
-  def write_brief(text)
-    FileUtils.mkdir_p(File.join(@notes, "projects/demo"))
-    File.write(File.join(@notes, "projects/demo/project.md"), text)
+  def write_brief(text, project: "demo")
+    FileUtils.mkdir_p(File.join(@notes, "projects", project))
+    File.write(File.join(@notes, "projects", project, "project.md"), text)
   end
 
   # The herdr-app command of each call: `ls`, or the command after `do`.

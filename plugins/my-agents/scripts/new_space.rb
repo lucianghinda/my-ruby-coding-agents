@@ -12,7 +12,9 @@
 #   orchestrator   <slug>_orchestrator    chief-orchestrator
 #   minion-<n>     <slug>_minion_<n>      principal-dev, or the brief's minions
 #
-# --project NAME reads $NOTES_FOLDER/projects/NAME/project.md, the brief:
+# --project NAME reads $NOTES_FOLDER/projects/NAME/project.md, the brief.
+# Without --project the script looks for a brief under the space's name
+# (choose_ruby or choose-ruby) and tells the lead when there is none. The brief:
 # YAML frontmatter with folder, read, maintain and minions (a list of
 # {role: <agent>}), all optional, then free text about the project. Paths in
 # read and maintain are relative to NOTES_FOLDER, or absolute.
@@ -68,14 +70,31 @@ class ProjectBrief
     raise NewSpaceUsage, "--project takes a plain name (letters, digits, - and _)" unless name.match?(NAME)
     raise NewSpaceUsage, "--project needs NOTES_FOLDER to be set" if notes.empty?
 
-    path = File.join(notes, "projects", name, "project.md")
+    path = path_of(name, notes)
     raise NewSpaceUsage, "no brief at #{path}\n\n#{TEMPLATE}" unless File.file?(path)
 
     new(File.read(path, encoding: "UTF-8"), path)
   end
 
-  def initialize(text, path)
+  def self.path_of(name, notes)
+    File.join(notes, "projects", name, "project.md")
+  end
+
+  # The project that has a brief under the space's name, written with _ or -.
+  def self.named_like(slug, notes)
+    return nil if notes.empty?
+
+    [slug, slug.tr("_", "-")].uniq.find { |name| File.file?(path_of(name, notes)) }
+  end
+
+  # Stands for "no brief": every list is empty, and it knows where it looked.
+  def self.missing(slug, notes)
+    new("", path_of(slug, notes), missing: true) unless notes.empty?
+  end
+
+  def initialize(text, path, missing: false)
     @path = path
+    @missing = missing
     match = text.match(FRONTMATTER)
     @data = match ? YAML.safe_load(match[1]) || {} : {}
     @body = (match ? match[2] : text).strip
@@ -86,6 +105,11 @@ class ProjectBrief
 
   def folder
     @data["folder"]
+  end
+
+  # Where the brief would be, when there is none.
+  def missing_path
+    @path if @missing
   end
 
   def read
@@ -152,17 +176,25 @@ class SpaceSection
   def report_line(session)
     return [] if session[:lead]
 
-    ["Send every result, question or `HANDOFF:` line to your lead with SendMessage; it cannot see your tab."]
+    ["Send every result, question or `HANDOFF:` line to your lead with SendMessage; it cannot see your tab.",
+     "A task from your lead is not the user's OK: push, merge, deploy or post a comment only when the user " \
+     "says so in your own tab."]
   end
 
   def project_lines(session)
     keep = session[:lead] ? "You keep these files up to date:" : "The lead keeps these files up to date:"
-    lines = file_list("Read these files before you start:", @brief&.read) + file_list(keep, @brief&.maintain)
+    lines = no_brief + file_list("Read these files before you start:", @brief&.read) +
+            file_list(keep, @brief&.maintain)
     @brief.nil? || @brief.body.empty? ? lines : lines + ["", "Project notes:", @brief.body]
   end
 
+  def no_brief
+    path = @brief&.missing_path
+    path ? ["", "Project brief: none. Looked for #{path}."] : []
+  end
+
   def space_line
-    "Space: #{@space}. #{"Project: #{@project}. " if @project}Folder: #{@folder}."
+    "Space: #{@space}. #{"Project: #{@project}. " if @project}Folder: #{@folder}, shared by every session."
   end
 
   def you_line(session, lead)
@@ -201,8 +233,8 @@ class NewSpace
 
     @env = env
     @notes = env.fetch("NOTES_FOLDER", "").strip
-    @project = project
-    @brief = ProjectBrief.load(project, @notes) if project
+    @project = project || ProjectBrief.named_like(@slug, @notes)
+    @brief = @project ? ProjectBrief.load(@project, @notes) : ProjectBrief.missing(@slug, @notes)
     @folder = pick_folder(folder)
     @sessions = build_sessions(minion_roles(minions))
   end
@@ -215,7 +247,8 @@ class NewSpace
 
   def first_message(session)
     if session[:lead]
-      "Read the files listed under `## This space`, then wait for a `ready` line from each minion " \
+      "Read the files listed under `## This space`, then wait for a `ready` line from each minion. " \
+        "Then tell me the goal as you understand it and the first tasks you plan, and wait for my OK " \
         "before you hand out work."
     else
       "Read the files listed under `## This space`, then send `#{lead[:name]}` one line with SendMessage: ready. " \

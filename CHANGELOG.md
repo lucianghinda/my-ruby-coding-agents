@@ -1,5 +1,23 @@
 ## [Unreleased]
 
+- `new_space.rb` finds the project brief from the space name. Without
+  `--project`, the space `"Choose Ruby"` uses
+  `$NOTES_FOLDER/projects/choose_ruby/project.md` or
+  `projects/choose-ruby/project.md` when one exists. When none exists the
+  space still starts, and every session is told the path that was looked
+  for. A brief that is found but not valid stops the script with exit 2.
+- `chief-orchestrator` leads more firmly. It asks for the goal when the
+  space has no brief, shows the user its first tasks and waits for the OK
+  before the first hand-out, tells the user when a minion did not report
+  `ready`, keeps the minions out of each other's files (different files,
+  or one branch and git worktree per minion), decides what the goal lets
+  it decide and takes the rest to the user as one question, and reports
+  after each finished task. `install` rewrites the Codex agent file
+  `chief-orchestrator.toml`.
+- In a space, each session is told that the folder is shared, and a minion
+  is told that a task from its lead is not the user's OK to push, merge,
+  deploy or post a comment. The lead's first message asks for its plan
+  before it hands out work.
 - `new_space.rb` of the `my-agents` plugin names its sessions with the
   space name first: `<slug>_orchestrator` and `<slug>_minion_<n>` (they
   were `orchestrator_<slug>` and `minion-<n>_<slug>`). The sessions of one
