@@ -13,6 +13,9 @@ fresh context and told what earlier runs found. The next run is due only when
 the last one found something new.
 
 ## Constants
+### `BUSINESS_RULES` <a id="constant-BUSINESS_RULES"></a> <a id="BUSINESS_RULES-constant"></a>
+Not documented.
+
 ### `LOGIC` <a id="constant-LOGIC"></a> <a id="LOGIC-constant"></a>
 Not documented.
 

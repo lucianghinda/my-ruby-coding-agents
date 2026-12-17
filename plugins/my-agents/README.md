@@ -132,16 +132,16 @@ new_space.rb [--project NAME] [--cwd DIR] [--minions N] [--dry-run] "<space name
 
 | Tab | Session name (`claude -n`) | Role |
 |---|---|---|
-| `orchestrator` | `orchestrator_<slug>` | `chief-orchestrator` |
-| `minion-<n>` | `minion-<n>_<slug>` | `principal-dev`, or the brief's minions |
+| `orchestrator` | `<slug>_orchestrator` | `chief-orchestrator` |
+| `minion-<n>` | `<slug>_minion_<n>` | `principal-dev`, or the brief's minions |
 
-`<slug>` is the space name in snake case: `"Choose Ruby"` gives `orchestrator_choose_ruby`.
+`<slug>` is the space name in snake case: `"Choose Ruby"` gives `choose_ruby_orchestrator`.
 
 Each session starts as `claude -n <name>` in a login shell, so your shell profile (`NOTES_FOLDER`, keys, the Ruby manager) loads as in a new terminal. It gets:
 
 - the role's text with its memory, from `agent_body.rb --with-memory` (see Start a session as one agent). A role this plugin does not have comes from `.claude/agents/<role>.md` in the folder or in your home, without memory. A role found in neither starts with the next part only, and the script prints a warning.
-- a `## This space` section: the space, the project, its own name and role, its lead, every session name with its role, the files to read, the files the lead keeps, and the brief's text. It tells the session to talk only to these names, since `ListAgents` also lists the sessions of other spaces.
-- a first message: a minion reads its files and sends the lead `ready`, and the lead reads its files and waits for those lines. The message is claude's own prompt argument. Herdr's `task` argument would go to the login shell instead, since Herdr adds it to the end of the command.
+- a `## This space` section: the space, the project, its own name and role, its lead, every session name with its role, the files to read, the files the lead keeps, and the brief's text, or the path where the script looked for a brief and found none. A minion is also told that a task from its lead is not your OK to push, merge, deploy or post. It tells the session to talk only to these names, since `ListAgents` also lists the sessions of other spaces.
+- a first message: a minion reads its files and sends the lead `ready`. The lead reads its files, waits for those lines, then tells you the goal as it understands it and the first tasks it plans, and waits for your OK before it hands out work. The message is claude's own prompt argument. Herdr's `task` argument would go to the login shell instead, since Herdr adds it to the end of the command.
 
 ### The project brief
 
@@ -161,7 +161,9 @@ minions:                          # default: two principal-dev
 What the project is, the current goal, rules for it.
 ```
 
-When the file is missing, the script prints its path and this template, and exits 2; it never writes the brief. Without `--project`, every session still gets the session names.
+When the file is missing, the script prints its path and this template, and exits 2; it never writes the brief.
+
+Without `--project`, the script looks for a brief under the space's name: `"Choose Ruby"` finds `projects/choose_ruby/project.md` or `projects/choose-ruby/project.md`. When there is one, the space uses it as if you had named it. When there is none, the space still starts: every session gets the session names and one line with the path the script looked for, and the lead asks you for the goal. A brief that is found but not valid stops the script with exit 2.
 
 The folder is `--cwd`, then the brief's `folder`, then `$DEFAULT_WORK_FOLDER`. `--minions N` (1 to 6) starts N `principal-dev` minions in place of the brief's list. `--dry-run` prints each session's command, its full added prompt and its first message, and starts nothing.
 

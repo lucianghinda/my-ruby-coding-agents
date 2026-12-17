@@ -189,6 +189,7 @@ MyRubyCodingAgents::Review::Run.check,Attribute,MyRubyCodingAgents/Review/Run.md
 MyRubyCodingAgents::Review::Run.number,Attribute,MyRubyCodingAgents/Review/Run.md#attribute-i-number
 MyRubyCodingAgents::Review::Plan,Class,MyRubyCodingAgents/Review/Plan.md
 MyRubyCodingAgents::Review::Plan.LOGIC,Constant,MyRubyCodingAgents/Review/Plan.md#constant-LOGIC
+MyRubyCodingAgents::Review::Plan.BUSINESS_RULES,Constant,MyRubyCodingAgents/Review/Plan.md#constant-BUSINESS_RULES
 MyRubyCodingAgents::Review::Plan.MODEL_CHECKS,Constant,MyRubyCodingAgents/Review/Plan.md#constant-MODEL_CHECKS
 MyRubyCodingAgents::Review::Plan.already_found,Method,MyRubyCodingAgents/Review/Plan.md#method-i-already_found
 MyRubyCodingAgents::Review::Plan.already_found_text,Method,MyRubyCodingAgents/Review/Plan.md#method-i-already_found_text

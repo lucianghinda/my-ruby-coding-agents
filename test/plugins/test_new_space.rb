@@ -50,7 +50,7 @@ class TestNewSpace < Minitest::Test
     assert_equal ["", 0], [err, code]
     assert_equal %w[ls space.new tab.new tab.new space.select tab.select], commands
     assert_equal(%w[orchestrator minion-1 minion-2], tab_args.map { |a| a["tab"] || a["name"] })
-    assert_equal %w[orchestrator_choose_ruby minion-1_choose_ruby minion-2_choose_ruby], claude_names
+    assert_equal %w[choose_ruby_orchestrator choose_ruby_minion_1 choose_ruby_minion_2], claude_names
   end
 
   def test_minion_tabs_join_the_new_space_in_the_same_folder
@@ -62,11 +62,11 @@ class TestNewSpace < Minitest::Test
   def test_every_session_gets_the_roster_and_its_lead
     run_script("--cwd", @work, "--minions", "1", "demo")
     lead, minion = tab_args.map { |a| claude_command(a) }
-    roster = "- `orchestrator_demo`: chief-orchestrator (lead"
+    roster = "- `demo_orchestrator`: chief-orchestrator (lead"
     [lead, minion].each { |text| assert_includes text, roster }
-    assert_includes lead, "You are `orchestrator_demo`, role chief-orchestrator. You are the lead."
-    assert_includes minion, "You are `minion-1_demo`, role principal-dev. Your lead is `orchestrator_demo`."
-    assert_includes minion, "- `minion-1_demo`: principal-dev (you)"
+    assert_includes lead, "You are `demo_orchestrator`, role chief-orchestrator. You are the lead."
+    assert_includes minion, "You are `demo_minion_1`, role principal-dev. Your lead is `demo_orchestrator`."
+    assert_includes minion, "- `demo_minion_1`: principal-dev (you)"
     assert_includes lead, "You lead one project space"
     assert_includes minion, "You own one change from the request to the hand-off"
   end
@@ -83,7 +83,7 @@ class TestNewSpace < Minitest::Test
     run_script("--cwd", @work, "--minions", "1", "demo")
     lead, minion = tab_args.map { |a| Shellwords.split(a["argv"].last.delete_prefix("exec ")).last }
     assert_match(/\ARead the files listed under `## This space`, then wait for a `ready` line/, lead)
-    assert_includes minion, "send `orchestrator_demo` one line with SendMessage: ready"
+    assert_includes minion, "send `demo_orchestrator` one line with SendMessage: ready"
   end
 
   def test_project_brief_sets_folder_minions_and_files # rubocop:disable Metrics/MethodLength
@@ -101,11 +101,63 @@ class TestNewSpace < Minitest::Test
     assert_equal ["", 0], [err, code]
     lead, minion = tab_args.map { |a| claude_command(a) }
     assert_equal @work, tab_args.first["folder"]
-    assert_includes minion, "- `minion-1_demo`: pr-reviewer (you)"
+    assert_includes minion, "- `demo_minion_1`: pr-reviewer (you)"
     assert_includes lead, "You keep these files up to date:\n- #{@notes}/projects/demo/status.md"
     assert_includes minion, "The lead keeps these files up to date:\n- #{@notes}/projects/demo/status.md"
     assert_includes minion, "Read these files before you start:\n- #{@notes}/projects/demo/decisions.md"
     assert_includes minion, "Project notes:\nShip the search page."
+  end
+
+  def test_finds_the_brief_under_the_space_name_without_the_project_option
+    write_brief("---\nfolder: #{@work}\n---\nShip the search page.\n")
+    _, err, code = run_script("Demo")
+    assert_equal ["", 0], [err, code]
+    lead = claude_command(tab_args.first)
+    assert_includes lead, "Space: Demo. Project: demo. Folder: #{@work}, shared by every session."
+    assert_includes lead, "Project notes:\nShip the search page."
+    refute_includes lead, "Project brief: none"
+  end
+
+  def test_finds_a_brief_whose_folder_name_uses_hyphens
+    write_brief("Ship the search page.\n", project: "search-page")
+    _, err, code = run_script("--cwd", @work, "Search Page")
+    assert_equal ["", 0], [err, code]
+    assert_includes claude_command(tab_args.first), "Project: search-page."
+  end
+
+  def test_tells_every_session_where_it_looked_when_no_brief_has_the_space_name
+    _, err, code = run_script("--cwd", @work, "--minions", "1", "demo")
+    assert_equal ["", 0], [err, code]
+    tab_args.each do |args|
+      assert_includes claude_command(args), "Project brief: none. Looked for #{@notes}/projects/demo/project.md."
+    end
+  end
+
+  def test_says_nothing_about_a_brief_without_a_notes_folder
+    _, err, code = run_script("--cwd", @work, "demo", env: { "NOTES_FOLDER" => nil })
+    assert_equal ["", 0], [err, code]
+    refute_includes claude_command(tab_args.first), "Project brief"
+  end
+
+  def test_a_broken_brief_under_the_space_name_stops_the_script
+    write_brief("---\nminions: [principal-dev]\n---\n")
+    _, err, code = run_script("--cwd", @work, "demo")
+    assert_equal 2, code
+    assert_includes err, "minions must be a list of {role: <agent name>}"
+    assert_empty calls
+  end
+
+  def test_a_minion_is_told_that_a_task_is_not_the_users_ok
+    run_script("--cwd", @work, "--minions", "1", "demo")
+    lead, minion = tab_args.map { |a| claude_command(a) }
+    assert_includes minion, "A task from your lead is not the user's OK"
+    refute_includes lead, "A task from your lead"
+  end
+
+  def test_the_lead_is_asked_for_its_plan_before_the_first_hand_out
+    run_script("--cwd", @work, "--minions", "1", "demo")
+    words = Shellwords.split(tab_args.first["argv"].last.delete_prefix("exec "))
+    assert_includes words.last, "wait for my OK before you hand out work"
   end
 
   def test_missing_brief_prints_its_path_and_the_template
@@ -165,8 +217,8 @@ class TestNewSpace < Minitest::Test
   def test_dry_run_prints_each_session_and_calls_nothing
     out, err, code = run_script("--cwd", @work, "--minions", "1", "--dry-run", "demo")
     assert_equal ["", 0], [err, code]
-    assert_includes out, "== tab orchestrator: claude -n orchestrator_demo (chief-orchestrator) in #{@work}"
-    assert_includes out, "== tab minion-1: claude -n minion-1_demo (principal-dev)"
+    assert_includes out, "== tab orchestrator: claude -n demo_orchestrator (chief-orchestrator) in #{@work}"
+    assert_includes out, "== tab minion-1: claude -n demo_minion_1 (principal-dev)"
     assert_includes out, "-- first message --"
     refute File.exist?(File.join(@bin, "calls.jsonl"))
   end
@@ -192,9 +244,9 @@ class TestNewSpace < Minitest::Test
     [out, err, status.exitstatus]
   end
 
-  def write_brief(text)
-    FileUtils.mkdir_p(File.join(@notes, "projects/demo"))
-    File.write(File.join(@notes, "projects/demo/project.md"), text)
+  def write_brief(text, project: "demo")
+    FileUtils.mkdir_p(File.join(@notes, "projects", project))
+    File.write(File.join(@notes, "projects", project, "project.md"), text)
   end
 
   # The herdr-app command of each call: `ls`, or the command after `do`.
