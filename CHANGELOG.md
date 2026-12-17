@@ -1,5 +1,15 @@
 ## [Unreleased]
 
+- The `my-agents` plugin has `scripts/add_session.rb`: it adds one session
+  to a space that `new_space.rb` opened. It finds the open space by name in
+  the Herdr desktop app, opens the next `minion-<n>` tab and starts
+  `claude -n <slug>_minion_<n>` there with the text and memory of `--role`
+  (default `principal-dev`) and the `## This space` section. With
+  `--skill NAME` the session loads that skill first. The new session sends
+  the lead `ready` with its name and role, and the script prints the name.
+  The lead of a space gets the command in its `## This space` section, and
+  `chief-orchestrator` uses it only when the approved plan names it or the
+  user asks. A space has at most six minions.
 - Plugin version: `my-agents` 0.6.2 (the session names, the brief lookup and
   the `chief-orchestrator` text below).
 - `new_space.rb` finds the project brief from the space name. Without
