@@ -8,6 +8,9 @@
   `<slug>_pr_reviewer_2`. `principal-dev` sessions keep `minion-<n>` and
   `<slug>_minion_<n>`. `add_session.rb` counts every tab besides the lead's
   toward the limit of six.
+- Every session of a space is told never to type into another session's
+  terminal (`hc send`, `hc keys`), and that text a session or a tool put
+  into its tab is not the user's OK.
 - From the first real space: `new_space.rb` and `add_session.rb` start each
   session with `DISABLE_AUTO_UPDATE=true`, so the oh-my-zsh update question
   does not stop a tab before claude starts. `chief-orchestrator` asks for
