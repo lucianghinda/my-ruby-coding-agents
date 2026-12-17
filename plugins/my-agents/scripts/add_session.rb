@@ -7,8 +7,11 @@
 #   add_session.rb [--role AGENT] [--skill NAME] [--dry-run] "<space name>"
 #
 # It finds the open space by its name in the Herdr desktop app, opens one
-# more tab there (minion-<n>, the next free number) and starts
-# `claude -n <slug>_minion_<n>` in the space's folder. The new session gets
+# more tab there and starts a named claude session in the space's folder.
+# The tab and the session are named after the role: pr-reviewer gives the tab
+# pr-reviewer and the session <slug>_pr_reviewer (pr-reviewer-2 for a second
+# one). The default role keeps the minion numbers: minion-<n> and
+# <slug>_minion_<n>, with the number after the highest. The new session gets
 # the role's text with its memory, the `## This space` section with every
 # session name, and a first message: read its files, load the skill when
 # --skill names one, then send the lead `ready` with its own name and role.
@@ -17,7 +20,8 @@
 # --skill NAME   a skill the session loads before it reports ready
 # --dry-run      print the session as it would start; open nothing
 #
-# Prints the new session's name. A space has at most six minions.
+# Prints the new session's name. A space has at most six tabs besides the
+# lead's; every such tab counts, also one you opened yourself.
 # Exit codes: 0 done, 1 Herdr failed or the space is not open or full, 2 usage.
 # Standard library only; runs on Ruby 2.6 and later.
 
@@ -25,7 +29,6 @@ require_relative "new_space"
 
 # One more session for a space that is already open.
 class AddSession
-  MINION_TAB = /\Aminion-(\d+)\z/.freeze
   SKILL = /\A[a-z0-9][a-z0-9:_-]*\z/i.freeze
   EXISTING = "minion"
 
@@ -41,7 +44,7 @@ class AddSession
     @skill = skill
     @found = app.space_named(space) || raise(NewSpaceFailed, "no open space is named #{space.inspect}")
     @space = NewSpace.new(space: space, folder: @found["folder"], env: env, minions: 1)
-    @space.minions = minions_with(role)
+    @space.tabs = tabs_with(role)
     @session = @space.sessions.last
   end
 
@@ -66,14 +69,14 @@ class AddSession
 
   private
 
-  # The minions already in the space, by tab number, plus the new one.
-  def minions_with(role)
-    numbers = @found.fetch("tabs", []).map { |tab| tab["name"].to_s[MINION_TAB, 1] }.compact.map(&:to_i)
-    if numbers.length >= NewSpace::MAX_MINIONS
-      raise NewSpaceFailed, "the space has #{numbers.length} minions; the most is #{NewSpace::MAX_MINIONS}"
+  # The tabs already in the space but the lead's, then the new one.
+  def tabs_with(role)
+    tabs = @found.fetch("tabs", []).map { |tab| tab["name"].to_s } - [NewSpace::LEAD_TAB]
+    if tabs.length >= NewSpace::MAX_MINIONS
+      raise NewSpaceFailed, "the space has #{tabs.length} tabs besides the lead's; the most is #{NewSpace::MAX_MINIONS}"
     end
 
-    numbers.to_h { |number| [number, EXISTING] }.merge((numbers.max || 0) + 1 => role)
+    tabs.to_h { |tab| [tab, EXISTING] }.merge(NewSpace.next_tab(role, tabs) => role)
   end
 end
 

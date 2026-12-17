@@ -133,7 +133,8 @@ new_space.rb [--project NAME] [--cwd DIR] [--minions N] [--dry-run] "<space name
 | Tab | Session name (`claude -n`) | Role |
 |---|---|---|
 | `orchestrator` | `<slug>_orchestrator` | `chief-orchestrator` |
-| `minion-<n>` | `<slug>_minion_<n>` | `principal-dev`, or the brief's minions |
+| `minion-<n>` | `<slug>_minion_<n>` | `principal-dev` |
+| `<role>` | `<slug>_<role>` | another role from the brief: `pr-reviewer` gives the tab `pr-reviewer` and the session `<slug>_pr_reviewer` (`pr-reviewer-2` for a second one) |
 
 `<slug>` is the space name in snake case: `"Choose Ruby"` gives `choose_ruby_orchestrator`.
 
@@ -175,9 +176,9 @@ The folder is `--cwd`, then the brief's `folder`, then `$DEFAULT_WORK_FOLDER`. `
 add_session.rb [--role AGENT] [--skill NAME] [--dry-run] "<space name>"
 ```
 
-The script finds the open space by its name, opens the next tab (`minion-3` after `minion-2`; after the highest number when a tab was closed) and starts `claude -n <slug>_minion_<n>` in the folder of the space. The new session gets the text and memory of `--role` (default `principal-dev`), the `## This space` section, and a first message: read its files, load the skill of `--skill` when you gave one, then send the lead `ready, I am <name>, role <role>`. The script prints the new session name, so the lead knows it before the `ready` line arrives.
+The script finds the open space by its name, opens one more tab and starts a named `claude` session in the folder of the space. The tab and the session are named after the role: `--role pr-reviewer` gives the tab `pr-reviewer` and the session `<slug>_pr_reviewer`, and a second one gives `pr-reviewer-2` and `<slug>_pr_reviewer_2`. The default role keeps the minion numbers: `minion-3` after `minion-2`, and the number after the highest when a tab was closed. The new session gets the text and memory of `--role` (default `principal-dev`), the `## This space` section, and a first message: read its files, load the skill of `--skill` when you gave one, then send the lead `ready, I am <name>, role <role>`. The script prints the new session name, so the lead knows it before the `ready` line arrives.
 
-The sessions that were already in the space are not told about the new one; the lead is, and it hands out the work. A session that was there before shows in the new one with the role `minion`, because Herdr knows the tabs and not their roles. The script refuses a space that is not open and a seventh minion, both with exit 1. `chief-orchestrator` adds a session only when the plan you approved names it or you ask for it, since each session costs you money.
+The sessions that were already in the space are not told about the new one; the lead is, and it hands out the work. A session that was there before shows in the new one with the role `minion`, because Herdr knows the tabs and not their roles. The script refuses a space that is not open, and a space that already has six tabs besides the lead's, both with exit 1. Every such tab counts, also one you opened yourself, and each shows in the new session's list. `chief-orchestrator` adds a session only when the plan you approved names it or you ask for it, since each session costs you money.
 
 ### Running it
 

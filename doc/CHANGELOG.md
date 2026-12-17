@@ -1,6 +1,13 @@
 ## [Unreleased]
 
 - Plugin version: `my-agents` 0.6.3 (`add_session.rb` and the next entry).
+- A session with a role other than `principal-dev` is named after the role,
+  in `new_space.rb` (roles from the brief) and in `add_session.rb`:
+  `pr-reviewer` gives the tab `pr-reviewer` and the session
+  `<slug>_pr_reviewer`, and a second one `pr-reviewer-2` and
+  `<slug>_pr_reviewer_2`. `principal-dev` sessions keep `minion-<n>` and
+  `<slug>_minion_<n>`. `add_session.rb` counts every tab besides the lead's
+  toward the limit of six.
 - From the first real space: `new_space.rb` and `add_session.rb` start each
   session with `DISABLE_AUTO_UPDATE=true`, so the oh-my-zsh update question
   does not stop a tab before claude starts. `chief-orchestrator` asks for

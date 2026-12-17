@@ -101,7 +101,7 @@ class TestNewSpace < Minitest::Test
     assert_equal ["", 0], [err, code]
     lead, minion = tab_args.map { |a| claude_command(a) }
     assert_equal @work, tab_args.first["folder"]
-    assert_includes minion, "- `demo_minion_1`: pr-reviewer (you)"
+    assert_includes minion, "- `demo_pr_reviewer`: pr-reviewer (you)"
     assert_includes lead, "You keep these files up to date:\n- #{@notes}/projects/demo/status.md"
     assert_includes minion, "The lead keeps these files up to date:\n- #{@notes}/projects/demo/status.md"
     assert_includes minion, "Read these files before you start:\n- #{@notes}/projects/demo/decisions.md"
