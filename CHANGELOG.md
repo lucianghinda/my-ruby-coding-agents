@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- Plugin version: `my-agents` 0.6.2 (the session names, the brief lookup and
+  the `chief-orchestrator` text below).
 - `new_space.rb` finds the project brief from the space name. Without
   `--project`, the space `"Choose Ruby"` uses
   `$NOTES_FOLDER/projects/choose_ruby/project.md` or
