@@ -150,6 +150,7 @@ end
 # The `## This space` section of one session's prompt: who is in the space,
 # who leads it, and the project's files and notes.
 class SpaceSection
+  ADD_SCRIPT = File.expand_path("add_session.rb", __dir__)
   MESSAGING = [
     "Talk only to the sessions listed here. Other sessions in ListAgents belong to other spaces.",
     'If SendMessage or ListAgents is not in your tools, load them first: ToolSearch "select:SendMessage,ListAgents".'
@@ -174,7 +175,7 @@ class SpaceSection
 
   # The lead cannot see a minion's tab, only what the minion sends.
   def report_line(session)
-    return [] if session[:lead]
+    return add_lines if session[:lead]
 
     ["Send every result, question or `HANDOFF:` line to your lead with SendMessage; it cannot see your tab.",
      "A task from your lead is not the user's OK: push, merge, deploy or post a comment only when the user " \
@@ -186,6 +187,13 @@ class SpaceSection
     lines = no_brief + file_list("Read these files before you start:", @brief&.read) +
             file_list(keep, @brief&.maintain)
     @brief.nil? || @brief.body.empty? ? lines : lines + ["", "Project notes:", @brief.body]
+  end
+
+  def add_lines
+    command = Shellwords.join(["ruby", ADD_SCRIPT, "--role", "ROLE", @space])
+    ["To add a session to this space, run `#{command}` with an agent name as ROLE " \
+     "(add `--skill NAME` to have it load a skill first). It opens a tab, prints the new session's name, " \
+     "and that session sends you `ready` with its name."]
   end
 
   def no_brief
@@ -224,7 +232,7 @@ class NewSpace
   MINION_ROLE = "principal-dev"
   MAX_MINIONS = 6
 
-  attr_reader :sessions
+  attr_reader :sessions, :folder
 
   def initialize(space:, folder:, env:, project: nil, minions: nil)
     @space = space
@@ -256,8 +264,8 @@ class NewSpace
     end
   end
 
-  def claude_argv(session)
-    claude = ["claude", "-n", session[:name], "--append-system-prompt", prompt(session), first_message(session)]
+  def claude_argv(session, message = first_message(session))
+    claude = ["claude", "-n", session[:name], "--append-system-prompt", prompt(session), message]
     [@env.fetch("SHELL", "/bin/zsh"), "-lic", "exec #{Shellwords.join(claude)}"]
   end
 
@@ -268,6 +276,12 @@ class NewSpace
     end
     app.run("space.select", id: space_id)
     app.run("tab.select", index: 1)
+  end
+
+  # For a space that is already open: its minions by number, e.g. { 1 => "minion", 3 => "pr-reviewer" }.
+  # Returns the session with the highest number.
+  def minions=(roles_by_number)
+    @sessions = [sessions.first] + roles_by_number.sort.map { |number, role| minion(number, role) }
   end
 
   # What --dry-run prints: each session as it would start.
@@ -312,10 +326,12 @@ class NewSpace
   end
 
   def build_sessions(roles)
-    minions = roles.each_with_index.map do |role, index|
-      { tab: "minion-#{index + 1}", name: "#{@slug}_minion_#{index + 1}", role: role }
-    end
+    minions = roles.each_with_index.map { |role, index| minion(index + 1, role) }
     [{ tab: "orchestrator", name: "#{@slug}_orchestrator", role: LEAD_ROLE, lead: true }] + minions
+  end
+
+  def minion(number, role)
+    { tab: "minion-#{number}", name: "#{@slug}_minion_#{number}", role: role }
   end
 
   def role_text(role)

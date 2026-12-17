@@ -167,6 +167,18 @@ Without `--project`, the script looks for a brief under the space's name: `"Choo
 
 The folder is `--cwd`, then the brief's `folder`, then `$DEFAULT_WORK_FOLDER`. `--minions N` (1 to 6) starts N `principal-dev` minions in place of the brief's list. `--dry-run` prints each session's command, its full added prompt and its first message, and starts nothing.
 
+### Add a session to an open space
+
+`scripts/add_session.rb` adds one more session to a space that is already open. The lead runs it: its `## This space` section has the command with the script path.
+
+```sh
+add_session.rb [--role AGENT] [--skill NAME] [--dry-run] "<space name>"
+```
+
+The script finds the open space by its name, opens the next tab (`minion-3` after `minion-2`; after the highest number when a tab was closed) and starts `claude -n <slug>_minion_<n>` in the folder of the space. The new session gets the text and memory of `--role` (default `principal-dev`), the `## This space` section, and a first message: read its files, load the skill of `--skill` when you gave one, then send the lead `ready, I am <name>, role <role>`. The script prints the new session name, so the lead knows it before the `ready` line arrives.
+
+The sessions that were already in the space are not told about the new one; the lead is, and it hands out the work. A session that was there before shows in the new one with the role `minion`, because Herdr knows the tabs and not their roles. The script refuses a space that is not open and a seventh minion, both with exit 1. `chief-orchestrator` adds a session only when the plan you approved names it or you ask for it, since each session costs you money.
+
 ### Running it
 
 The script finds the app through `$HERDR_APP`, then `herdr-app` on your `PATH`, then `/Applications/Herdr.app`, and needs the Herdr window open. It refuses a space name that already exists. In a folder Claude Code does not trust yet, every tab first stops at Claude Code's trust question; answer it in each tab, or start the space in a folder you already opened with Claude Code. Closing a space in Herdr ends its sessions.
