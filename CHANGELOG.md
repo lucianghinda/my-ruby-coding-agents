@@ -1,6 +1,12 @@
 ## [Unreleased]
 
-- Plugin version: `my-agents` 0.6.3 (`add_session.rb`, below).
+- Plugin version: `my-agents` 0.6.3 (`add_session.rb` and the next entry).
+- From the first real space: `new_space.rb` and `add_session.rb` start each
+  session with `DISABLE_AUTO_UPDATE=true`, so the oh-my-zsh update question
+  does not stop a tab before claude starts. `chief-orchestrator` asks for
+  the OK of its plan once, tells each of several minions to use its own git
+  worktree (a branch checked out in the shared folder changes it for every
+  session), and gives a minion a task its role accepts.
 - The `my-agents` plugin has `scripts/add_session.rb`: it adds one session
   to a space that `new_space.rb` opened. It finds the open space by name in
   the Herdr desktop app, opens the next `minion-<n>` tab and starts

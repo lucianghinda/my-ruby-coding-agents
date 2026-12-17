@@ -231,6 +231,8 @@ class NewSpace
   LEAD_ROLE = "chief-orchestrator"
   MINION_ROLE = "principal-dev"
   MAX_MINIONS = 6
+  # A question from the shell profile would stop the tab before claude starts.
+  QUIET_PROFILE = ["DISABLE_AUTO_UPDATE=true"].freeze
 
   attr_reader :sessions, :folder
 
@@ -266,7 +268,7 @@ class NewSpace
 
   def claude_argv(session, message = first_message(session))
     claude = ["claude", "-n", session[:name], "--append-system-prompt", prompt(session), message]
-    [@env.fetch("SHELL", "/bin/zsh"), "-lic", "exec #{Shellwords.join(claude)}"]
+    ["/usr/bin/env", *QUIET_PROFILE, @env.fetch("SHELL", "/bin/zsh"), "-lic", "exec #{Shellwords.join(claude)}"]
   end
 
   def start(app)

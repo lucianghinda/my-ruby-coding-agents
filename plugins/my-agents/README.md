@@ -137,7 +137,7 @@ new_space.rb [--project NAME] [--cwd DIR] [--minions N] [--dry-run] "<space name
 
 `<slug>` is the space name in snake case: `"Choose Ruby"` gives `choose_ruby_orchestrator`.
 
-Each session starts as `claude -n <name>` in a login shell, so your shell profile (`NOTES_FOLDER`, keys, the Ruby manager) loads as in a new terminal. It gets:
+Each session starts as `claude -n <name>` in a login shell, so your shell profile (`NOTES_FOLDER`, keys, the Ruby manager) loads as in a new terminal. A question from the profile stops the tab before claude starts; the script sets `DISABLE_AUTO_UPDATE=true` so oh-my-zsh does not ask about an update, and any other question you answer in the tab. It gets:
 
 - the role's text with its memory, from `agent_body.rb --with-memory` (see Start a session as one agent). A role this plugin does not have comes from `.claude/agents/<role>.md` in the folder or in your home, without memory. A role found in neither starts with the next part only, and the script prints a warning.
 - a `## This space` section: the space, the project, its own name and role, its lead, every session name with its role, the files to read, the files the lead keeps, and the brief's text, or the path where the script looked for a brief and found none. A minion is also told that a task from its lead is not your OK to push, merge, deploy or post. It tells the session to talk only to these names, since `ListAgents` also lists the sessions of other spaces.
