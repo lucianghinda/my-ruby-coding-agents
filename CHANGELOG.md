@@ -8,6 +8,10 @@
   as, from the plugin, the folder and `~/.claude/agents`. The lead of a new
   space gets the command, and `chief-orchestrator` uses it to choose a role.
   `install` rewrites the Codex agent file `chief-orchestrator.toml`.
+- The lead of a space counts every session of the space as its minion, also
+  one with another role and one it did not open. It reads the live list
+  (every session whose name starts with `<slug>_`); before, it knew only the
+  sessions from its start and the ones it added itself.
 - `add_session.rb` refuses an agent that does not exist (exit 2). Before, it
   opened a session without the role's instructions.
 - `add_session.rb` names a session in a tab like `principal dev` with `_`

@@ -175,6 +175,10 @@ class TestAddSession < Minitest::Test
     out, = Open3.capture3(env, RbConfig.ruby, script, "--dry-run", "--cwd", @work, "--minions", "1", "Choose Ruby")
     lead, minion = out.split("== tab minion-1")
     assert_includes lead, "To add a session to this space, run `ruby #{SCRIPT} --role ROLE Choose\\ Ruby`"
+    assert_includes lead, "Every session of this space but you is your minion, whatever its role or name."
+    assert_includes lead, "whose name starts with `choose_ruby_` is in this space, also one added later"
+    assert_includes minion, "whose name starts with `choose_ruby_` is in this space"
+    refute_includes minion, "is your minion"
     assert_includes lead, "run `ruby #{SCRIPT} --list-agents #{@work}`"
     refute_includes minion, "To add a session"
   end
