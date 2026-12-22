@@ -1,5 +1,11 @@
 ## [Unreleased]
 
+- The sessions that `new_space.rb` and `add_session.rb` open show in Herdr's
+  agents list also when your Claude Code settings have
+  `CLAUDE_CODE_DISABLE_TERMINAL_TITLE`, which turns off the status report
+  that list reads. Their terminal title is the session name.
+- Plugin version: `my-agents` 0.6.6 (it was 0.6.5).
+
 ## [0.12.0] - 2026-12-22
 
 - The `my-agents` plugin has the skill `/my-agents:add-minion <agent>`: it

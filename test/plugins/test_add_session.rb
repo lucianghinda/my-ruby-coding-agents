@@ -43,6 +43,14 @@ class TestAddSession < Minitest::Test
     assert_equal %w[claude -n choose_ruby_minion_3], claude_words.first(3)
   end
 
+  # Without it, a user who set CLAUDE_CODE_DISABLE_TERMINAL_TITLE does not see
+  # the session in Herdr's agents list.
+  def test_the_new_session_reports_its_status_to_herdr
+    run_script("Choose Ruby")
+    settings = JSON.parse(claude_words[claude_words.index("--settings") + 1])
+    assert_equal({ "env" => { "CLAUDE_CODE_DISABLE_TERMINAL_TITLE" => "0" } }, settings)
+  end
+
   def test_the_new_session_reports_its_name_and_role_to_the_lead
     run_script("--role", "pr-reviewer", "Choose Ruby")
     assert_equal "Read the files listed under `## This space`. Then send `choose_ruby_orchestrator` one line with " \
