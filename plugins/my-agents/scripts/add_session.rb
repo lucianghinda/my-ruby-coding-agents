@@ -2,9 +2,11 @@
 # frozen_string_literal: true
 
 # Adds one Claude session to a space that new_space.rb opened. The lead of
-# the space runs it; the command is in its `## This space` section.
+# the space runs it; the command is in its `## This space` section. In any
+# session the user can run it with /my-agents:add-minion.
 #
 #   add_session.rb [--role AGENT] [--skill NAME] [--dry-run] "<space name>"
+#   add_session.rb --list-agents [DIR]
 #
 # It finds the open space by its name in the Herdr desktop app, opens one
 # more tab there and starts a named claude session in the space's folder.
@@ -19,10 +21,14 @@
 # --role AGENT   the agent whose text the session gets (default principal-dev)
 # --skill NAME   a skill the session loads before it reports ready
 # --dry-run      print the session as it would start; open nothing
+# --list-agents  print the agents --role takes, one per line with what each is
+#                for: the plugin's, those in DIR/.claude/agents (default: the
+#                current folder) and those in ~/.claude/agents. Needs no Herdr.
 #
 # Prints the new session's name. A space has at most six tabs besides the
 # lead's; every such tab counts, also one you opened yourself.
-# Exit codes: 0 done, 1 Herdr failed or the space is not open or full, 2 usage.
+# Exit codes: 0 done, 1 Herdr failed or the space is not open or full, 2 usage
+# or an agent that does not exist.
 # Standard library only; runs on Ruby 2.6 and later.
 
 require_relative "new_space"
@@ -35,15 +41,12 @@ class AddSession
   attr_reader :session
 
   def initialize(space:, role:, env:, app:, skill: nil)
-    raise NewSpaceUsage, "--role takes an agent name (letters, digits, - and _)" unless role.match?(ProjectBrief::NAME)
-    if skill && !skill.match?(SKILL)
-      raise NewSpaceUsage, "--skill takes a skill name, like pr-review or my-agents:pr-review"
-    end
-
+    check_names(role, skill)
     @app = app
     @skill = skill
     @found = app.space_named(space) || raise(NewSpaceFailed, "no open space is named #{space.inspect}")
     @space = NewSpace.new(space: space, folder: @found["folder"], env: env, minions: 1)
+    check_agent(role, env)
     @space.tabs = tabs_with(role)
     @session = @space.sessions.last
   end
@@ -69,6 +72,21 @@ class AddSession
 
   private
 
+  def check_names(role, skill)
+    raise NewSpaceUsage, "--role takes an agent name (letters, digits, - and _)" unless role.match?(ProjectBrief::NAME)
+    return if skill.nil? || skill.match?(SKILL)
+
+    raise NewSpaceUsage, "--skill takes a skill name, like pr-review or my-agents:pr-review"
+  end
+
+  # A session without its role's text costs the same and does the wrong job.
+  def check_agent(role, env)
+    agents = SpaceAgents.new(@space.folder)
+    return if agents.text(role, env)
+
+    raise NewSpaceUsage, "no agent named #{role}. Agents: #{agents.names.join(", ")}"
+  end
+
   # The tabs already in the space but the lead's, then the new one.
   def tabs_with(role)
     tabs = @found.fetch("tabs", []).map { |tab| tab["name"].to_s } - [NewSpace::LEAD_TAB]
@@ -83,13 +101,22 @@ end
 if $PROGRAM_NAME == __FILE__
   options = { role: NewSpace::MINION_ROLE }
   parser = OptionParser.new do |o|
-    o.banner = 'Usage: add_session.rb [--role AGENT] [--skill NAME] [--dry-run] "<space name>"'
+    o.banner = 'Usage: add_session.rb [--role AGENT] [--skill NAME] [--dry-run] "<space name>"' \
+               "\n       add_session.rb --list-agents [DIR]"
     o.on("--role AGENT") { |v| options[:role] = v }
     o.on("--skill NAME") { |v| options[:skill] = v }
     o.on("--dry-run") { options[:dry_run] = true }
+    o.on("--list-agents [DIR]") { |v| options[:list] = File.expand_path(v || Dir.pwd) }
   end
   begin
     parser.parse!
+    if options[:list]
+      raise NewSpaceUsage, "no such directory: #{options[:list]}" unless Dir.exist?(options[:list])
+
+      puts SpaceAgents.new(options[:list]).list
+      exit
+    end
+
     name = ARGV.join(" ").strip
     raise NewSpaceUsage, "name the space" if name.empty?
 

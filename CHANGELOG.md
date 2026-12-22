@@ -1,5 +1,25 @@
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-22
+
+- The `my-agents` plugin has the skill `/my-agents:add-minion <agent>`: it
+  opens one more session with that agent in an open Herdr space, the
+  current one unless you name another. `/my-agents:add-minion list` shows the
+  agents. Only the user starts it.
+- `add_session.rb --list-agents [DIR]` lists the agents a session can start
+  as, from the plugin, the folder and `~/.claude/agents`. The lead of a new
+  space gets the command, and `chief-orchestrator` uses it to choose a role.
+  `install` rewrites the Codex agent file `chief-orchestrator.toml`.
+- The lead of a space counts every session of the space as its minion, also
+  one with another role and one it did not open. It reads the live list
+  (every session whose name starts with `<slug>_`); before, it knew only the
+  sessions from its start and the ones it added itself.
+- `add_session.rb` refuses an agent that does not exist (exit 2). Before, it
+  opened a session without the role's instructions.
+- `add_session.rb` names a session in a tab like `principal dev` with `_`
+  in place of the space.
+- Plugin version: `my-agents` 0.6.5 (it was 0.6.4).
+
 ## [0.11.0] - 2026-12-17
 
 - New review check `business_rules`. For each business decision a change

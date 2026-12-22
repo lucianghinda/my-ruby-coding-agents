@@ -114,23 +114,98 @@ class TestAddSession < Minitest::Test
     assert_nil new_tab
   end
 
+  def test_refuses_an_agent_that_does_not_exist_and_names_the_ones_that_do
+    _, err, code = run_script("--role", "pr-reviwer", "Choose Ruby")
+    assert_equal 2, code
+    assert_match(/no agent named pr-reviwer\. Agents: .*pr-reviewer/, err)
+    assert_nil new_tab
+  end
+
+  def test_a_tab_name_with_a_space_gives_a_session_name_without_one
+    open_space("orchestrator", "principal dev")
+    run_script("Choose Ruby")
+    assert_includes claude_words.join(" "), "- `choose_ruby_principal_dev`: minion"
+  end
+
+  def test_lists_the_agents_of_the_plugin_the_folder_and_the_user_without_herdr
+    write_agent(@work, "my-helper", "Help with docs. Not for code.")
+    write_agent(@dir, "at-home", "Work at home.")
+    agents = listed_agents
+    assert_equal ["Help with docs.", "Work at home."], agents.values_at("my-helper", "at-home")
+    assert_match(/\ARun one check/, agents["pr-reviewer"])
+    refute File.exist?(File.join(@bin, "calls.jsonl"))
+  end
+
+  def test_the_plugin_wins_over_the_folder_and_the_folder_over_the_user
+    write_agent(@work, "pr-reviewer", "Never used.")
+    write_agent(@work, "my-helper", "Help with docs.")
+    write_agent(@dir, "my-helper", "Never used.")
+    agents = listed_agents
+    assert_equal "Help with docs.", agents["my-helper"]
+    assert_match(/\ARun one check/, agents["pr-reviewer"])
+  end
+
+  def test_lists_an_agent_whose_description_cannot_be_read
+    write_agent(@work, "broken", "[")
+    assert_equal "", listed_agents["broken"]
+  end
+
+  def test_a_listed_agent_of_the_folder_can_be_added
+    write_agent(@work, "my-helper", "Help with docs.")
+    out, = run_script("--role", "my-helper", "Choose Ruby")
+    assert_equal "choose_ruby_my_helper\n", out
+    assert_includes claude_words.join(" "), "Body of my-helper."
+  end
+
+  def test_list_agents_refuses_a_folder_that_does_not_exist
+    _, err, code = run_script("--list-agents", File.join(@dir, "nope"))
+    assert_equal 2, code
+    assert_includes err, "no such directory"
+  end
+
+  # A new session costs money, so Claude never starts this skill by itself.
+  def test_only_the_user_starts_the_add_minion_skill
+    dir = File.expand_path("../../plugins/my-agents/skills/add-minion", __dir__)
+    assert_match(/^disable-model-invocation: true$/, File.read(File.join(dir, "SKILL.md")))
+    assert_includes File.read(File.join(dir, "agents/openai.yaml")), "allow_implicit_invocation: false"
+  end
+
   def test_the_lead_of_a_new_space_is_given_the_command
     script = File.expand_path("../../plugins/my-agents/scripts/new_space.rb", __dir__)
     out, = Open3.capture3(env, RbConfig.ruby, script, "--dry-run", "--cwd", @work, "--minions", "1", "Choose Ruby")
     lead, minion = out.split("== tab minion-1")
     assert_includes lead, "To add a session to this space, run `ruby #{SCRIPT} --role ROLE Choose\\ Ruby`"
+    assert_includes lead, "Every session of this space but you is your minion, whatever its role or name."
+    assert_includes lead, "whose name starts with `choose_ruby_` is in this space, also one added later"
+    assert_includes minion, "whose name starts with `choose_ruby_` is in this space"
+    refute_includes minion, "is your minion"
+    assert_includes lead, "run `ruby #{SCRIPT} --list-agents #{@work}`"
     refute_includes minion, "To add a session"
   end
 
   private
 
   def env
-    { "NOTES_FOLDER" => @notes, "HERDR_APP" => @app, "SHELL" => "/bin/zsh", "DEFAULT_WORK_FOLDER" => nil }
+    { "HOME" => @dir, "NOTES_FOLDER" => @notes, "HERDR_APP" => @app, "SHELL" => "/bin/zsh",
+      "DEFAULT_WORK_FOLDER" => nil }
   end
 
   def run_script(*args)
     out, err, status = Open3.capture3(env, RbConfig.ruby, SCRIPT, *args)
     [out, err, status.exitstatus]
+  end
+
+  # Agent name => description, as --list-agents prints them.
+  def listed_agents
+    out, err, code = run_script("--list-agents", @work)
+    assert_equal ["", 0], [err, code]
+    out.lines.to_h { |line| line.split(" ", 2).then { |name, text| [name, text.to_s.strip] } }
+  end
+
+  def write_agent(root, name, description)
+    dir = File.join(root, ".claude/agents")
+    FileUtils.mkdir_p(dir)
+    File.write(File.join(dir, "#{name}.md"), "---\ndescription: #{description}\n---\nBody of #{name}.\n")
   end
 
   def open_space(*tabs)
