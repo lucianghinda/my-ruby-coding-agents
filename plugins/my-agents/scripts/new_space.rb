@@ -249,6 +249,10 @@ class NewSpace
   MAX_MINIONS = 6
   # A question from the shell profile would stop the tab before claude starts.
   QUIET_PROFILE = ["DISABLE_AUTO_UPDATE=true"].freeze
+  # A user who turned the terminal title off also turned off the status report
+  # that Herdr's agents list reads. A session of a space has its own -n name as
+  # the title, so both are on for it.
+  SHOW_IN_HERDR = ["--settings", JSON.generate(env: { CLAUDE_CODE_DISABLE_TERMINAL_TITLE: "0" })].freeze
 
   attr_reader :sessions, :folder
 
@@ -288,7 +292,7 @@ class NewSpace
   end
 
   def claude_argv(session, message = first_message(session))
-    claude = ["claude", "-n", session[:name], "--append-system-prompt", prompt(session), message]
+    claude = ["claude", "-n", session[:name], *SHOW_IN_HERDR, "--append-system-prompt", prompt(session), message]
     ["/usr/bin/env", *QUIET_PROFILE, @env.fetch("SHELL", "/bin/zsh"), "-lic", "exec #{Shellwords.join(claude)}"]
   end
 
