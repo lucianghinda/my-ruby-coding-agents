@@ -1,5 +1,11 @@
 ## [Unreleased]
 
+- `add_session.rb --list-agents [DIR]` lists the agents a session can start
+  as, from the plugin, the folder and `~/.claude/agents`. The lead of a new
+  space gets the command, and `chief-orchestrator` uses it to choose a role.
+  `install` rewrites the Codex agent file `chief-orchestrator.toml`.
+- `add_session.rb` refuses an agent that does not exist (exit 2). Before, it
+  opened a session without the role's instructions.
 - `add_session.rb` names a session in a tab like `principal dev` with `_`
   in place of the space.
 

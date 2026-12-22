@@ -174,7 +174,10 @@ The folder is `--cwd`, then the brief's `folder`, then `$DEFAULT_WORK_FOLDER`. `
 
 ```sh
 add_session.rb [--role AGENT] [--skill NAME] [--dry-run] "<space name>"
+add_session.rb --list-agents [DIR]
 ```
+
+`--list-agents` prints each agent you can name, with what it is for: the plugin's, then those in `.claude/agents` of `DIR` (default: the current folder), then those in `~/.claude/agents`. When two have the same name, the first one in that order is used. Agents of other plugins are not listed and cannot be used. The lead has this command too. A `--role` that no agent has is refused with exit 2.
 
 The script finds the open space by its name, opens one more tab and starts a named `claude` session in the folder of the space. The tab and the session are named after the role: `--role pr-reviewer` gives the tab `pr-reviewer` and the session `<slug>_pr_reviewer`, and a second one gives `pr-reviewer-2` and `<slug>_pr_reviewer_2`. The default role keeps the minion numbers: `minion-3` after `minion-2`, and the number after the highest when a tab was closed. The new session gets the text and memory of `--role` (default `principal-dev`), the `## This space` section, and a first message: read its files, load the skill of `--skill` when you gave one, then send the lead `ready, I am <name>, role <role>`. The script prints the new session name, so the lead knows it before the `ready` line arrives.
 

@@ -41,7 +41,7 @@ require "open3"
 require "optparse"
 require "shellwords"
 require "yaml"
-require_relative "agent_body"
+require_relative "space_agents"
 
 class NewSpaceFailed < StandardError; end
 class NewSpaceUsage < StandardError; end
@@ -195,9 +195,11 @@ class SpaceSection
 
   def add_lines
     command = Shellwords.join(["ruby", ADD_SCRIPT, "--role", "ROLE", @space])
+    list = Shellwords.join(["ruby", ADD_SCRIPT, "--list-agents", @folder])
     ["To add a session to this space, run `#{command}` with an agent name as ROLE " \
      "(add `--skill NAME` to have it load a skill first). It opens a tab, prints the new session's name, " \
-     "and that session sends you `ready` with its name."]
+     "and that session sends you `ready` with its name.",
+     "To list the agents you can use as ROLE, run `#{list}`."]
   end
 
   def no_brief
@@ -356,12 +358,8 @@ class NewSpace
   end
 
   def role_text(role)
-    text = AgentBody.new(File.expand_path("..", __dir__)).text_with_memory(role, @env)
+    text = SpaceAgents.new(@folder).text(role, @env)
     return text if text
-
-    path = [File.join(@folder, ".claude/agents"), File.expand_path("~/.claude/agents")]
-           .map { |dir| File.join(dir, "#{role}.md") }.find { |candidate| File.file?(candidate) }
-    return "#{File.read(path, encoding: "UTF-8").sub(AgentBody::FRONTMATTER, "").strip}\n" if path
 
     warn "new_space.rb: no agent named #{role}; that session starts with the space's section only"
     nil
