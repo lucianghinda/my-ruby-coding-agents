@@ -163,6 +163,13 @@ class TestAddSession < Minitest::Test
     assert_includes err, "no such directory"
   end
 
+  # A new session costs money, so Claude never starts this skill by itself.
+  def test_only_the_user_starts_the_add_minion_skill
+    dir = File.expand_path("../../plugins/my-agents/skills/add-minion", __dir__)
+    assert_match(/^disable-model-invocation: true$/, File.read(File.join(dir, "SKILL.md")))
+    assert_includes File.read(File.join(dir, "agents/openai.yaml")), "allow_implicit_invocation: false"
+  end
+
   def test_the_lead_of_a_new_space_is_given_the_command
     script = File.expand_path("../../plugins/my-agents/scripts/new_space.rb", __dir__)
     out, = Open3.capture3(env, RbConfig.ruby, script, "--dry-run", "--cwd", @work, "--minions", "1", "Choose Ruby")

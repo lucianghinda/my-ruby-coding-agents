@@ -2,7 +2,8 @@
 # frozen_string_literal: true
 
 # Adds one Claude session to a space that new_space.rb opened. The lead of
-# the space runs it; the command is in its `## This space` section.
+# the space runs it; the command is in its `## This space` section. In any
+# session the user can run it with /my-agents:add-minion.
 #
 #   add_session.rb [--role AGENT] [--skill NAME] [--dry-run] "<space name>"
 #   add_session.rb --list-agents [DIR]

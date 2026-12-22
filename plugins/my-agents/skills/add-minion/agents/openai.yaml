@@ -1,0 +1,5 @@
+interface:
+  display_name: "Add a minion"
+  short_description: "Open one more Claude session in a Herdr space, with the agent you name, or list the agents."
+policy:
+  allow_implicit_invocation: false

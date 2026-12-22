@@ -572,7 +572,7 @@ Then `/readiness-to-merge 1234`. The project-specific parts come from the projec
 
 ## The agents as a plugin
 
-The `my-agents` plugin ships the agents for Claude Code, plus three skills: `route`, the front door that routes a request to the right agent and covers the `chief-of-staff` jobs (main focus, week plan, log, update drafts, showcase, "what now"); `pr-review`, a local pull request review with `pr-reviewer`; and `setup`, a check that installs nothing. Drafts only; it never sends, posts, pushes or merges. `install` installs it for you; without the gem, install it yourself:
+The `my-agents` plugin ships the agents for Claude Code, plus four skills: `route`, the front door that routes a request to the right agent and covers the `chief-of-staff` jobs (main focus, week plan, log, update drafts, showcase, "what now"); `pr-review`, a local pull request review with `pr-reviewer`; `setup`, a check that installs nothing; and `add-minion`, which adds a session with the agent you name to an open Herdr space. Drafts only; it never sends, posts, pushes or merges. `install` installs it for you; without the gem, install it yourself:
 
 ```sh
 claude plugin marketplace add lucianghinda/my-ruby-coding-agents

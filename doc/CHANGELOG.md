@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+- The `my-agents` plugin has the skill `/my-agents:add-minion <agent>`: it
+  opens one more session with that agent in an open Herdr space, the
+  current one unless you name another. `/my-agents:add-minion list` shows the
+  agents. Only the user starts it.
 - `add_session.rb --list-agents [DIR]` lists the agents a session can start
   as, from the plugin, the folder and `~/.claude/agents`. The lead of a new
   space gets the command, and `chief-orchestrator` uses it to choose a role.

@@ -21,13 +21,14 @@ Then run `/my-agents:setup` in Claude Code. It checks Ruby, the review script, t
 - `skills/route/`: the front door (named `chief-of-staff` before 0.3.0; the agent keeps that name). It only routes: it picks one agent for a request, and it sends the week's jobs to `my-agents:chief-of-staff`: main focus, week plan, log, update drafts, showcase and "what now". Drafts only; it never sends, posts, pushes or merges.
 - `skills/pr-review/`: a local pull request review with `my-agents:pr-reviewer`. Its `scripts/review.rb` is the gem's `review` command (`prepare`, `next`, `verdict`) as a plain Ruby script: Ruby 3.4 or newer and the standard library, no gem.
 - `skills/setup/`: the check above.
+- `skills/add-minion/`: adds a session with the agent you name to an open space, or lists the agents. Only you start it. See Add a session to an open space below.
 - `hooks/hooks.json` and `scripts/memory.rb`: give each agent its memory from the notes folder when it starts. See Agent memory below. `scripts/agent_memory.rb` holds the lookup; `memory.rb` and `agent_body.rb` both require it.
 - `change-workflow`: not in this folder; a separate plugin in the same marketplace that this one depends on.
 - `checklists/`: `design-checklist.md` and `rails-risk-checklists.md`. The agents look for each one in `$NOTES_FOLDER/context/`, then in the project's `docs/`, then here. `review.rb prepare` reads the notes folder and the project's `docs/` (as of the base commit) and uses the plugin's copy only for a checklist neither has.
 - `scripts/agent_body.rb`: prints one agent's instructions, with its memory and the shared rules as text when asked, for a script that starts a session with them. See Start a session as one agent below.
 - `scripts/new_space.rb`: opens a space in the Herdr desktop app with a `chief-orchestrator` lead and its minion sessions, each told the names of the others. See Start a project space below.
 
-In Claude Code the agents are named `my-agents:<name>`, for example `my-agents:rails-implementer` (`@agent-my-agents:rails-implementer` to call one yourself), and the skills are `/my-agents:route`, `/my-agents:pr-review` and `/my-agents:setup`. Claude Code rejects the short name of a plugin agent (`rails-implementer`), so a prompt, a skill or a script that starts one must use the full name.
+In Claude Code the agents are named `my-agents:<name>`, for example `my-agents:rails-implementer` (`@agent-my-agents:rails-implementer` to call one yourself), and the skills are `/my-agents:route`, `/my-agents:pr-review`, `/my-agents:setup` and `/my-agents:add-minion`. Claude Code rejects the short name of a plugin agent (`rails-implementer`), so a prompt, a skill or a script that starts one must use the full name.
 
 `my-agents:rails-implementer` does not need `change-workflow` to work. It uses the two checklists when it finds them, and a `change-spec` brief when you give it one.
 
@@ -176,6 +177,16 @@ The folder is `--cwd`, then the brief's `folder`, then `$DEFAULT_WORK_FOLDER`. `
 add_session.rb [--role AGENT] [--skill NAME] [--dry-run] "<space name>"
 add_session.rb --list-agents [DIR]
 ```
+
+You can run it yourself from any Claude Code session:
+
+```text
+/my-agents:add-minion list
+/my-agents:add-minion pr-reviewer
+/my-agents:add-minion rails-explorer "Choose Ruby"
+```
+
+Without a space name it uses the space the session is in.
 
 `--list-agents` prints each agent you can name, with what it is for: the plugin's, then those in `.claude/agents` of `DIR` (default: the current folder), then those in `~/.claude/agents`. When two have the same name, the first one in that order is used. Agents of other plugins are not listed and cannot be used. The lead has this command too. A `--role` that no agent has is refused with exit 2.
 
