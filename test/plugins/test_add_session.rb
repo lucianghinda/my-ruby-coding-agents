@@ -114,6 +114,12 @@ class TestAddSession < Minitest::Test
     assert_nil new_tab
   end
 
+  def test_a_tab_name_with_a_space_gives_a_session_name_without_one
+    open_space("orchestrator", "principal dev")
+    run_script("Choose Ruby")
+    assert_includes claude_words.join(" "), "- `choose_ruby_principal_dev`: minion"
+  end
+
   def test_the_lead_of_a_new_space_is_given_the_command
     script = File.expand_path("../../plugins/my-agents/scripts/new_space.rb", __dir__)
     out, = Open3.capture3(env, RbConfig.ruby, script, "--dry-run", "--cwd", @work, "--minions", "1", "Choose Ruby")
@@ -125,7 +131,8 @@ class TestAddSession < Minitest::Test
   private
 
   def env
-    { "NOTES_FOLDER" => @notes, "HERDR_APP" => @app, "SHELL" => "/bin/zsh", "DEFAULT_WORK_FOLDER" => nil }
+    { "NOTES_FOLDER" => @notes, "HERDR_APP" => @app, "SHELL" => "/bin/zsh",
+      "DEFAULT_WORK_FOLDER" => nil }
   end
 
   def run_script(*args)

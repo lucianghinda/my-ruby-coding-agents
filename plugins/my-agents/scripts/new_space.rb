@@ -349,9 +349,10 @@ class NewSpace
       tabs.zip(roles).map { |tab, role| session(tab, role) }
   end
 
-  # A session is named after its tab: minion-1 is <slug>_minion_1.
+  # A session is named after its tab: minion-1 is <slug>_minion_1. A tab the
+  # user named can hold spaces, which a session name in snake case cannot.
   def session(tab, role)
-    { tab: tab, name: "#{@slug}_#{tab.tr("-", "_")}", role: role }
+    { tab: tab, name: "#{@slug}_#{tab.gsub(/[^a-z0-9]+/i, "_")}", role: role }
   end
 
   def role_text(role)

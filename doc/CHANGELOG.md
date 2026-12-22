@@ -1,5 +1,8 @@
 ## [Unreleased]
 
+- `add_session.rb` names a session in a tab like `principal dev` with `_`
+  in place of the space.
+
 ## [0.11.0] - 2026-12-17
 
 - New review check `business_rules`. For each business decision a change
