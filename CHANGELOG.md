@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-22
+
 - The `my-agents` plugin has the skill `/my-agents:add-minion <agent>`: it
   opens one more session with that agent in an open Herdr space, the
   current one unless you name another. `/my-agents:add-minion list` shows the
