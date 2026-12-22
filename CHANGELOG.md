@@ -16,6 +16,7 @@
   opened a session without the role's instructions.
 - `add_session.rb` names a session in a tab like `principal dev` with `_`
   in place of the space.
+- Plugin version: `my-agents` 0.6.5 (it was 0.6.4).
 
 ## [0.11.0] - 2026-12-17
 

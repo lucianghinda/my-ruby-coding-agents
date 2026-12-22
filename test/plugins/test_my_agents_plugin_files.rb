@@ -48,7 +48,7 @@ class TestMyAgentsPluginFiles < Minitest::Test
 
   def test_manifests_name_the_plugin_with_the_first_version
     manifests = [read_json(PLUGIN, "plugin.json"), read_json(PLUGIN, ".claude-plugin/plugin.json")]
-    assert_equal([%w[my-agents 0.6.4]] * 2, manifests.map { |m| [m["name"], m["version"]] })
+    assert_equal([%w[my-agents 0.6.5]] * 2, manifests.map { |m| [m["name"], m["version"]] })
   end
 
   def test_skill_has_its_name_and_a_codex_interface
