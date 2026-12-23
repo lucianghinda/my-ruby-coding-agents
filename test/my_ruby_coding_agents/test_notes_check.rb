@@ -75,6 +75,17 @@ class TestNotesCheck < Minitest::Test
                  check(targets: [:claude]).problems
   end
 
+  def test_agy_needs_read_and_write_permissions_for_the_notes_folder
+    check.init
+    assert_includes check(targets: [:agy]).problems.first, "read_file(#{@notes})"
+    write(".gemini/antigravity-cli/settings.json",
+          JSON.generate("permissions" => { "allow" => ["read_file(~/notes)", "write_file(/other)"] }))
+    assert_equal 1, check(targets: [:agy]).problems.length
+    write(".gemini/antigravity-cli/settings.json",
+          JSON.generate("permissions" => { "allow" => ["read_file(~/notes)", "write_file(~/notes)"] }))
+    assert_empty check(targets: [:agy]).problems
+  end
+
   private
 
   NotesCheckSubfolders = MyRubyCodingAgents::NotesCheck::SUBFOLDERS

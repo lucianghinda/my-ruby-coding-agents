@@ -21,6 +21,9 @@ Starter files init writes when they are missing.
 Not documented.
 
 ## Public Instance Methods
+### `agy_problems()` <a id="method-i-agy_problems"></a> <a id="agy_problems-instance_method"></a>
+Not documented.
+
 ### `claude_problems()` <a id="method-i-claude_problems"></a> <a id="claude_problems-instance_method"></a>
 Not documented.
 

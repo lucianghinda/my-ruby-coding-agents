@@ -47,6 +47,9 @@ text maps each {{placeholder}} in the description and the body to the words
 that replace it.
 
 ## Public Instance Methods
+### `agy_model()` <a id="method-i-agy_model"></a> <a id="agy_model-instance_method"></a>
+Not documented.
+
 ### `claude_effort()` <a id="method-i-claude_effort"></a> <a id="claude_effort-instance_method"></a>
 Not documented.
 

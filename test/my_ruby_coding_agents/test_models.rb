@@ -7,8 +7,8 @@ class TestModels < Minitest::Test
   def test_fetches_tier_settings
     tier = AgentFixture.models.fetch("strong")
     assert_equal "security review", tier.summary
-    assert_equal %w[gpt-6.1-sol high opus high],
-                 [tier.codex_model, tier.codex_effort, tier.claude_model, tier.claude_effort]
+    assert_equal %w[gpt-6.1-sol high opus high pro],
+                 [tier.codex_model, tier.codex_effort, tier.claude_model, tier.claude_effort, tier.agy_model]
   end
 
   def test_names_keep_file_order
@@ -46,9 +46,15 @@ class TestModels < Minitest::Test
   end
 
   def test_rejects_missing_tool
-    source = AgentFixture::MODELS_SOURCE.split("strong:").first.sub(/  claude:\n.*\z/m, "")
+    source = AgentFixture::MODELS_SOURCE.split("strong:").first
+                                        .sub(/  claude:\n    model: sonnet\n    effort: low\n/, "")
     error = assert_raises(ArgumentError) { MyRubyCodingAgents::Models.parse(source) }
     assert_equal "missing keys in tier fast: claude", error.message
+  end
+
+  def test_rejects_unknown_agy_model
+    error = assert_raises(ArgumentError) { parse_with("agy: flash", "agy: sonnet") }
+    assert_equal "tier fast agy must be one of: inherit, flash_lite, flash, pro", error.message
   end
 
   def test_rejects_unknown_tool_key
@@ -76,13 +82,15 @@ class TestModels < Minitest::Test
   def test_routing_lists_used_tiers_in_order_and_agents_by_name
     models = AgentFixture.models
     agents = [agent("zeta", "fast"), agent("alpha", "fast"), agent("guard", "strong")]
-    assert_equal "Model tiers: `fast` for quick lookups (Codex gpt-6-luna low, Claude sonnet low): " \
-                 "`alpha`, `zeta`. `strong` for security review (Codex gpt-6.1-sol high, Claude opus high): `guard`.",
+    assert_equal "Model tiers: `fast` for quick lookups (Codex gpt-6-luna low, Claude sonnet low, AGY flash): " \
+                 "`alpha`, `zeta`. `strong` for security review (Codex gpt-6.1-sol high, Claude opus high, AGY pro): " \
+                 "`guard`.",
                  models.routing(agents.reverse)
   end
 
   def test_routing_skips_unused_tiers
-    assert_equal "Model tiers: `strong` for security review (Codex gpt-6.1-sol high, Claude opus high): `guard`.",
+    assert_equal "Model tiers: `strong` for security review (Codex gpt-6.1-sol high, Claude opus high, AGY pro): " \
+                 "`guard`.",
                  AgentFixture.models.routing([agent("guard", "strong")])
   end
 

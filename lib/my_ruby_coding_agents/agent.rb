@@ -26,11 +26,12 @@ module MyRubyCodingAgents
     def codex_effort = tier.codex_effort
     def claude_model = tier.claude_model
     def claude_effort = tier.claude_effort
+    def agy_model = tier.agy_model
 
     # The agent's line in the `list` command.
     def list_line
       [name, tier.name, "Codex: #{codex_model} (#{codex_effort})", "Claude: #{claude_model} (#{claude_effort})",
-       description].join(" | ")
+       "AGY: #{agy_model}", description].join(" | ")
     end
 
     # text maps each {{placeholder}} in the description and the body to the

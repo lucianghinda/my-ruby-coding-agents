@@ -7,7 +7,22 @@
 Convert canonical agent definitions to tool-specific file formats. Each file
 carries a Generated marker.
 
+## Constants
+### `AGY_TOOLS` <a id="constant-AGY_TOOLS"></a> <a id="AGY_TOOLS-constant"></a>
+Canonical template tool names mapped to AGY CLI tool names.
+
+### `MAIN_AGENT_ONLY` <a id="constant-MAIN_AGENT_ONLY"></a> <a id="MAIN_AGENT_ONLY-constant"></a>
+Not documented.
+
+### `SUBAGENT_ONLY` <a id="constant-SUBAGENT_ONLY"></a> <a id="SUBAGENT_ONLY-constant"></a>
+Not documented.
+
 ## Public Class Methods
+### `agy(agent, memory: nil)` <a id="method-c-agy"></a> <a id="agy-class_method"></a>
+The agent file for AGY CLI (.agents/agents/<name>.md or
+~/.gemini/config/agents/<name>.md). Uses YAML array tools and AGY model tiers
+(inherit, flash_lite, flash, pro).
+
 ### `claude(agent)` <a id="method-c-claude"></a> <a id="claude-class_method"></a>
 The agent file of the my-agents plugin. `install` writes no Claude Code agent
 files.

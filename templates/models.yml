@@ -1,8 +1,9 @@
 # Model tiers for the bundled agents.
 # Each agent template names one tier with `tier:`. Edit this file to change
 # which model and reasoning effort every agent in a tier uses.
-# Every tier needs `summary`, `codex`, and `claude`; each tool needs `model`
-# and `effort`. Other keys are rejected.
+# Every tier needs `summary`, `codex`, `claude`, and `agy`. Codex and Claude
+# need `model` and `effort`; AGY uses one of `inherit`, `flash_lite`, `flash`,
+# or `pro`. Other keys are rejected.
 
 fast:
   summary: quick read-only lookups
@@ -12,6 +13,7 @@ fast:
   claude:
     model: sonnet
     effort: low
+  agy: flash
 
 investigate:
   summary: focused investigation and test design
@@ -21,6 +23,7 @@ investigate:
   claude:
     model: sonnet
     effort: medium
+  agy: inherit
 
 implement:
   summary: scoped implementation
@@ -30,6 +33,7 @@ implement:
   claude:
     model: sonnet
     effort: medium
+  agy: inherit
 
 strong:
   summary: security review
@@ -39,6 +43,7 @@ strong:
   claude:
     model: opus
     effort: high
+  agy: pro
 
 review:
   summary: pull request review
@@ -48,6 +53,7 @@ review:
   claude:
     model: opus
     effort: medium
+  agy: pro
 
 advise:
   summary: consultation before high-stakes decisions
@@ -57,3 +63,4 @@ advise:
   claude:
     model: fable
     effort: medium
+  agy: pro

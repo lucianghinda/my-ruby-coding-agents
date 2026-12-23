@@ -13,16 +13,22 @@ module MyRubyCodingAgents
 
     def project(root)
       { codex: Location.new(dir: File.join(root, ".codex/agents"), guide: File.join(root, "AGENTS.md")),
-        claude: Location.new(dir: File.join(root, ".claude/agents"), guide: File.join(root, "CLAUDE.md")) }
+        claude: Location.new(dir: File.join(root, ".claude/agents"), guide: File.join(root, "CLAUDE.md")),
+        agy: Location.new(dir: File.join(root, ".agents/agents"), guide: File.join(root, "AGENTS.md")) }
     end
 
-    # CODEX_HOME and CLAUDE_CONFIG_DIR move the homes, as they do for the tools.
+    # CODEX_HOME, CLAUDE_CONFIG_DIR and AGY_CONFIG_DIR move the homes.
     def user(env: ENV, home: Dir.home)
-      codex = tool_home(env["CODEX_HOME"], File.join(home, ".codex"))
-      claude = tool_home(env["CLAUDE_CONFIG_DIR"], File.join(home, ".claude"))
-      { codex: Location.new(dir: File.join(codex, "agents"), guide: File.join(codex, "AGENTS.md")),
-        claude: Location.new(dir: File.join(claude, "agents"), guide: File.join(claude, "CLAUDE.md")) }
+      { codex: user_location(env, "CODEX_HOME", ".codex", home, "AGENTS.md"),
+        claude: user_location(env, "CLAUDE_CONFIG_DIR", ".claude", home, "CLAUDE.md"),
+        agy: user_location(env, "AGY_CONFIG_DIR", ".gemini/config", home, "AGENTS.md") }
     end
+
+    def user_location(env, var, default, home, guide)
+      root = tool_home(env[var], File.join(home, default))
+      Location.new(dir: File.join(root, "agents"), guide: File.join(root, guide))
+    end
+    private_class_method :user_location
 
     def tool_home(value, default)
       File.expand_path(value.to_s.empty? ? default : value)

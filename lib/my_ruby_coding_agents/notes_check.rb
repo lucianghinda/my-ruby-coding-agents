@@ -77,6 +77,16 @@ module MyRubyCodingAgents
       [*hidden_skills(settings, path), *missing_directory(settings, path)]
     end
 
+    def agy_problems
+      path = File.join(tool_home("AGY_SETTINGS_DIR", ".gemini/antigravity-cli"), "settings.json")
+      allow = Array((File.file?(path) ? JSON.parse(File.read(path)) : {}).dig("permissions", "allow"))
+      return [] if %w[read_file write_file].all? { |tool| agy_allowed?(allow, tool, File.expand_path(@notes)) }
+
+      ["AGY CLI needs permission to read and write #{@notes}. Add to #{path}:\n" \
+       "  \"permissions\": { \"allow\": [\"read_file(#{@notes})\", \"write_file(#{@notes})\"] }\n" \
+       "  (or pass --add-dir \"#{@notes}\" when starting agy)"]
+    end
+
     private
 
     def write_starters
@@ -121,6 +131,11 @@ module MyRubyCodingAgents
     # Expands ~ against the home given to this check, not the process HOME.
     def expand(path)
       File.expand_path(path.sub(%r{\A~(?=/|\z)}, @home), @home)
+    end
+
+    def agy_allowed?(allow, tool, notes)
+      pattern = /\A#{Regexp.escape(tool)}\((.+)\)\z/
+      allow.any? { |entry| (match = pattern.match(entry.to_s)) && expand(match[1]) == notes }
     end
 
     def tool_home(variable, default)

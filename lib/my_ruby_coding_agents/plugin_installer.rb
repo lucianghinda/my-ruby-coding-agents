@@ -22,6 +22,9 @@ module MyRubyCodingAgents
       claude: {
         marketplace: ->(source) { %W[claude plugin marketplace add #{source}] },
         plugin: ->(name, scope) { %W[claude plugin install #{name}@#{MARKETPLACE} --scope #{scope}] }
+      },
+      agy: {
+        plugin: ->(name, _scope) { %W[agy plugin install #{name}@#{MARKETPLACE}] }
       }
     }.freeze
 
@@ -68,13 +71,15 @@ module MyRubyCodingAgents
       true
     end
 
-    # The marketplace command first, then one install command per plugin.
+    # The marketplace command first (when the tool uses one), then one install
+    # command per plugin.
     def commands(target, scope)
       names = @plugins.fetch(target, [])
       return [] if names.empty?
 
       builders = COMMANDS.fetch(target)
-      [builders[:marketplace].call(@source)] + names.map { |name| builders[:plugin].call(name, scope) }
+      market = builders[:marketplace] ? [builders[:marketplace].call(@source)] : []
+      market + names.map { |name| builders[:plugin].call(name, scope) }
     end
 
     # The first command already fails when the tool is missing, so none of
