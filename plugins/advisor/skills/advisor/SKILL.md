@@ -12,7 +12,7 @@ You keep doing the work and you make the final call. The `advisor` subagent is a
 
 Mode state lives in `.advisor/` in the project directory. The mode is on when `.advisor/state.json` has `"enabled": true`. Hooks keep the other fields current: `consults`, `advisor_agent_id`, and `last_consult_at`. `.advisor/log.md` holds every advisor response. Never stage or commit `.advisor/`.
 
-Manage state with the plugin script. In Claude Code the plugin root is `${CLAUDE_PLUGIN_ROOT}`. In Codex it is the folder that holds `plugin.json`, two levels above this skill's folder.
+Manage state with the plugin script ([advisor_hook.rb](../../scripts/advisor_hook.rb)). In Claude Code the plugin root is `${CLAUDE_PLUGIN_ROOT}`. In Codex and AGY CLI it is the folder that holds `plugin.json`, two levels above this skill's folder.
 
 ```sh
 ruby "<plugin root>/scripts/advisor_hook.rb" enable

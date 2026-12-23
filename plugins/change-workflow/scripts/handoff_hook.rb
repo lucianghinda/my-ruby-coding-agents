@@ -50,8 +50,12 @@ class HandoffHook
 
   # The start of the session id, so two sessions never share a file.
   def session_tag
-    tag = @input["session_id"].to_s.gsub(/[^A-Za-z0-9]/, "")[0, 8]
+    tag = session_id.gsub(/[^A-Za-z0-9]/, "")[0, 8]
     tag.empty? ? @now.strftime("%H%M%S") : tag
+  end
+
+  def session_id
+    (@input["session_id"] || @input["conversationId"]).to_s
   end
 
   def refreshed(text)
@@ -105,7 +109,8 @@ class HandoffHook
 
   def frontmatter
     { "created" => @now.iso8601, "repo" => repo, "branch" => branch, "head" => git("rev-parse", "--short", "HEAD"),
-      "trigger" => "compact", "restored" => false, "topic" => topic, "session_id" => @input["session_id"] }
+      "trigger" => "compact", "restored" => false, "topic" => topic,
+      "session_id" => @input["session_id"] || @input["conversationId"] }
   end
 
   def document
@@ -118,12 +123,20 @@ class HandoffHook
   # The newest unrestored compaction handoff, preferring this session's.
   def latest
     files = Dir.glob(File.join(dir, "*-compact-*.md")).select { |file| field(file, "restored") == "false" }
-    mine = files.select { |file| field(file, "session_id") == @input["session_id"].to_s }
+    mine = files.select { |file| field(file, "session_id") == session_id }
     (mine.empty? ? files : mine).max_by { |file| File.mtime(file) }
   end
 
   def field(file, key)
     File.foreach(file).lazy.map { |line| line[/\A#{key}: (.*)$/, 1] }.find { |value| value }
+  end
+
+  # Formats session_start output for AGY (protojson) or Claude/Codex (plain text).
+  def format_session_start
+    text = session_start
+    return text unless @input.key?("hookEventName") || @input.key?("conversationId")
+
+    JSON.generate(text.empty? ? {} : { "injectSteps" => [{ "systemMessage" => { "systemMessage" => text } }] })
   end
 end
 
@@ -133,7 +146,7 @@ if $PROGRAM_NAME == __FILE__
     hook = HandoffHook.new(raw.strip.empty? ? {} : JSON.parse(raw))
     case ARGV.first
     when "pre_compact" then hook.pre_compact
-    when "session_start" then puts hook.session_start
+    when "session_start" then puts hook.format_session_start
     else warn "usage: handoff_hook.rb pre_compact|session_start"
     end
   rescue StandardError => e
