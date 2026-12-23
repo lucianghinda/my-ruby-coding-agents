@@ -85,6 +85,16 @@ class TestPluginInstaller < Minitest::Test
     assert_nil MyRubyCodingAgents::PluginInstaller::DEFAULT_RUNNER.call(%w[no-such-tool-xyz --help], Dir.pwd)
   end
 
+  def test_agy_installs_plugins_without_a_marketplace_command
+    installer = MyRubyCodingAgents::PluginInstaller.new(dir: ".", targets: [:agy],
+                                                        plugins: { agy: %w[advisor change-workflow] },
+                                                        runner: recording { ["", true] })
+    assert installer.install(out: @out)
+    assert_equal [%w[agy plugin install advisor@my-ruby-coding-agents],
+                  %w[agy plugin install change-workflow@my-ruby-coding-agents]],
+                 @calls.map(&:first)
+  end
+
   private
 
   def install(runner:, targets: %i[codex claude], source: MyRubyCodingAgents::PluginInstaller::DEFAULT_SOURCE,

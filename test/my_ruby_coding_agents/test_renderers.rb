@@ -48,4 +48,27 @@ class TestRenderers < Minitest::Test
     agent = AgentFixture.agent(AgentFixture::SOURCE.sub("tools: Read, Grep, Glob", 'tools: ""'))
     refute_includes MyRubyCodingAgents::Renderers.claude(agent), "tools:"
   end
+
+  def test_renders_agy_markdown_with_mapped_tool_array
+    rendered = MyRubyCodingAgents::Renderers.agy(@agent)
+    assert_includes rendered, "name: sample_agent\n"
+    assert_includes rendered, "model: flash\n"
+    assert_includes rendered, "tools:\n  - read_file\n  - run_command\n"
+    refute_includes rendered, "mainAgent:"
+    refute_includes rendered, "subagent:"
+  end
+
+  def test_agy_markdown_prepends_memory_and_role_flags_and_omits_empty_tools
+    memory = MyRubyCodingAgents::Memory.new(notes: "/tmp/notes")
+    reviewer = AgentFixture.agent(AgentFixture::SOURCE.sub("sample_agent", "pr-reviewer")
+                                                      .sub("tools: Read, Grep, Glob\n", ""))
+    rendered = MyRubyCodingAgents::Renderers.agy(reviewer, memory:)
+    assert_includes rendered, "mainAgent: false\n"
+    assert_includes rendered, "read your memory with the read_file tool"
+    refute_includes rendered, "tools:"
+
+    lead = AgentFixture.agent(AgentFixture::SOURCE.sub("sample_agent", "chief-orchestrator")
+                                                  .sub("tools: Read, Grep, Glob", 'tools: ""'))
+    assert_includes MyRubyCodingAgents::Renderers.agy(lead), "subagent: false\n"
+  end
 end

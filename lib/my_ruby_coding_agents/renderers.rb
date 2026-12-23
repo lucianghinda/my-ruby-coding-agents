@@ -4,6 +4,15 @@ module MyRubyCodingAgents
   # Convert canonical agent definitions to tool-specific file formats.
   # Each file carries a Generated marker.
   module Renderers
+    # Canonical template tool names mapped to AGY CLI tool names.
+    AGY_TOOLS = {
+      "Read" => "read_file", "Edit" => "edit_file", "Write" => "write_file",
+      "Bash" => "run_command", "Grep" => "run_command", "Glob" => "run_command",
+      "SendMessage" => "send_message", "ListAgents" => "manage_subagents"
+    }.freeze
+    SUBAGENT_ONLY = %w[pr-reviewer].freeze
+    MAIN_AGENT_ONLY = %w[chief-orchestrator].freeze
+
     module_function
 
     # memory is a Memory, or nil when NOTES_FOLDER is not set. The memory
@@ -29,6 +38,30 @@ module MyRubyCodingAgents
       metadata << "tools: #{agent.tools.join(", ")}" if agent.tools&.any?
       Generated.stamp("---\n#{metadata.join("\n")}\n---\n\n#{agent.body}\n", style: :markdown)
     end
+
+    # The agent file for AGY CLI (.agents/agents/<name>.md or
+    # ~/.gemini/config/agents/<name>.md). Uses YAML array tools and AGY model
+    # tiers (inherit, flash_lite, flash, pro).
+    def agy(agent, memory: nil)
+      body = memory ? "#{memory.directive(agent, tool: "read_file")}\n\n#{agent.body}" : agent.body
+      Generated.stamp("---\n#{agy_metadata(agent).join("\n")}\n---\n\n#{body}\n", style: :markdown)
+    end
+
+    def agy_metadata(agent)
+      ["name: #{yaml(agent.name)}", "description: #{yaml(agent.description)}", "model: #{yaml(agent.agy_model)}",
+       ("mainAgent: false" if SUBAGENT_ONLY.include?(agent.name)),
+       ("subagent: false" if MAIN_AGENT_ONLY.include?(agent.name)),
+       *agy_tools(agent.tools)].compact
+    end
+    private_class_method :agy_metadata
+
+    def agy_tools(tools)
+      return [] unless tools&.any?
+
+      mapped = tools.map { |tool| AGY_TOOLS.fetch(tool, tool) }.uniq
+      ["tools:", *mapped.map { |tool| "  - #{tool}" }]
+    end
+    private_class_method :agy_tools
 
     def toml(value)
       "\"#{value.to_s.gsub("\\", "\\\\").gsub('"', '\\"').gsub("\n", '\\n')}\""

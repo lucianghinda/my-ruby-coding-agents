@@ -42,6 +42,7 @@ No comments, reviews, re-runs, merges, pushes, labels or closes. When a reply is
 ## Running it on a schedule
 
 - **In Claude Code:** `/loop 10m /pr-watch` runs this skill every ten minutes in the session.
+- **In AGY CLI:** `/schedule` (e.g. every 10 minutes with `*/10 * * * *`) runs this skill on a recurring schedule in the session.
 - **Without a model** (no tokens): run the script from cron or launchd with `--notify`, which shows a desktop notification (macOS `osascript`, Linux `notify-send`) when something changed:
   ```cron
   */10 * * * * PATH=/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin ruby /path/to/pr_watch.rb --notify --state ~/.local/state/my-ruby-coding-agents/pr-watch-scheduled.json >> ~/.local/state/my-ruby-coding-agents/pr-watch.log 2>&1

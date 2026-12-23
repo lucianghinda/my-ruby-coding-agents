@@ -17,6 +17,10 @@ MyRubyCodingAgents::Locations.project,Method,MyRubyCodingAgents/Locations.md#met
 MyRubyCodingAgents::Locations.tool_home,Method,MyRubyCodingAgents/Locations.md#method-c-tool_home
 MyRubyCodingAgents::Locations.user,Method,MyRubyCodingAgents/Locations.md#method-c-user
 MyRubyCodingAgents::Renderers,Module,MyRubyCodingAgents/Renderers.md
+MyRubyCodingAgents::Renderers.AGY_TOOLS,Constant,MyRubyCodingAgents/Renderers.md#constant-AGY_TOOLS
+MyRubyCodingAgents::Renderers.SUBAGENT_ONLY,Constant,MyRubyCodingAgents/Renderers.md#constant-SUBAGENT_ONLY
+MyRubyCodingAgents::Renderers.MAIN_AGENT_ONLY,Constant,MyRubyCodingAgents/Renderers.md#constant-MAIN_AGENT_ONLY
+MyRubyCodingAgents::Renderers.agy,Method,MyRubyCodingAgents/Renderers.md#method-c-agy
 MyRubyCodingAgents::Renderers.claude,Method,MyRubyCodingAgents/Renderers.md#method-c-claude
 MyRubyCodingAgents::Renderers.codex,Method,MyRubyCodingAgents/Renderers.md#method-c-codex
 MyRubyCodingAgents::Templates,Module,MyRubyCodingAgents/Templates.md
@@ -93,6 +97,7 @@ MyRubyCodingAgents::Agent,Class,MyRubyCodingAgents/Agent.md
 MyRubyCodingAgents::Agent.FIELDS,Constant,MyRubyCodingAgents/Agent.md#constant-FIELDS
 MyRubyCodingAgents::Agent.REQUIRED_FIELDS,Constant,MyRubyCodingAgents/Agent.md#constant-REQUIRED_FIELDS
 MyRubyCodingAgents::Agent.PLACEHOLDER,Constant,MyRubyCodingAgents/Agent.md#constant-PLACEHOLDER
+MyRubyCodingAgents::Agent.agy_model,Method,MyRubyCodingAgents/Agent.md#method-i-agy_model
 MyRubyCodingAgents::Agent.claude_effort,Method,MyRubyCodingAgents/Agent.md#method-i-claude_effort
 MyRubyCodingAgents::Agent.claude_model,Method,MyRubyCodingAgents/Agent.md#method-i-claude_model
 MyRubyCodingAgents::Agent.codex_effort,Method,MyRubyCodingAgents/Agent.md#method-i-codex_effort
@@ -118,6 +123,7 @@ MyRubyCodingAgents::Memory.notes,Attribute,MyRubyCodingAgents/Memory.md#attribut
 MyRubyCodingAgents::Models,Class,MyRubyCodingAgents/Models.md
 MyRubyCodingAgents::Models.TIER_KEYS,Constant,MyRubyCodingAgents/Models.md#constant-TIER_KEYS
 MyRubyCodingAgents::Models.TOOL_KEYS,Constant,MyRubyCodingAgents/Models.md#constant-TOOL_KEYS
+MyRubyCodingAgents::Models.AGY_MODELS,Constant,MyRubyCodingAgents/Models.md#constant-AGY_MODELS
 MyRubyCodingAgents::Models.fetch,Method,MyRubyCodingAgents/Models.md#method-i-fetch
 MyRubyCodingAgents::Models.initialize,Method,MyRubyCodingAgents/Models.md#method-i-initialize
 MyRubyCodingAgents::Models.names,Method,MyRubyCodingAgents/Models.md#method-i-names
@@ -125,6 +131,7 @@ MyRubyCodingAgents::Models.routing,Method,MyRubyCodingAgents/Models.md#method-i-
 MyRubyCodingAgents::Models.load,Method,MyRubyCodingAgents/Models.md#method-c-load
 MyRubyCodingAgents::Models.parse,Method,MyRubyCodingAgents/Models.md#method-c-parse
 MyRubyCodingAgents::Models::Tier,Class,MyRubyCodingAgents/Models/Tier.md
+MyRubyCodingAgents::Models::Tier.agy_model,Attribute,MyRubyCodingAgents/Models/Tier.md#attribute-i-agy_model
 MyRubyCodingAgents::Models::Tier.claude_effort,Attribute,MyRubyCodingAgents/Models/Tier.md#attribute-i-claude_effort
 MyRubyCodingAgents::Models::Tier.claude_model,Attribute,MyRubyCodingAgents/Models/Tier.md#attribute-i-claude_model
 MyRubyCodingAgents::Models::Tier.codex_effort,Attribute,MyRubyCodingAgents/Models/Tier.md#attribute-i-codex_effort
@@ -179,6 +186,7 @@ MyRubyCodingAgents::NotesCheck,Class,MyRubyCodingAgents/NotesCheck.md
 MyRubyCodingAgents::NotesCheck.SUBFOLDERS,Constant,MyRubyCodingAgents/NotesCheck.md#constant-SUBFOLDERS
 MyRubyCodingAgents::NotesCheck.SKILLS,Constant,MyRubyCodingAgents/NotesCheck.md#constant-SKILLS
 MyRubyCodingAgents::NotesCheck.STARTERS,Constant,MyRubyCodingAgents/NotesCheck.md#constant-STARTERS
+MyRubyCodingAgents::NotesCheck.agy_problems,Method,MyRubyCodingAgents/NotesCheck.md#method-i-agy_problems
 MyRubyCodingAgents::NotesCheck.claude_problems,Method,MyRubyCodingAgents/NotesCheck.md#method-i-claude_problems
 MyRubyCodingAgents::NotesCheck.codex_problems,Method,MyRubyCodingAgents/NotesCheck.md#method-i-codex_problems
 MyRubyCodingAgents::NotesCheck.init,Method,MyRubyCodingAgents/NotesCheck.md#method-i-init
