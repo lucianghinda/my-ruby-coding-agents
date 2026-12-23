@@ -23,10 +23,15 @@ class TestBundledTemplates < Minitest::Test
   MESSAGING_TOOLS = %w[SendMessage ListAgents].freeze
 
   def test_session_role_agents_can_message_other_claude_sessions
-    SESSION_ROLES.each do |name|
+    (SESSION_ROLES - %w[chief-orchestrator]).each do |name|
       tools_line = MyRubyCodingAgents::Renderers.claude(bundled(name))[/^tools: .*$/]
       MESSAGING_TOOLS.each { |tool| assert_includes tools_line.split(/[:,]\s*/), tool, name }
     end
+  end
+
+  # No tools line means the lead inherits every tool, MCP servers included.
+  def test_the_lead_of_a_space_has_every_tool
+    refute_match(/^tools:/, MyRubyCodingAgents::Renderers.claude(bundled("chief-orchestrator")))
   end
 
   def test_codex_agents_get_no_claude_messaging_tools

@@ -4,7 +4,11 @@
   agents list also when your Claude Code settings have
   `CLAUDE_CODE_DISABLE_TERMINAL_TITLE`, which turns off the status report
   that list reads. Their terminal title is the session name.
-- Plugin version: `my-agents` 0.6.6 (it was 0.6.5).
+- `chief-orchestrator`, the lead of a space, has no `tools` line any more, so
+  it gets every tool of your Claude Code session, MCP servers included. That
+  includes tools that send or change things; "drafts only" rests on its
+  instructions and your permission settings.
+- Plugin version: `my-agents` 0.6.7 (it was 0.6.5).
 
 ## [0.12.0] - 2026-12-22
 
