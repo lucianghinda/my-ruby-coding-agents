@@ -43,7 +43,7 @@ This baseline is the ceiling. By the end of step 3 no file may score higher unle
 
 ## Step 1 — Simplify, and fix
 
-Run the `simplify` skill on the diff against the base when the tool has it (Claude Code). Otherwise review the diff yourself for reuse, needless indirection and dead code, and only that. Apply the fixes, run the covering tests, commit each kind of fix on its own.
+Run the `simplify` skill on the diff against the base (Claude Code's built-in `simplify`, or this plugin's bundled [simplify](../simplify/SKILL.md) skill in AGY CLI and Codex). Otherwise review the diff yourself for reuse, needless indirection and dead code, and only that. Apply the fixes, run the covering tests, commit each kind of fix on its own.
 
 ## Step 2 — Code review, and fix without adding complexity
 
@@ -58,7 +58,7 @@ Two reviews, because they look for different things:
    ```
 
    `--base` reviews every commit from the merge base to HEAD, the unpushed fixes too; the title and description make it judge the PR's own text instead of the commit messages. Then start one `pr-reviewer` per brief that `my-ruby-coding-agents review next <bundle>` prints, each with a fresh context, and repeat `review next` until every run has a result; then `my-ruby-coding-agents review verdict <bundle>`. It checks what a bug hunt does not: that the description states the problem, that the diff solves only that problem, which business rules the tests would let someone remove (`business_rules`), the project's guidance files, safety change types and size, plus logical correctness in up to three runs. This first verdict (`approve`, `needs_human`, `request_changes`) is the list of what to fix; the verdict that counts is taken again after the fixes (see "PR review again"). Size and safety hits are not fixed here and do not decide anything in this skill: they go into the closing assessment as risks. A missing problem statement is fixed by proposing a PR description for the user to apply (`gh pr edit` posts, so it waits for them).
-2. **A bug-hunting review**: the `code-review` skill at `high` when the tool has it (never its most expensive levels unless the user asks). Without it, hand the diff and the PR body, not your conclusions, to a fresh reviewer (`coherence-reviewer`, plus `security-reviewer` when the change touches a trust boundary). In Claude Code, when these agents come from the `my-agents` plugin, start them by their full names, `my-agents:coherence-reviewer` and `my-agents:security-reviewer`: the short name of a plugin agent is rejected.
+2. **A bug-hunting review**: the `code-review` skill at `high` when the tool has it (never its most expensive levels unless the user asks), or this plugin's bundled [code-review](../code-review/SKILL.md) skill in AGY CLI and Codex. Without either, hand the diff and the PR body, not your conclusions, to a fresh reviewer (`coherence-reviewer`, plus `security-reviewer` when the change touches a trust boundary). In Claude Code, when these agents come from the `my-agents` plugin, start them by their full names, `my-agents:coherence-reviewer` and `my-agents:security-reviewer`: the short name of a plugin agent is rejected.
 
 When findings from the two overlap, fix once. For each finding:
 
@@ -71,13 +71,16 @@ Run the covering tests; commit per finding, or per group of the same kind.
 
 ## Step 3 — Second-model review, and fix keeping it simple
 
-A review by a different model catches what the first one shares blind spots on. In Claude Code with the Codex plugin installed, its `/codex:review` command cannot be called from a skill, so run its script directly, in the foreground:
+A review by a different model catches what the first one shares blind spots on:
 
-```bash
-node "$(ls -d ~/.claude/plugins/cache/openai-codex/codex/*/ | sort -V | tail -1)scripts/codex-companion.mjs" review --wait --base origin/<base>
-```
+- **In Claude Code with the Codex plugin installed**: its `/codex:review` command cannot be called from a skill, so run its script directly, in the foreground:
 
-Elsewhere, use whatever second model the user has set up. With none, say so in the report and go on; do not stand in another reviewer silently. Treat findings as in step 2.
+  ```bash
+  node "$(ls -d ~/.claude/plugins/cache/openai-codex/codex/*/ | sort -V | tail -1)scripts/codex-companion.mjs" review --wait --base origin/<base>
+  ```
+
+- **In AGY CLI (or anywhere `codex` CLI is on `PATH`)**: run `codex review --base origin/<base>` directly in the foreground.
+- **Elsewhere**: use whatever second model the user has set up (for example `claude -p` from AGY CLI when `codex` is not installed). With none, say so in the report and go on; do not stand in another reviewer silently. Treat findings as in step 2.
 
 ## Step 4 — Commit history against the project's rules
 

@@ -81,6 +81,14 @@ class TestReadinessToMergePluginFiles < Minitest::Test
     assert_includes codex, "./plugins/readiness-to-merge"
   end
 
+  def test_bundled_simplify_and_code_review_skills_exist
+    %w[simplify code-review].each do |name|
+      dir = File.join(PLUGIN, "skills", name)
+      assert_match(/^name: #{name}$/, File.read(File.join(dir, "SKILL.md")))
+      assert File.file?(File.join(dir, "agents/openai.yaml")), "#{name} needs openai.yaml"
+    end
+  end
+
   private
 
   def read_json(*parts)
