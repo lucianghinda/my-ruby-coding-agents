@@ -100,6 +100,11 @@ It writes one agent file per agent to `.agents/agents/*.md` and the block in
 `~/.gemini/config`; `AGY_CONFIG_DIR` moves that folder. `status`, `notes` and
 `cleanup` take `--agy` too.
 
+AGY gives custom agents no search tool, so the read-only agents (`advisor`,
+`rails-explorer`, `security-mapper` and others) get its shell, with the
+instruction to use it only for searching and reading. AGY does not enforce
+that; use its permission settings if you need a hard limit.
+
 `--advisor`, `--skills` and `--pr-watch` install each plugin from its folder
 in this repository, since AGY does not know the repository as a marketplace:
 

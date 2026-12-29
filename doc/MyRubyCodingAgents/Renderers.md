@@ -12,9 +12,13 @@ carries a Generated marker.
 For an agent without a `tools` line, which means every tool in Claude Code.
 AGY gives such an agent a small set that cannot edit files or run commands.
 
+### `AGY_SEARCH_ONLY` <a id="constant-AGY_SEARCH_ONLY"></a> <a id="AGY_SEARCH_ONLY-constant"></a>
+For an agent that has the shell only to search. An instruction, not a block.
+
 ### `AGY_TOOLS` <a id="constant-AGY_TOOLS"></a> <a id="AGY_TOOLS-constant"></a>
-Canonical template tool names mapped to AGY CLI tool names. Grep and Glob must
-not become run_command: that gives read-only agents a shell.
+Canonical template tool names mapped to AGY CLI tool names. AGY 1.5.14 drops
+grep_search and find_by_name without an error, so the shell is the only way to
+search.
 
 ### `MAIN_AGENT_ONLY` <a id="constant-MAIN_AGENT_ONLY"></a> <a id="MAIN_AGENT_ONLY-constant"></a>
 Not documented.

@@ -4,17 +4,21 @@ module MyRubyCodingAgents
   # Convert canonical agent definitions to tool-specific file formats.
   # Each file carries a Generated marker.
   module Renderers
-    # Canonical template tool names mapped to AGY CLI tool names. Grep and Glob
-    # must not become run_command: that gives read-only agents a shell.
+    # Canonical template tool names mapped to AGY CLI tool names. AGY
+    # 1.5.14 drops grep_search and find_by_name without an error, so the shell
+    # is the only way to search.
     AGY_TOOLS = {
       "Read" => "read_file", "Edit" => "edit_file", "Write" => "write_file",
-      "Bash" => "run_command", "Grep" => "grep_search", "Glob" => "find_by_name",
+      "Bash" => "run_command", "Grep" => "run_command", "Glob" => "run_command",
       "SendMessage" => "send_message", "ListAgents" => "manage_subagents"
     }.freeze
     # For an agent without a `tools` line, which means every tool in Claude Code.
     # AGY gives such an agent a small set that cannot edit files or run commands.
     AGY_ALL_TOOLS = %w[read_file edit_file write_file run_command manage_task search_web
                        invoke_subagent send_message manage_subagents].freeze
+    # For an agent that has the shell only to search. An instruction, not a block.
+    AGY_SEARCH_ONLY = "Use run_command only to search and read files (for example rg, grep, find, ls). " \
+                      "Never use it to create, change or delete anything."
     SUBAGENT_ONLY = %w[pr-reviewer].freeze
     MAIN_AGENT_ONLY = %w[chief-orchestrator].freeze
 
@@ -48,7 +52,8 @@ module MyRubyCodingAgents
     # ~/.gemini/config/agents/<name>.md). Uses YAML array tools and AGY model
     # tiers (inherit, flash_lite, flash, pro).
     def agy(agent, memory: nil)
-      body = memory ? "#{memory.directive(agent, tool: "read_file")}\n\n#{agent.body}" : agent.body
+      directive = memory&.directive(agent, tool: "read_file")
+      body = [directive, (AGY_SEARCH_ONLY if agy_search_only?(agent.tools)), agent.body].compact.join("\n\n")
       Generated.stamp("---\n#{agy_metadata(agent).join("\n")}\n---\n\n#{body}\n", style: :markdown)
     end
 
@@ -59,6 +64,13 @@ module MyRubyCodingAgents
        *agy_tools(agent.tools)].compact
     end
     private_class_method :agy_metadata
+
+    # True when the shell stands in for Grep or Glob and the agent has no Bash.
+    def agy_search_only?(tools)
+      names = Array(tools)
+      names.intersect?(%w[Grep Glob]) && !names.include?("Bash")
+    end
+    private_class_method :agy_search_only?
 
     def agy_tools(tools)
       mapped = tools&.any? ? tools.map { |tool| AGY_TOOLS.fetch(tool, tool) }.uniq : AGY_ALL_TOOLS

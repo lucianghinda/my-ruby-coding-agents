@@ -19,6 +19,7 @@ MyRubyCodingAgents::Locations.user,Method,MyRubyCodingAgents/Locations.md#method
 MyRubyCodingAgents::Renderers,Module,MyRubyCodingAgents/Renderers.md
 MyRubyCodingAgents::Renderers.AGY_TOOLS,Constant,MyRubyCodingAgents/Renderers.md#constant-AGY_TOOLS
 MyRubyCodingAgents::Renderers.AGY_ALL_TOOLS,Constant,MyRubyCodingAgents/Renderers.md#constant-AGY_ALL_TOOLS
+MyRubyCodingAgents::Renderers.AGY_SEARCH_ONLY,Constant,MyRubyCodingAgents/Renderers.md#constant-AGY_SEARCH_ONLY
 MyRubyCodingAgents::Renderers.SUBAGENT_ONLY,Constant,MyRubyCodingAgents/Renderers.md#constant-SUBAGENT_ONLY
 MyRubyCodingAgents::Renderers.MAIN_AGENT_ONLY,Constant,MyRubyCodingAgents/Renderers.md#constant-MAIN_AGENT_ONLY
 MyRubyCodingAgents::Renderers.agy,Method,MyRubyCodingAgents/Renderers.md#method-c-agy
