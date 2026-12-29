@@ -8,7 +8,21 @@
   it gets every tool of your Claude Code session, MCP servers included. That
   includes tools that send or change things; "drafts only" rests on its
   instructions and your permission settings.
-- Plugin version: `my-agents` 0.6.7 (it was 0.6.5).
+- New target `--agy` for Google's Antigravity CLI. `install`, `status`,
+  `list`, `notes` and `cleanup` accept it. It writes `.agents/agents/*.md`
+  and the block in `AGENTS.md`; with `--user` it writes to
+  `~/.gemini/config`, which `AGY_CONFIG_DIR` moves. Without the flag,
+  `install` still sets up only Codex and Claude Code.
+- The model sentence in the delegation guide names the AGY model of each
+  tier, so `status` reports `AGENTS.md` and `CLAUDE.md` as outdated until
+  you run `install` again.
+- The `advisor` and `change-workflow` plugins have a root `hooks.json` for
+  AGY. Claude Code and Codex keep using `hooks/hooks.json`.
+- `readiness-to-merge` ships the skills `simplify` and `code-review` for
+  tools without them, and runs `codex review` as the second model when it
+  does not run in Codex itself.
+- Plugin versions: `my-agents` 0.6.8 (it was 0.6.5), `advisor` 0.1.4,
+  `change-workflow` 0.3.3, `readiness-to-merge` 0.2.3, `pr-watch` 0.1.2.
 
 ## [0.12.0] - 2026-12-22
 

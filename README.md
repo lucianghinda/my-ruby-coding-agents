@@ -85,6 +85,28 @@ my-ruby-coding-agents install --user
 my-ruby-coding-agents status --user
 ```
 
+### AGY CLI
+
+`--agy` sets up Google's Antigravity CLI (`agy`). It is not part of the
+default run, so name every tool you want:
+
+```sh
+my-ruby-coding-agents install ./my-app --agy
+my-ruby-coding-agents install ./my-app --codex --claude --agy
+```
+
+It writes one agent file per agent to `.agents/agents/*.md` and the block in
+`AGENTS.md`, with short agent names. With `--user` the files go to
+`~/.gemini/config`; `AGY_CONFIG_DIR` moves that folder. `status`, `notes` and
+`cleanup` take `--agy` too.
+
+`--advisor`, `--skills` and `--pr-watch` install each plugin from its folder
+in this repository, since AGY does not know the repository as a marketplace:
+
+```sh
+agy plugin install https://github.com/lucianghinda/my-ruby-coding-agents/tree/main/plugins/advisor
+```
+
 ### Upgrading from 0.9
 
 Version 0.9 and older wrote the Claude Code agents as files
