@@ -9,7 +9,7 @@ module DesignReview
   ROOT = File.expand_path(__dir__)
   CASES_DIR = File.join(ROOT, "cases")
   KINDS = %w[true_positive near_miss clean].freeze
-  RULES = (1..12)
+  RULES = (1..13)
   # A finding counts at a location when its lines overlap it, give or take this many lines.
   SLACK_LINES = 2
 

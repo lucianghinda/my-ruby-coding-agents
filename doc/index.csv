@@ -269,11 +269,14 @@ MyRubyCodingAgents::Review::Config.size_limit,Attribute,MyRubyCodingAgents/Revie
 MyRubyCodingAgents::Review::Config.size_mode,Attribute,MyRubyCodingAgents/Review/Config.md#attribute-i-size_mode
 MyRubyCodingAgents::Review::Finding,Class,MyRubyCodingAgents/Review/Finding.md
 MyRubyCodingAgents::Review::Finding.blocker?,Method,MyRubyCodingAgents/Review/Finding.md#method-i-blocker-3F
+MyRubyCodingAgents::Review::Finding.initialize,Method,MyRubyCodingAgents/Review/Finding.md#method-i-initialize
 MyRubyCodingAgents::Review::Finding.location,Method,MyRubyCodingAgents/Review/Finding.md#method-i-location
 MyRubyCodingAgents::Review::Finding.near?,Method,MyRubyCodingAgents/Review/Finding.md#method-i-near-3F
 MyRubyCodingAgents::Review::Finding.to_h,Method,MyRubyCodingAgents/Review/Finding.md#method-i-to_h
+MyRubyCodingAgents::Review::Finding.to_markdown,Method,MyRubyCodingAgents/Review/Finding.md#method-i-to_markdown
 MyRubyCodingAgents::Review::Finding.evidence,Attribute,MyRubyCodingAgents/Review/Finding.md#attribute-i-evidence
 MyRubyCodingAgents::Review::Finding.failure_scenario,Attribute,MyRubyCodingAgents/Review/Finding.md#attribute-i-failure_scenario
+MyRubyCodingAgents::Review::Finding.fix,Attribute,MyRubyCodingAgents/Review/Finding.md#attribute-i-fix
 MyRubyCodingAgents::Review::Finding.line,Attribute,MyRubyCodingAgents/Review/Finding.md#attribute-i-line
 MyRubyCodingAgents::Review::Finding.path,Attribute,MyRubyCodingAgents/Review/Finding.md#attribute-i-path
 MyRubyCodingAgents::Review::Finding.problem,Attribute,MyRubyCodingAgents/Review/Finding.md#attribute-i-problem

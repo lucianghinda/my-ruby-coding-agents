@@ -11,7 +11,8 @@ The JSON result one check run writes. Its fixed schema:
       "summary": "<one line>",
       "findings": [{ "path": "app/models/user.rb", "line": 12,
                      "severity": "blocker" | "should" | "nit",
-                     "problem": "...", "failure_scenario": "...",
+                     "problem": "...", "fix": "<optional>",
+                     "failure_scenario": "...",
                      "evidence": "<the quoted code or text>",
                      "rule": "<rule 4, a change type, or null>" }] }
 

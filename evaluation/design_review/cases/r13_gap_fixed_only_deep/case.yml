@@ -1,0 +1,10 @@
+kind: true_positive
+rule: 13
+description: Fix labels printed with a wrong weight when the postcode is too long.
+why: The encoder now refuses a long postcode, but the controller still passes on any string although Postcode exists.
+expected:
+  - rules: [13]
+    flag: a gap at the entry point fixed only deep in the stack
+    locations:
+      - app/controllers/labels_controller.rb:2-7
+      - app/services/label_line.rb:5-6

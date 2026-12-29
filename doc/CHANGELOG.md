@@ -21,7 +21,23 @@
 - `readiness-to-merge` ships the skills `simplify` and `code-review` for
   tools without them, and runs `codex review` as the second model when it
   does not run in Codex itself.
-- Plugin versions: `my-agents` 0.6.8 (it was 0.6.5), `advisor` 0.1.4,
+- The findings in a review's `verdict.md` are easier to read. Each one has its
+  own heading and separate Problem, Fix, What can go wrong and Evidence
+  blocks; before, all of it was one paragraph. Evidence keeps its line breaks.
+- A review finding has an optional `fix`, text or null, also in
+  `verdict.json`. Results without it stay valid. `pr-reviewer` now writes
+  short sentences and one quote per line.
+- The design checklist has a new rule 13, "Check input where it enters": fix
+  a gap at the entry point that let the value in, and let lower code check
+  only what its own result depends on. It never asks to remove a model
+  validation, a database constraint, a permission check or a check between
+  systems. Rules 1 to 12 keep their numbers.
+- `security-reviewer` names the entry point of an input defect and looks at
+  its siblings for the same gap. For injection, path and URL defects the
+  primary fix stays the safe API where the value is used.
+- The design review evaluation scores rule 13, with one case it must catch
+  and one near miss it must leave alone.
+- Plugin versions: `my-agents` 0.6.11 (it was 0.6.5), `advisor` 0.1.4,
   `change-workflow` 0.3.3, `readiness-to-merge` 0.2.3, `pr-watch` 0.1.2.
 
 ## [0.12.0] - 2026-12-22

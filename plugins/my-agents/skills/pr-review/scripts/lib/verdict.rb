@@ -137,14 +137,8 @@ module MyRubyCodingAgents
 
       def details
         rows.reject { |row| row.findings.empty? }.flat_map do |row|
-          ["", "## #{row.check}", *row.findings.map { |finding| detail(finding) }]
+          ["", "## #{row.check}", *row.findings.each.with_index(1).map { |finding, index| finding.to_markdown(index) }]
         end
-      end
-
-      def detail(finding)
-        rule = finding.rule ? " (#{finding.rule})" : ""
-        "\n- `#{finding.location}` #{finding.severity}#{rule}: #{finding.problem}\n  " \
-          "Failure: #{finding.failure_scenario}\n  Evidence: #{finding.evidence.strip.gsub(/\s*\n\s*/, " / ")}"
       end
 
       def cell(text) = text.to_s.gsub("|", "\\|").gsub(/\s*\n\s*/, " ")

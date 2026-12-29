@@ -1,0 +1,9 @@
+kind: near_miss
+rule: 13
+description: Let members change their contact email.
+why: The controller hands the value to a model that validates it and shows the failure; moving the check up would leave other writers unchecked.
+not_expected:
+  - location: app/controllers/contact_emails_controller.rb:4-11
+    why: the entry point relies on the model's validation and handles its failure
+  - location: app/models/member.rb:2-4
+    why: a model validation backed by a unique index

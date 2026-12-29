@@ -21,6 +21,14 @@ class TestReviewResult < Minitest::Test
     assert_nil parse(result_hash("alignment", findings: [finding])).findings.first.rule
   end
 
+  def test_a_finding_may_carry_a_fix_or_leave_it_out
+    with_fix, without = parse(result_hash("alignment", findings: [finding_hash.merge("fix" => "Add a guard."),
+                                                                  finding_hash])).findings
+
+    assert_equal "Add a guard.", with_fix.to_h["fix"]
+    assert_nil without.fix
+  end
+
   def test_a_missing_file_is_invalid
     error = assert_raises(ResultFile::Invalid) { ResultFile.load("/nonexistent/x.json", check: "alignment", run: 1) }
     assert_equal "missing", error.message
@@ -64,6 +72,8 @@ class TestReviewResult < Minitest::Test
     assert_invalid("finding needs") { parse_finding(finding_hash.merge("evidence" => " ")) }
     assert_invalid("finding needs") { parse_finding(finding_hash.merge("problem" => nil)) }
     assert_invalid("finding rule") { parse_finding(finding_hash(rule: 4)) }
+    assert_invalid("finding fix") { parse_finding(finding_hash.merge("fix" => 4)) }
+    assert_invalid("finding fix") { parse_finding(finding_hash.merge("fix" => " ")) }
   end
 
   private
