@@ -9,7 +9,8 @@ carries a Generated marker.
 
 ## Constants
 ### `AGY_TOOLS` <a id="constant-AGY_TOOLS"></a> <a id="AGY_TOOLS-constant"></a>
-Canonical template tool names mapped to AGY CLI tool names.
+Canonical template tool names mapped to AGY CLI tool names. Grep and Glob must
+not become run_command: that gives read-only agents a shell.
 
 ### `MAIN_AGENT_ONLY` <a id="constant-MAIN_AGENT_ONLY"></a> <a id="MAIN_AGENT_ONLY-constant"></a>
 Not documented.

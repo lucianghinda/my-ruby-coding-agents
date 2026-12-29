@@ -4,10 +4,11 @@ module MyRubyCodingAgents
   # Convert canonical agent definitions to tool-specific file formats.
   # Each file carries a Generated marker.
   module Renderers
-    # Canonical template tool names mapped to AGY CLI tool names.
+    # Canonical template tool names mapped to AGY CLI tool names. Grep and Glob
+    # must not become run_command: that gives read-only agents a shell.
     AGY_TOOLS = {
       "Read" => "read_file", "Edit" => "edit_file", "Write" => "write_file",
-      "Bash" => "run_command", "Grep" => "run_command", "Glob" => "run_command",
+      "Bash" => "run_command", "Grep" => "grep_search", "Glob" => "find_by_name",
       "SendMessage" => "send_message", "ListAgents" => "manage_subagents"
     }.freeze
     SUBAGENT_ONLY = %w[pr-reviewer].freeze

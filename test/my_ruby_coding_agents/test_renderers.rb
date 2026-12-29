@@ -53,7 +53,8 @@ class TestRenderers < Minitest::Test
     rendered = MyRubyCodingAgents::Renderers.agy(@agent)
     assert_includes rendered, "name: sample_agent\n"
     assert_includes rendered, "model: flash\n"
-    assert_includes rendered, "tools:\n  - read_file\n  - run_command\n"
+    assert_includes rendered, "tools:\n  - read_file\n  - grep_search\n  - find_by_name\n"
+    refute_includes rendered, "run_command", "a read-only agent gets no shell"
     refute_includes rendered, "mainAgent:"
     refute_includes rendered, "subagent:"
   end
