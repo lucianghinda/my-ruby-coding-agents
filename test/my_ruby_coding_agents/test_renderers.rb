@@ -59,17 +59,25 @@ class TestRenderers < Minitest::Test
     refute_includes rendered, "subagent:"
   end
 
-  def test_agy_markdown_prepends_memory_and_role_flags_and_omits_empty_tools
+  def test_agy_markdown_prepends_memory_and_role_flags
     memory = MyRubyCodingAgents::Memory.new(notes: "/tmp/notes")
     reviewer = AgentFixture.agent(AgentFixture::SOURCE.sub("sample_agent", "pr-reviewer")
                                                       .sub("tools: Read, Grep, Glob\n", ""))
     rendered = MyRubyCodingAgents::Renderers.agy(reviewer, memory:)
     assert_includes rendered, "mainAgent: false\n"
     assert_includes rendered, "read your memory with the read_file tool"
-    refute_includes rendered, "tools:"
 
     lead = AgentFixture.agent(AgentFixture::SOURCE.sub("sample_agent", "chief-orchestrator")
                                                   .sub("tools: Read, Grep, Glob", 'tools: ""'))
     assert_includes MyRubyCodingAgents::Renderers.agy(lead), "subagent: false\n"
+  end
+
+  # AGY gives an agent without `tools` no way to edit files.
+  def test_agy_markdown_lists_every_tool_when_the_agent_names_none
+    ["", "tools: \"\"\n"].each do |line|
+      agent = AgentFixture.agent(AgentFixture::SOURCE.sub("tools: Read, Grep, Glob\n", line))
+      rendered = MyRubyCodingAgents::Renderers.agy(agent)
+      %w[read_file edit_file write_file run_command].each { |tool| assert_includes rendered, "  - #{tool}\n" }
+    end
   end
 end

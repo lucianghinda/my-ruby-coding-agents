@@ -8,6 +8,10 @@ Convert canonical agent definitions to tool-specific file formats. Each file
 carries a Generated marker.
 
 ## Constants
+### `AGY_ALL_TOOLS` <a id="constant-AGY_ALL_TOOLS"></a> <a id="AGY_ALL_TOOLS-constant"></a>
+For an agent without a `tools` line, which means every tool in Claude Code.
+AGY gives such an agent a small set that cannot edit files or run commands.
+
 ### `AGY_TOOLS` <a id="constant-AGY_TOOLS"></a> <a id="AGY_TOOLS-constant"></a>
 Canonical template tool names mapped to AGY CLI tool names. Grep and Glob must
 not become run_command: that gives read-only agents a shell.

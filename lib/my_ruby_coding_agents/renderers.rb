@@ -11,6 +11,10 @@ module MyRubyCodingAgents
       "Bash" => "run_command", "Grep" => "grep_search", "Glob" => "find_by_name",
       "SendMessage" => "send_message", "ListAgents" => "manage_subagents"
     }.freeze
+    # For an agent without a `tools` line, which means every tool in Claude Code.
+    # AGY gives such an agent a small set that cannot edit files or run commands.
+    AGY_ALL_TOOLS = %w[read_file edit_file write_file run_command manage_task search_web
+                       invoke_subagent send_message manage_subagents].freeze
     SUBAGENT_ONLY = %w[pr-reviewer].freeze
     MAIN_AGENT_ONLY = %w[chief-orchestrator].freeze
 
@@ -57,9 +61,7 @@ module MyRubyCodingAgents
     private_class_method :agy_metadata
 
     def agy_tools(tools)
-      return [] unless tools&.any?
-
-      mapped = tools.map { |tool| AGY_TOOLS.fetch(tool, tool) }.uniq
+      mapped = tools&.any? ? tools.map { |tool| AGY_TOOLS.fetch(tool, tool) }.uniq : AGY_ALL_TOOLS
       ["tools:", *mapped.map { |tool| "  - #{tool}" }]
     end
     private_class_method :agy_tools
