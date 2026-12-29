@@ -23,7 +23,7 @@ application.
 
 You need the `claude` CLI, logged in. Each call costs about $0.06 with
 `opus` at medium effort (the `review` tier in `templates/models.yml`); a full
-arm is 27 calls.
+arm is 29 calls.
 
 ```sh
 # new checklist (working tree)
@@ -76,8 +76,9 @@ overlaps it, give or take two lines.
 - Findings with `rule -` (correctness, tests, scope) are not scored.
 
 The table reports TP/FP/miss per rule, precision, recall and location recall,
-for rules 1-11 (in both checklists) and for all rules. The old checklist has
-no rule 12, so its rule 12 recall is 0 by construction; compare rules 1-11.
+for rules 1-11 (in every checklist) and for all rules. A checklist from before
+rule 12 or 13 has a recall of 0 for that rule by construction; compare rules
+1-11 then.
 
 ## Add a case
 
