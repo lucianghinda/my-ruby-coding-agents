@@ -2,7 +2,7 @@
 
 Design rules for planning a change, finishing it, and reviewing it. `rails-implementer` uses them when it plans and before it reports done, `coherence-reviewer` when it reviews, `pr-reviewer` in its expert guidance check, and `advisor` when it weighs options. Copy this file into a project's `docs/` to use it there; the agents consult it when present. The project's own rules (`AGENTS.md`, `CLAUDE.md`, linters, conventions) win when they disagree, and the agent says so.
 
-Source: the ideas, and the chapter names below, come from John Ousterhout, *A Philosophy of Software Design*, chapters 1 to 11. The wording, the check questions and the Ruby example are this project's. Read the book for the reasoning.
+Source: the ideas, and the chapter names below, come from John Ousterhout, *A Philosophy of Software Design*, chapters 1 to 11. The wording, the check questions and the Ruby example are this project's. Read the book for the reasoning. Rule 13 is not from the book; it comes from a discussion between engineers about where to fix an input bug.
 
 ## The core rule
 
@@ -35,6 +35,7 @@ A red flag is a question, not a verdict. When there is a good reason, say so and
 | 10 | **Design it twice** (11) | Were at least two options compared, for the interface and, when it matters, for the implementation (simplicity, speed)? | A non-trivial interface or implementation with one design considered | Plan |
 | 11 | **Strategic, not tactical** (3) | Does this only work, or is it also a design the next change can build on? | A quick fix that adds a small kludge "for now" | Finish, Review |
 | 12 | **Obvious code: names and consistency** (2) | Can a reader understand this without reading where it is used? Does each name mean one thing everywhere? | A generic name that says nothing (`data`, `info`, `result`, `time`). One name used for two things. A value whose unit or format is not stated (seconds or milliseconds, cents or euros, UTC or local). The same thing named or done two ways | Finish, Review |
+| 13 | **Check input where it enters** (not from the book) | Where does this value enter the system, and does that entry point enforce its type? Does each method below check only what its own result depends on? | An entry point (a controller, a job, a CLI command) that takes any string where a stricter type exists. A gap at an entry point fixed only deep in the stack. The same check repeated in several layers. A low-level method that learns a business type only to validate it | Plan, Finish, Review |
 
 ## Fixes, and when not to flag
 
@@ -52,6 +53,7 @@ Each rule has a fix. Where a rule can be taken too far, "Don't flag" says when t
 10. **Design it twice.** Fix: sketch a second, different option and compare the two in a few lines before choosing.
 11. **Strategic, not tactical.** Fix: spend a little time now on the design the next change needs. If the shortcut must ship, mark it next to the code with what removes it.
 12. **Obvious code.** Fix: pick a name that says what the value is, with its unit or format when it has one (`timeout_seconds`, `amount_cents`, `starts_at_utc`); one name per thing and one thing per name; follow the name and pattern the code already uses for the same idea.
+13. **Check input where it enters.** Fix: enforce the shared type at the entry point, then look for other entry points with the same gap. In low-level code, guard only the method's own contract, in its own terms (a length, a range), not in the caller's. Don't flag: a low-level check for input that would silently change what the method produces, such as a wrong length in a fixed layout. Database constraints, permission checks, and checks where data crosses into another system; never remove one of these because of this rule.
 
 ## Example: a shallow method (rule 1)
 
@@ -71,10 +73,34 @@ class Cart
 end
 ```
 
+## Example: a check at the entry point and a contract below it (rule 13)
+
+```ruby
+class LabelsController < ApplicationController
+  # The entry point enforces what a postcode is. Without this, any string
+  # reaches the label.
+  def create
+    postcode = Postcode.parse(params.require(:postcode)) # raises on anything else
+    send_data LabelLine.new.encode(postcode.to_s, weight_grams: params.require(:weight_grams).to_i)
+  end
+end
+
+class LabelLine
+  # The courier reads columns 1-5 as the postcode and 6-11 as the weight.
+  # A longer postcode would move into the weight, so its length is part of this
+  # method's own contract. Whether the postcode exists is not.
+  def encode(postcode, weight_grams:)
+    raise ArgumentError, "postcode must be 5 characters" unless postcode.length == 5
+
+    format("%s%06d", postcode, weight_grams)
+  end
+end
+```
+
 ## How the agents use it
 
-- **Plan:** for a non-trivial change, compare two options (rule 10), choose with rules 1, 3, 4, 5, 7 and 9, and say in one line why the choice removes more complexity than it adds.
-- **Finish:** check your own diff against the red flags of rules 1, 2, 5, 6, 8, 9, 11 and 12. Name each one you found and apply its fix, or say why you kept it.
+- **Plan:** for a non-trivial change, compare two options (rule 10), choose with rules 1, 3, 4, 5, 7, 9 and 13, and say in one line why the choice removes more complexity than it adds.
+- **Finish:** check your own diff against the red flags of rules 1, 2, 5, 6, 8, 9, 11, 12 and 13. Name each one you found and apply its fix, or say why you kept it.
 - **Review:** check the diff against every rule, and look at how the changed modules work together, not at their size. Before you report a red flag, read its "Don't flag" line and skip it when that applies. Report a finding as `rule <#>: <red flag>` with `path:line`, a concrete failure scenario, and the fix.
 
 ## Guardrails a check could enforce

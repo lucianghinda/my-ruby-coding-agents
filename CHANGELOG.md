@@ -14,7 +14,14 @@
 - A review finding has an optional `fix`, text or null, also in
   `verdict.json`. Results without it stay valid. `pr-reviewer` now writes
   short sentences and one quote per line.
-- Plugin version: `my-agents` 0.6.9 (it was 0.6.5).
+- The design checklist has a new rule 13, "Check input where it enters": fix
+  a gap at the entry point that let the value in, and let lower code check
+  only what its own result depends on. It does not count against database
+  constraints, permission checks or checks between systems. Rules 1 to 12
+  keep their numbers.
+- `security-reviewer` names the entry point of an input defect and checks its
+  siblings for the same gap.
+- Plugin version: `my-agents` 0.6.10 (it was 0.6.5).
 
 ## [0.12.0] - 2026-12-22
 
