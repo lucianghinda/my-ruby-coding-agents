@@ -26,7 +26,7 @@ module MyRubyCodingAgents
       def to_markdown(number)
         blocks = { "Problem" => problem, "Fix" => fix, "What can go wrong" => failure_scenario,
                    "Evidence" => fenced(evidence) }
-        ["\n### #{number}. `#{location}`", [severity, rule].compact.join(" · "),
+        ["\n### #{number}. `#{location}`", "#{severity}#{" (#{rule})" if rule}",
          *blocks.compact.map { |label, text| "**#{label}**\n\n#{text.strip}" }].join("\n\n")
       end
 

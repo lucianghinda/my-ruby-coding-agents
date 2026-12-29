@@ -99,7 +99,7 @@ class TestReviewVerdict < Minitest::Test # rubocop:disable Metrics/ClassLength
     assert_equal "approve", Verdict.new(bundle).verdict
     rules = row(bundle, "business_rules")
     assert_equal ["pass", 1], [rules.status, rules.findings.size]
-    assert_includes Verdict.new(bundle).to_markdown, "should · missing_protection"
+    assert_includes Verdict.new(bundle).to_markdown, "should (missing_protection)"
   end
 
   def test_each_part_of_a_finding_is_its_own_block # rubocop:disable Metrics/MethodLength
@@ -111,7 +111,7 @@ class TestReviewVerdict < Minitest::Test # rubocop:disable Metrics/ClassLength
 
       ### 1. `app/a.rb:3`
 
-      should · rule 2
+      should (rule 2)
 
       **Problem**
 
@@ -261,7 +261,7 @@ class TestReviewVerdict < Minitest::Test # rubocop:disable Metrics/ClassLength
     assert_includes markdown, "Verdict: **request_changes**"
     assert_includes markdown, "| alignment | fail | 2 | alignment done |"
     assert_includes markdown, "### 2. `app/a.rb:3`\n\nnit\n\n**Problem**"
-    assert_includes markdown, "### 1. `app/a.rb:3`\n\nblocker · scope\n\n**Problem**"
+    assert_includes markdown, "### 1. `app/a.rb:3`\n\nblocker (scope)\n\n**Problem**"
     assert_equal markdown, File.read(File.join(bundle.dir, "verdict.md"))
     saved = JSON.parse(File.read(File.join(bundle.dir, "verdict.json")))
     assert_equal ["request_changes", 7], [saved["verdict"], saved["checks"].size]
