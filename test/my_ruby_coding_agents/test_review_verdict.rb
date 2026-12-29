@@ -102,6 +102,54 @@ class TestReviewVerdict < Minitest::Test # rubocop:disable Metrics/ClassLength
     assert_includes Verdict.new(bundle).to_markdown, "should (missing_protection)"
   end
 
+  def test_each_part_of_a_finding_is_its_own_block # rubocop:disable Metrics/MethodLength
+    found = finding_hash(severity: "should", rule: "rule 2")
+            .merge("fix" => "Add a guard.", "evidence" => "  a.rb:3: if x\nb.rb:9: y\n")
+
+    assert_includes markdown_with(found, finding_hash(line: 40)), <<~MARKDOWN
+      ## expert_guidance
+
+      ### 1. `app/a.rb:3`
+
+      should (rule 2)
+
+      **Problem**
+
+      breaks
+
+      **Fix**
+
+      Add a guard.
+
+      **What can go wrong**
+
+      a user sees an error
+
+      **Evidence**
+
+      ```text
+        a.rb:3: if x
+      b.rb:9: y
+      ```
+
+      ### 2. `app/a.rb:40`
+
+      blocker
+
+      **Problem**
+
+      breaks
+
+      **What can go wrong**
+    MARKDOWN
+  end
+
+  def test_backticks_in_the_evidence_do_not_close_its_block
+    markdown = markdown_with(finding_hash.merge("evidence" => "```ruby\nx\n```"))
+
+    assert_includes markdown, "````text\n```ruby\nx\n```\n````\n"
+  end
+
   def test_logic_findings_from_every_run_add_up # rubocop:disable Metrics/AbcSize
     bundle = fake_bundle(@tmp)
     write_result(bundle, LOGIC, findings: [finding_hash(severity: "nit")])
@@ -212,14 +260,21 @@ class TestReviewVerdict < Minitest::Test # rubocop:disable Metrics/ClassLength
 
     assert_includes markdown, "Verdict: **request_changes**"
     assert_includes markdown, "| alignment | fail | 2 | alignment done |"
-    assert_includes markdown, "- `app/a.rb:3` nit: breaks"
-    assert_includes markdown, "- `app/a.rb:3` blocker (scope): breaks"
+    assert_includes markdown, "### 2. `app/a.rb:3`\n\nnit\n\n**Problem**"
+    assert_includes markdown, "### 1. `app/a.rb:3`\n\nblocker (scope)\n\n**Problem**"
     assert_equal markdown, File.read(File.join(bundle.dir, "verdict.md"))
     saved = JSON.parse(File.read(File.join(bundle.dir, "verdict.json")))
     assert_equal ["request_changes", 7], [saved["verdict"], saved["checks"].size]
   end
 
   private
+
+  def markdown_with(*findings)
+    bundle = fake_bundle(@tmp)
+    pass_all(bundle)
+    write_result(bundle, "expert_guidance", findings:)
+    Verdict.new(bundle).to_markdown
+  end
 
   def row(bundle, check) = Verdict.new(bundle).rows.find { |candidate| candidate.check == check }
 end

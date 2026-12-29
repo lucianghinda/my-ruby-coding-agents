@@ -8,7 +8,13 @@
   it gets every tool of your Claude Code session, MCP servers included. That
   includes tools that send or change things; "drafts only" rests on its
   instructions and your permission settings.
-- Plugin version: `my-agents` 0.6.7 (it was 0.6.5).
+- The findings in a review's `verdict.md` are easier to read. Each one has its
+  own heading and separate Problem, Fix, What can go wrong and Evidence
+  blocks; before, all of it was one paragraph. Evidence keeps its line breaks.
+- A review finding has an optional `fix`, text or null, also in
+  `verdict.json`. Results without it stay valid. `pr-reviewer` now writes
+  short sentences and one quote per line.
+- Plugin version: `my-agents` 0.6.9 (it was 0.6.5).
 
 ## [0.12.0] - 2026-12-22
 
