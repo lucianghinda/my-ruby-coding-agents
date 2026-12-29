@@ -11,20 +11,29 @@ module MyRubyCodingAgents
     MARKETPLACE = "my-ruby-coding-agents"
     DEFAULT_SOURCE = "lucianghinda/my-ruby-coding-agents"
 
+    GITHUB_REPO = %r{\A\w[\w.-]*/[\w.-]+\z}
+
+    # Where AGY finds the plugins folder: `owner/repo` becomes its GitHub URL,
+    # a checkout path or a URL stays as it is.
+    def self.agy_base(source)
+      source.match?(GITHUB_REPO) ? "https://github.com/#{source}/tree/main" : source.chomp("/")
+    end
+
     # For each tool: the command that adds the marketplace (given its source)
-    # and the command that installs one plugin (given its name and scope).
-    # Codex plugins are always per user, so Codex ignores the scope.
+    # and the command that installs one plugin (given its name, scope and source).
+    # Codex plugins are always per user, so Codex ignores the scope. AGY knows
+    # no marketplace by our name, so it installs each plugin from the source.
     COMMANDS = {
       codex: {
         marketplace: ->(source) { %W[codex plugin marketplace add #{source}] },
-        plugin: ->(name, _scope) { %W[codex plugin add #{name}@#{MARKETPLACE}] }
+        plugin: ->(name, _scope, _source) { %W[codex plugin add #{name}@#{MARKETPLACE}] }
       },
       claude: {
         marketplace: ->(source) { %W[claude plugin marketplace add #{source}] },
-        plugin: ->(name, scope) { %W[claude plugin install #{name}@#{MARKETPLACE} --scope #{scope}] }
+        plugin: ->(name, scope, _source) { %W[claude plugin install #{name}@#{MARKETPLACE} --scope #{scope}] }
       },
       agy: {
-        plugin: ->(name, _scope) { %W[agy plugin install #{name}@#{MARKETPLACE}] }
+        plugin: ->(name, _scope, source) { ["agy", "plugin", "install", "#{agy_base(source)}/plugins/#{name}"] }
       }
     }.freeze
 
@@ -79,7 +88,7 @@ module MyRubyCodingAgents
 
       builders = COMMANDS.fetch(target)
       market = builders[:marketplace] ? [builders[:marketplace].call(@source)] : []
-      market + names.map { |name| builders[:plugin].call(name, scope) }
+      market + names.map { |name| builders[:plugin].call(name, scope, @source) }
     end
 
     # The first command already fails when the tool is missing, so none of

@@ -90,9 +90,17 @@ class TestPluginInstaller < Minitest::Test
                                                         plugins: { agy: %w[advisor change-workflow] },
                                                         runner: recording { ["", true] })
     assert installer.install(out: @out)
-    assert_equal [%w[agy plugin install advisor@my-ruby-coding-agents],
-                  %w[agy plugin install change-workflow@my-ruby-coding-agents]],
+    base = "https://github.com/lucianghinda/my-ruby-coding-agents/tree/main/plugins"
+    assert_equal [%W[agy plugin install #{base}/advisor], %W[agy plugin install #{base}/change-workflow]],
                  @calls.map(&:first)
+  end
+
+  def test_agy_installs_from_a_checkout_when_the_source_is_a_path
+    installer = MyRubyCodingAgents::PluginInstaller.new(dir: ".", targets: [:agy], source: "/tmp/checkout/",
+                                                        plugins: { agy: %w[advisor] },
+                                                        runner: recording { ["", true] })
+    assert installer.install(out: @out)
+    assert_equal [%w[agy plugin install /tmp/checkout/plugins/advisor]], @calls.map(&:first)
   end
 
   private

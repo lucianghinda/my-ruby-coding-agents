@@ -320,7 +320,9 @@ MyRubyCodingAgents::Review::Verdict::Row.status,Attribute,MyRubyCodingAgents/Rev
 MyRubyCodingAgents::PluginInstaller,Class,MyRubyCodingAgents/PluginInstaller.md
 MyRubyCodingAgents::PluginInstaller.MARKETPLACE,Constant,MyRubyCodingAgents/PluginInstaller.md#constant-MARKETPLACE
 MyRubyCodingAgents::PluginInstaller.DEFAULT_SOURCE,Constant,MyRubyCodingAgents/PluginInstaller.md#constant-DEFAULT_SOURCE
+MyRubyCodingAgents::PluginInstaller.GITHUB_REPO,Constant,MyRubyCodingAgents/PluginInstaller.md#constant-GITHUB_REPO
 MyRubyCodingAgents::PluginInstaller.COMMANDS,Constant,MyRubyCodingAgents/PluginInstaller.md#constant-COMMANDS
 MyRubyCodingAgents::PluginInstaller.DEFAULT_RUNNER,Constant,MyRubyCodingAgents/PluginInstaller.md#constant-DEFAULT_RUNNER
 MyRubyCodingAgents::PluginInstaller.initialize,Method,MyRubyCodingAgents/PluginInstaller.md#method-i-initialize
 MyRubyCodingAgents::PluginInstaller.install,Method,MyRubyCodingAgents/PluginInstaller.md#method-i-install
+MyRubyCodingAgents::PluginInstaller.agy_base,Method,MyRubyCodingAgents/PluginInstaller.md#method-c-agy_base
