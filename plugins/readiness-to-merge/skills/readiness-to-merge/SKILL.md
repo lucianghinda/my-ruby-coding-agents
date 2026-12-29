@@ -79,7 +79,8 @@ A review by a different model catches what the first one shares blind spots on:
   node "$(ls -d ~/.claude/plugins/cache/openai-codex/codex/*/ | sort -V | tail -1)scripts/codex-companion.mjs" review --wait --base origin/<base>
   ```
 
-- **In AGY CLI (or anywhere `codex` CLI is on `PATH`)**: run `codex review --base origin/<base>` directly in the foreground.
+- **In AGY CLI, or in Claude Code without the Codex plugin, when `codex` is on `PATH`**: run `codex review --base origin/<base>` directly in the foreground.
+- **In Codex**: do not run `codex review`; that is the same model reviewing its own work. Use another model the user has set up, for example `claude -p`.
 - **Elsewhere**: use whatever second model the user has set up (for example `claude -p` from AGY CLI when `codex` is not installed). With none, say so in the report and go on; do not stand in another reviewer silently. Treat findings as in step 2.
 
 ## Step 4 — Commit history against the project's rules

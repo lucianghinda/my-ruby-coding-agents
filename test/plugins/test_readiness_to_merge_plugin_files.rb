@@ -81,6 +81,10 @@ class TestReadinessToMergePluginFiles < Minitest::Test
     assert_includes codex, "./plugins/readiness-to-merge"
   end
 
+  def test_codex_does_not_review_its_own_work
+    assert_includes File.read(SKILL), "- **In Codex**: do not run `codex review`"
+  end
+
   def test_bundled_simplify_and_code_review_skills_exist
     %w[simplify code-review].each do |name|
       dir = File.join(PLUGIN, "skills", name)
