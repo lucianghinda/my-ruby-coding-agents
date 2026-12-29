@@ -16,11 +16,14 @@
   short sentences and one quote per line.
 - The design checklist has a new rule 13, "Check input where it enters": fix
   a gap at the entry point that let the value in, and let lower code check
-  only what its own result depends on. It does not count against database
-  constraints, permission checks or checks between systems. Rules 1 to 12
-  keep their numbers.
-- `security-reviewer` names the entry point of an input defect and checks its
-  siblings for the same gap.
+  only what its own result depends on. It never asks to remove a model
+  validation, a database constraint, a permission check or a check between
+  systems. Rules 1 to 12 keep their numbers.
+- `security-reviewer` names the entry point of an input defect and looks at
+  its siblings for the same gap. For injection, path and URL defects the
+  primary fix stays the safe API where the value is used.
+- The design review evaluation scores rule 13, with one case it must catch
+  and one near miss it must leave alone.
 - Plugin version: `my-agents` 0.6.10 (it was 0.6.5).
 
 ## [0.12.0] - 2026-12-22
