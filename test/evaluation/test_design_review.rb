@@ -20,6 +20,12 @@ class TestDesignReviewCases < Minitest::Test
     assert_equal DesignReview::RULES.to_a, planted.uniq.sort
   end
 
+  def test_the_scored_rules_are_the_rules_of_the_checklist
+    checklist = File.read(File.expand_path("../../docs/design-checklist.md", __dir__))
+
+    assert_equal DesignReview::RULES.to_a, checklist.scan(/^\| (\d+) \| \*\*/).flatten.map(&:to_i)
+  end
+
   def test_true_positives_plant_their_own_rule
     cases.select { |kase| kase.kind == "true_positive" }.each do |kase|
       assert_equal [kase.rule], kase.expected.map(&:rule), kase.id
