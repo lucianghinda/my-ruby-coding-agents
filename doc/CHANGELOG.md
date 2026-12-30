@@ -4,7 +4,41 @@
   agents list also when your Claude Code settings have
   `CLAUDE_CODE_DISABLE_TERMINAL_TITLE`, which turns off the status report
   that list reads. Their terminal title is the session name.
-- Plugin version: `my-agents` 0.6.6 (it was 0.6.5).
+- `chief-orchestrator`, the lead of a space, has no `tools` line any more, so
+  it gets every tool of your Claude Code session, MCP servers included. That
+  includes tools that send or change things; "drafts only" rests on its
+  instructions and your permission settings.
+- New target `--agy` for Google's Antigravity CLI. `install`, `status`,
+  `list`, `notes` and `cleanup` accept it. It writes `.agents/agents/*.md`
+  and the block in `AGENTS.md`; with `--user` it writes to
+  `~/.gemini/config`, which `AGY_CONFIG_DIR` moves. Without the flag,
+  `install` still sets up only Codex and Claude Code.
+- The model sentence in the delegation guide names the AGY model of each
+  tier, so `status` reports `AGENTS.md` and `CLAUDE.md` as outdated until
+  you run `install` again.
+- The `advisor` and `change-workflow` plugins have a root `hooks.json` for
+  AGY. Claude Code and Codex keep using `hooks/hooks.json`.
+- `readiness-to-merge` ships the skills `simplify` and `code-review` for
+  tools without them, and runs `codex review` as the second model when it
+  does not run in Codex itself.
+- The findings in a review's `verdict.md` are easier to read. Each one has its
+  own heading and separate Problem, Fix, What can go wrong and Evidence
+  blocks; before, all of it was one paragraph. Evidence keeps its line breaks.
+- A review finding has an optional `fix`, text or null, also in
+  `verdict.json`. Results without it stay valid. `pr-reviewer` now writes
+  short sentences and one quote per line.
+- The design checklist has a new rule 13, "Check input where it enters": fix
+  a gap at the entry point that let the value in, and let lower code check
+  only what its own result depends on. It never asks to remove a model
+  validation, a database constraint, a permission check or a check between
+  systems. Rules 1 to 12 keep their numbers.
+- `security-reviewer` names the entry point of an input defect and looks at
+  its siblings for the same gap. For injection, path and URL defects the
+  primary fix stays the safe API where the value is used.
+- The design review evaluation scores rule 13, with one case it must catch
+  and one near miss it must leave alone.
+- Plugin versions: `my-agents` 0.6.11 (it was 0.6.5), `advisor` 0.1.4,
+  `change-workflow` 0.3.3, `readiness-to-merge` 0.2.3, `pr-watch` 0.1.2.
 
 ## [0.12.0] - 2026-12-22
 

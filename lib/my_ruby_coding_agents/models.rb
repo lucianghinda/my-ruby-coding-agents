@@ -6,11 +6,12 @@ module MyRubyCodingAgents
   # Model tier table loaded from models.yml. Maps a tier name to the model
   # and reasoning effort each tool uses.
   class Models
-    TIER_KEYS = %w[summary codex claude].freeze
+    TIER_KEYS = %w[summary codex claude agy].freeze
     TOOL_KEYS = %w[model effort].freeze
+    AGY_MODELS = %w[inherit flash_lite flash pro].freeze
 
     # One resolved tier.
-    Tier = Data.define(:name, :summary, :codex_model, :codex_effort, :claude_model, :claude_effort)
+    Tier = Data.define(:name, :summary, :codex_model, :codex_effort, :claude_model, :claude_effort, :agy_model)
 
     def self.load(path)
       parse(File.read(path))
@@ -56,7 +57,7 @@ module MyRubyCodingAgents
 
     def describe(tier)
       "`#{tier.name}` for #{tier.summary} (Codex #{tier.codex_model} #{tier.codex_effort}, " \
-        "Claude #{tier.claude_model} #{tier.claude_effort})"
+        "Claude #{tier.claude_model} #{tier.claude_effort}, AGY #{tier.agy_model})"
     end
 
     def build_tier(name, settings)
@@ -64,9 +65,16 @@ module MyRubyCodingAgents
       check_string(settings["summary"], "tier #{name} summary")
       codex = tool_settings(name, settings, "codex")
       claude = tool_settings(name, settings, "claude")
+      agy_model = agy_setting(name, settings["agy"])
       Tier.new(name:, summary: settings["summary"].strip,
                codex_model: codex["model"], codex_effort: codex["effort"],
-               claude_model: claude["model"], claude_effort: claude["effort"])
+               claude_model: claude["model"], claude_effort: claude["effort"], agy_model:)
+    end
+
+    def agy_setting(name, value)
+      return value if AGY_MODELS.include?(value)
+
+      raise ArgumentError, "tier #{name} agy must be one of: #{AGY_MODELS.join(", ")}"
     end
 
     def tool_settings(name, settings, tool)

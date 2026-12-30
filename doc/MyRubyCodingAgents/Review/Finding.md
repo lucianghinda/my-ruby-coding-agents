@@ -6,7 +6,8 @@
 | **Defined in** | lib/my_ruby_coding_agents/review/result.rb |
 
 One finding of a check, at path:line. path is relative to the repository root,
-or description.md for the pull request text.
+or description.md for the pull request text. fix is nil when the reviewer
+proposed none.
 
 ## Attributes
 ### `evidence` [R] <a id="attribute-i-evidence"></a> <a id="evidence-instance_method"></a>
@@ -16,6 +17,10 @@ Returns the value of attribute evidence
 ### `failure_scenario` [R] <a id="attribute-i-failure_scenario"></a> <a id="failure_scenario-instance_method"></a>
 Returns the value of attribute failure_scenario
 - **@return** [Object] the current value of failure_scenario
+
+### `fix` [R] <a id="attribute-i-fix"></a> <a id="fix-instance_method"></a>
+Returns the value of attribute fix
+- **@return** [Object] the current value of fix
 
 ### `line` [R] <a id="attribute-i-line"></a> <a id="line-instance_method"></a>
 Returns the value of attribute line
@@ -41,6 +46,9 @@ Returns the value of attribute severity
 ### `blocker?()` <a id="method-i-blocker-3F"></a> <a id="blocker?-instance_method"></a>
 - **@return** [Boolean]
 
+### `initialize(fix: nil)` <a id="method-i-initialize"></a> <a id="initialize-instance_method"></a>
+- **@return** [Finding] a new instance of Finding
+
 ### `location()` <a id="method-i-location"></a> <a id="location-instance_method"></a>
 Not documented.
 
@@ -50,3 +58,6 @@ True when other points at the same path within two lines.
 
 ### `to_h()` <a id="method-i-to_h"></a> <a id="to_h-instance_method"></a>
 Not documented.
+
+### `to_markdown(number)` <a id="method-i-to_markdown"></a> <a id="to_markdown-instance_method"></a>
+A heading and labelled blocks, so each part can be found at a glance.

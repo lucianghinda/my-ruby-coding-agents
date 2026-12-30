@@ -19,7 +19,7 @@ Returns the value of attribute notes.
 Import problems in the memory files and the shared index.
 
 ## Public Instance Methods
-### `directive(agent)` <a id="method-i-directive"></a> <a id="directive-instance_method"></a>
+### `directive(agent, tool: "Read")` <a id="method-i-directive"></a> <a id="directive-instance_method"></a>
 Not documented.
 
 ### `index()` <a id="method-i-index"></a> <a id="index-instance_method"></a>

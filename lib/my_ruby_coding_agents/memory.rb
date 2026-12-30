@@ -23,8 +23,8 @@ module MyRubyCodingAgents
       File.join(@notes, "context", "index.md")
     end
 
-    def directive(agent)
-      "Before anything else, read your memory with the Read tool, fully, plus every file it @-imports: " \
+    def directive(agent, tool: "Read")
+      "Before anything else, read your memory with the #{tool} tool, fully, plus every file it @-imports: " \
         "@#{path(agent)}"
     end
 

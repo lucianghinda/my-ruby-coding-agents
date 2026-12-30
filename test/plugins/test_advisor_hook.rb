@@ -178,6 +178,27 @@ class TestAdvisorHook < Minitest::Test
     end
   end
 
+  def test_agy_session_start_and_stop_emit_protojson
+    enabled_with_pending_edit do |dir|
+      start = JSON.parse(hook(dir, "session_start", "hookEventName" => "SessionStart", "conversationId" => "c1"))
+      assert_includes start.dig("injectSteps", 0, "systemMessage", "systemMessage"), "Advisor mode is on"
+      nudge = JSON.parse(hook(dir, "stop", "hookEventName" => "Stop", "continuationActive" => false))
+      assert_equal "continue", nudge["decision"]
+      hook(dir, "post_tool_use", "hookEventName" => "PostToolUse")
+      assert_equal "", hook(dir, "stop", "hookEventName" => "Stop", "continuationActive" => true)
+    end
+  end
+
+  def test_agy_invoke_subagent_counts_as_advisor_consult
+    enabled_with_pending_edit do |dir|
+      hook(dir, "subagent_stop", "hookEventName" => "PostToolUse",
+                                 "toolCall" => { "id" => "t1", "name" => "invoke_subagent",
+                                                 "args" => { "TypeName" => "advisor" } })
+      refute pending?(dir)
+      assert_includes command(dir, "status"), "consults: 1"
+    end
+  end
+
   private
 
   def enabled_with_pending_edit

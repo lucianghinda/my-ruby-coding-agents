@@ -129,7 +129,8 @@ module MyRubyCodingAgents
       dir = options[:user] ? Dir.home : @argv.first || "."
       agents = options[:agents_plugin] ? [PluginAgents::PLUGIN] : []
       PluginInstaller.new(dir:, targets: options[:targets], source: options[:plugin_source], runner: @plugin_runner,
-                          plugins: { codex: options[:plugins], claude: agents + options[:plugins] })
+                          plugins: { codex: options[:plugins], claude: agents + options[:plugins],
+                                     agy: options[:plugins] })
     end
 
     def list

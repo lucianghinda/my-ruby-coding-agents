@@ -8,6 +8,10 @@
 One resolved tier.
 
 ## Attributes
+### `agy_model` [R] <a id="attribute-i-agy_model"></a> <a id="agy_model-instance_method"></a>
+Returns the value of attribute agy_model
+- **@return** [Object] the current value of agy_model
+
 ### `claude_effort` [R] <a id="attribute-i-claude_effort"></a> <a id="claude_effort-instance_method"></a>
 Returns the value of attribute claude_effort
 - **@return** [Object] the current value of claude_effort

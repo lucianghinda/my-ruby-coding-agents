@@ -9,6 +9,9 @@ Model tier table loaded from models.yml. Maps a tier name to the model and
 reasoning effort each tool uses.
 
 ## Constants
+### `AGY_MODELS` <a id="constant-AGY_MODELS"></a> <a id="AGY_MODELS-constant"></a>
+Not documented.
+
 ### `TIER_KEYS` <a id="constant-TIER_KEYS"></a> <a id="TIER_KEYS-constant"></a>
 Not documented.
 

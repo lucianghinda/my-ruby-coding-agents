@@ -69,4 +69,10 @@ class TestCleanupRuns < Minitest::Test
     assert_equal 2, code
     assert_includes err, "--user uses your home folders"
   end
+
+  def test_agy_cleanup_has_no_legacy_files_to_remove
+    code, out, = run_cli("cleanup", @project, "--agy")
+    assert_equal 0, code
+    assert_includes out, "removed 0, renamed 1, skipped 0"
+  end
 end

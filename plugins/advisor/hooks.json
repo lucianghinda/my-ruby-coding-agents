@@ -1,0 +1,40 @@
+{
+  "advisor": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "ruby ./scripts/advisor_hook.rb session_start",
+        "timeout": 10
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "edit_file|write_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "ruby ./scripts/advisor_hook.rb post_tool_use",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "invoke_subagent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "ruby ./scripts/advisor_hook.rb subagent_stop",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "ruby ./scripts/advisor_hook.rb stop",
+        "timeout": 10
+      }
+    ]
+  }
+}

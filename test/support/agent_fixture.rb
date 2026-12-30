@@ -11,6 +11,7 @@ module AgentFixture
       claude:
         model: sonnet
         effort: low
+      agy: flash
     strong:
       summary: security review
       codex:
@@ -19,6 +20,7 @@ module AgentFixture
       claude:
         model: opus
         effort: high
+      agy: pro
   YAML
 
   SOURCE = <<~MD

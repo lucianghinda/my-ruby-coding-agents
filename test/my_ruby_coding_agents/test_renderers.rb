@@ -48,4 +48,43 @@ class TestRenderers < Minitest::Test
     agent = AgentFixture.agent(AgentFixture::SOURCE.sub("tools: Read, Grep, Glob", 'tools: ""'))
     refute_includes MyRubyCodingAgents::Renderers.claude(agent), "tools:"
   end
+
+  def test_renders_agy_markdown_with_mapped_tool_array
+    rendered = MyRubyCodingAgents::Renderers.agy(@agent)
+    assert_includes rendered, "name: sample_agent\n"
+    assert_includes rendered, "model: flash\n"
+    assert_includes rendered, "tools:\n  - read_file\n  - run_command\n---\n"
+    refute_includes rendered, "mainAgent:"
+    refute_includes rendered, "subagent:"
+  end
+
+  def test_agy_markdown_prepends_memory_and_role_flags
+    memory = MyRubyCodingAgents::Memory.new(notes: "/tmp/notes")
+    reviewer = AgentFixture.agent(AgentFixture::SOURCE.sub("sample_agent", "pr-reviewer")
+                                                      .sub("tools: Read, Grep, Glob\n", ""))
+    rendered = MyRubyCodingAgents::Renderers.agy(reviewer, memory:)
+    assert_includes rendered, "mainAgent: false\n"
+    assert_includes rendered, "read your memory with the read_file tool"
+
+    lead = AgentFixture.agent(AgentFixture::SOURCE.sub("sample_agent", "chief-orchestrator")
+                                                  .sub("tools: Read, Grep, Glob", 'tools: ""'))
+    assert_includes MyRubyCodingAgents::Renderers.agy(lead), "subagent: false\n"
+  end
+
+  def test_agy_limits_the_shell_to_searching_only_for_an_agent_without_bash
+    { "Read, Grep, Glob" => true, "Read, Grep, Bash" => false, "Read" => false, '""' => false }.each do |tools, limited|
+      agent = AgentFixture.agent(AgentFixture::SOURCE.sub("tools: Read, Grep, Glob", "tools: #{tools}"))
+      rendered = MyRubyCodingAgents::Renderers.agy(agent)
+      assert_equal limited, rendered.include?(MyRubyCodingAgents::Renderers::AGY_SEARCH_ONLY), tools
+    end
+  end
+
+  # AGY gives an agent without `tools` no way to edit files.
+  def test_agy_markdown_lists_every_tool_when_the_agent_names_none
+    ["", "tools: \"\"\n"].each do |line|
+      agent = AgentFixture.agent(AgentFixture::SOURCE.sub("tools: Read, Grep, Glob\n", line))
+      rendered = MyRubyCodingAgents::Renderers.agy(agent)
+      %w[read_file edit_file write_file run_command].each { |tool| assert_includes rendered, "  - #{tool}\n" }
+    end
+  end
 end

@@ -82,6 +82,12 @@ class TestHandoffHook < Minitest::Test
     assert status.success?
   end
 
+  def test_agy_session_start_emits_protojson_inject_steps
+    hook("pre_compact", "conversationId" => "conv1234")
+    parsed = JSON.parse(hook("session_start", "hookEventName" => "SessionStart", "conversationId" => "conv1234"))
+    assert_includes parsed.dig("injectSteps", 0, "systemMessage", "systemMessage"), "branch: lg/stripe-retry"
+  end
+
   private
 
   def hook(event, input = {}, notes: @notes, **fields)

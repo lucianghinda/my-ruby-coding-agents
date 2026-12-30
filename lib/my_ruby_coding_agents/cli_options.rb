@@ -32,7 +32,8 @@ module MyRubyCodingAgents
         opts.banner = "Usage: my-ruby-coding-agents #{command} [DIR] [options]"
         opts.on("--codex", "Use Codex agents and AGENTS.md") { options[:targets] << :codex }
         opts.on("--claude", "Use CLAUDE.md and the Claude Code plugins") { options[:targets] << :claude }
-        opts.on("--user", "Use ~/.codex and ~/.claude instead of the project") { options[:user] = true }
+        opts.on("--agy", "Use AGY CLI agents and AGENTS.md") { options[:targets] << :agy }
+        opts.on("--user", "Use tool home folders instead of the project") { options[:user] = true }
         add_command_options(opts, options, command)
         opts.on("-h", "--help", "Show this help") { show_help(opts, options, out) }
       end

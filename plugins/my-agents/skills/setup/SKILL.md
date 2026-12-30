@@ -11,7 +11,7 @@ Run the check and show its output as it is:
 ruby "${CLAUDE_SKILL_DIR}/scripts/check.rb"
 ```
 
-In Codex the script is `skills/setup/scripts/check.rb` under the plugin root, the folder that holds `plugin.json`.
+In Codex and AGY CLI the script is [scripts/check.rb](./scripts/check.rb) (`skills/setup/scripts/check.rb` under the plugin root, the folder that holds `plugin.json`).
 
 If `ruby` is not found, do not run anything else. Print:
 

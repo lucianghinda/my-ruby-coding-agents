@@ -70,4 +70,13 @@ class TestUserInstall < Minitest::Test
                  calls.last(2).map(&:first)
     assert_equal([@home] * 3, calls.map { |_, dir| File.realpath(dir) })
   end
+
+  def test_user_install_for_agy_writes_to_gemini_config
+    code, out, = Dir.chdir(@project) { run_cli("install", "--user", "--agy") }
+    assert_equal 0, code
+    assert File.file?(File.join(@home, ".gemini/config/agents/rails-explorer.md"))
+    assert_includes File.read(File.join(@home, ".gemini/config/AGENTS.md")), "my-ruby-coding-agents:start"
+    assert_includes out, "write ~/.gemini/config/agents/rails-explorer.md"
+    assert_empty Dir.children(@project)
+  end
 end

@@ -78,8 +78,16 @@ module MyRubyCodingAgents
     private
 
     def plan
-      steps = @targets.flat_map { |target| target == :codex ? codex_steps : ClaudeCleanup.new(dir(:claude)).steps }
+      steps = @targets.flat_map { |target| target_steps(target) }
       @notes.empty? ? steps : steps + MemoryCleanup.new(@notes).steps
+    end
+
+    def target_steps(target)
+      case target
+      when :codex then codex_steps
+      when :claude then ClaudeCleanup.new(dir(:claude)).steps
+      else []
+      end
     end
 
     # Codex still gets its agent files from this gem, so only the old names go.

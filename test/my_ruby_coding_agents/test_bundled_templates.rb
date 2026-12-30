@@ -16,6 +16,7 @@ class TestBundledTemplates < Minitest::Test
       agent = MyRubyCodingAgents::Agent.load(path, models: @models, text: @text)
       assert_includes MyRubyCodingAgents::Renderers.codex(agent), "model = \"#{agent.codex_model}\""
       assert_includes MyRubyCodingAgents::Renderers.claude(agent), "model: #{agent.claude_model}"
+      assert_includes MyRubyCodingAgents::Renderers.agy(agent), "model: #{agent.agy_model}"
     end
   end
 

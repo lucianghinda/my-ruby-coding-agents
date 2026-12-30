@@ -11,7 +11,7 @@ The review script is the gem's `my-ruby-coding-agents review` command, copied in
 ruby "${CLAUDE_SKILL_DIR}/scripts/review.rb" <step>
 ```
 
-In Codex the script is `skills/pr-review/scripts/review.rb` under the plugin root, the folder that holds `plugin.json`.
+In Codex and AGY CLI the script is [scripts/review.rb](./scripts/review.rb) (`skills/pr-review/scripts/review.rb` under the plugin root, the folder that holds `plugin.json`).
 
 ## Steps
 

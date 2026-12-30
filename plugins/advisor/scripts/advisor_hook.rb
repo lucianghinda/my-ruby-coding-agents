@@ -133,12 +133,14 @@ class AdvisorHook
     {}
   end
 
-  # Tells the model that the mode is on. Plain stdout becomes context in both tools.
+  # Tells the model that the mode is on. AGY expects protojson injectSteps;
+  # plain stdout becomes context in Claude Code and Codex.
   def session_start
     return unless @state.enabled?
 
-    @stdout.puts "[Advisor] Advisor mode is on for this project (#{@state.read["consults"]} consults so far). " \
-                 "Load the `advisor` skill and follow its checkpoints."
+    message = "[Advisor] Advisor mode is on for this project (#{@state.read["consults"]} consults so far). " \
+              "Load the `advisor` skill and follow its checkpoints."
+    @stdout.puts(agy? ? agy_inject(message) : message)
   end
 
   def post_tool_use
@@ -146,20 +148,21 @@ class AdvisorHook
   end
 
   def subagent_stop
-    return unless @state.enabled? && advisor_agent?(@input["agent_type"])
+    agent_type = agy? ? agy_agent_type : @input["agent_type"]
+    return unless @state.enabled? && advisor_agent?(agent_type)
 
-    @state.record_consult(@input["agent_type"], @input["agent_id"], @input["last_assistant_message"])
+    agent_id = agy? ? @input.dig("toolCall", "id") : @input["agent_id"]
+    body = agy? ? "Consulted via invoke_subagent." : @input["last_assistant_message"]
+    @state.record_consult(agent_type, agent_id, body)
   end
 
   def advisor_agent?(agent_type)
-    agent_type.to_s.match?(/\A(?:advisor|[^:]+:advisor)\z/)
+    agent_type.to_s.match?(/\A(?:advisor|[^:]+:advisor)\z/i)
   end
 
   # Nudges once per batch of edits when the turn ends without a consult.
   def stop
-    state = @state.read
-    return unless state["enabled"] == true && state["nudge"] == true && @state.pending?
-    return if @input["stop_hook_active"] == true
+    return unless nudge_pending?
 
     message = @input["last_assistant_message"].to_s
     return if message.strip.end_with?("?")
@@ -167,7 +170,31 @@ class AdvisorHook
     @state.clear_pending
     return if message.match?(/^\s*Advisor\b/)
 
-    @stdout.puts JSON.generate("decision" => "block", "reason" => NUDGE)
+    @stdout.puts JSON.generate("decision" => (agy? ? "continue" : "block"), "reason" => NUDGE)
+  end
+
+  def nudge_pending?
+    state = @state.read
+    state["enabled"] == true && state["nudge"] == true && @state.pending? && !stop_active?
+  end
+
+  def stop_active?
+    @input["stop_hook_active"] == true || @input["continuationActive"] == true
+  end
+
+  def agy_inject(message)
+    JSON.generate("injectSteps" => [{ "systemMessage" => { "systemMessage" => message } }])
+  end
+
+  def agy?
+    @input.key?("hookEventName") || @input.key?("conversationId")
+  end
+
+  def agy_agent_type
+    args = @input.dig("toolCall", "args")
+    return nil unless args.is_a?(Hash)
+
+    args["TypeName"] || args["Role"]
   end
 
   def command

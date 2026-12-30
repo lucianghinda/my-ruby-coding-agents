@@ -1,0 +1,11 @@
+{
+  "handoff": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "ruby ./scripts/handoff_hook.rb session_start",
+        "timeout": 10
+      }
+    ]
+  }
+}

@@ -20,9 +20,10 @@ module MyRubyCodingAgents
       Options:
         --codex        Use Codex only
         --claude       Use Claude Code only
-        --user         Use your home folders (~/.codex, ~/.claude; CODEX_HOME and
-                       CLAUDE_CONFIG_DIR move them) instead of a project, so
-                       nothing is written into the repository
+        --agy          Use AGY CLI (.agents/agents/*.md and AGENTS.md)
+        --user         Use your home folders (~/.codex, ~/.claude, ~/.gemini/config;
+                       CODEX_HOME, CLAUDE_CONFIG_DIR and AGY_CONFIG_DIR move them)
+                       instead of a project, so nothing is written into the repository
         --force        install: overwrite Codex agent files, including edited ones
         --no-plugin    install: do not install the my-agents plugin into Claude Code
         --dry-run      install, cleanup: show the planned changes without changing files

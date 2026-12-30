@@ -17,4 +17,4 @@ Not documented.
 Not documented.
 
 ### `user(env: ENV, home: Dir.home)` <a id="method-c-user"></a> <a id="user-class_method"></a>
-CODEX_HOME and CLAUDE_CONFIG_DIR move the homes, as they do for the tools.
+CODEX_HOME, CLAUDE_CONFIG_DIR and AGY_CONFIG_DIR move the homes.

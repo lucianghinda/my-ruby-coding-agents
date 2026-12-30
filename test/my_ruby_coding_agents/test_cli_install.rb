@@ -41,14 +41,22 @@ class TestCLIInstall < Minitest::Test
     refute_match(%r{codex|AGENTS\.md|agents/}, out)
   end
 
+  def test_agy_flag_writes_agents_markdown_and_guide_without_touching_claude_or_codex
+    code, out, = run_cli("install", @dir, "--agy")
+    assert_equal 0, code
+    assert_equal 20, out.lines.grep(/\Awrite /).length, "19 AGY agents and AGENTS.md"
+    assert_equal %w[.agents AGENTS.md], Dir.children(@dir).sort
+    assert_includes File.read(File.join(@dir, ".agents/agents/rails-explorer.md")), "model: flash\n"
+  end
+
   def test_install_fills_model_routing_in_both_instruction_files
     run_cli("install", @dir)
     content = File.read(File.join(@dir, "AGENTS.md"))
     refute_includes content, "{{model_routing}}"
     assert_includes content, "Model assignments are starting points. Model tiers: `fast` for quick read-only " \
-                             "lookups (Codex gpt-6-luna low, Claude sonnet low): `rails-explorer`. "
+                             "lookups (Codex gpt-6-luna low, Claude sonnet low, AGY flash): `rails-explorer`. "
     claude = File.read(File.join(@dir, "CLAUDE.md"))
-    assert_includes claude, "Claude sonnet low): `my-agents:rails-explorer`. "
+    assert_includes claude, "Claude sonnet low, AGY flash): `my-agents:rails-explorer`. "
     assert_equal content.gsub("`my-agents:", "`"), claude.gsub("`my-agents:", "`"), "only the agent names differ"
   end
 

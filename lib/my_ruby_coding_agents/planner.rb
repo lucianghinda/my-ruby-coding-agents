@@ -12,7 +12,7 @@ module MyRubyCodingAgents
     # output.
     Entry = Data.define(:path, :content, :kind, :state, :note)
 
-    EXTENSIONS = { codex: "toml", claude: "md" }.freeze
+    EXTENSIONS = { codex: "toml", claude: "md", agy: "md" }.freeze
 
     # locations maps each target to its Locations::Location. notes is the
     # notes folder; without it Codex agents get no memory line and CLAUDE.md
@@ -37,8 +37,10 @@ module MyRubyCodingAgents
       return [guide_entry(target)] if target == :claude
 
       dir = @locations.fetch(target).dir
+      ext = EXTENSIONS.fetch(target)
       agents = @agents.map do |agent|
-        generated_entry(File.join(dir, "#{agent.name}.toml"), Renderers.codex(agent, memory: @memory), :agent)
+        content = Renderers.public_send(target, agent, memory: @memory)
+        generated_entry(File.join(dir, "#{agent.name}.#{ext}"), content, :agent)
       end
       agents << guide_entry(target)
     end
